@@ -1,0 +1,111 @@
+/* ══════════════════════════════════════════════
+   MERGE — combines two versions of the save when both devices changed since they last agreed.
+   base = the version both devices last agreed on (null the first time), local = this device, remote = online.
+   Nothing here touches the screen, storage or network.
+   Depends on: state (defaultState)
+══════════════════════════════════════════════ */
+
+// Same contents = same text, whatever order the fields are in.
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+const same = (a, b) => canon(a) === canon(b);
+const copyState = s => JSON.parse(JSON.stringify(s));
+
+// Checks a save that came from outside (online, or a backup file) and tidies it. null = not a Pageling save.
+function cleanState(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.books) || !Array.isArray(raw.logs)) return null;
+  const s = { ...defaultState(), ...copyState(raw) };
+  const num = v => Math.max(0, Math.round(Number(v)) || 0), id = v => String(v).replace(/[^\w-]/g, '');
+  const date = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : null;
+  const book = b => {
+    const out = { ...b, id: id(b.id), title: String(b.title || 'Untitled'), totalPages: Math.max(1, num(b.totalPages)), pagesRead: num(b.pagesRead), type: b.type === 'urgent' ? 'urgent' : 'leisure', done: !!b.done };
+    ['deadline', 'startDate', 'finishedDate', 'heldSince'].forEach(k => { if (k in out) out[k] = date(out[k]); });
+    ['colorIdx', 'dailyGoal', 'pagesBeforeFinish'].forEach(k => { if (k in out) out[k] = num(out[k]); });
+    return out;
+  };
+  s.books = s.books.filter(b => b && b.id).map(book);
+  s.chest = (Array.isArray(s.chest) ? s.chest : []).filter(b => b && b.id).map(book);
+  s.logs = s.logs.filter(l => l && l.id && date(l.date)).map(l => ({ ...l, id: id(l.id), bookId: id(l.bookId), bookTitle: String(l.bookTitle || ''), pages: num(l.pages) }));
+  if (!['happy', 'hungry', 'starving', 'withering'].includes(s.mood)) s.mood = 'happy';
+  ['streak', 'bestStreak', 'leisureQuota'].forEach(k => { s[k] = num(s[k]); });
+  ['lastFedDate', 'firstDay', 'lastMoodDay'].forEach(k => { s[k] = date(s[k]); });
+  return s;
+}
+
+const isEmptyState = s => !s.books.length && !s.logs.length && !(s.chest || []).length;
+
+// One value: whoever changed it wins; if both did, this device wins. With no shared history, online wins.
+function mergeValue(hasBase, b, l, r) {
+  if (!hasBase) return r === undefined ? l : r;
+  return same(l, b) ? r : l;
+}
+function mergeFields(b, l, r) {
+  const out = {};
+  new Set([...Object.keys(l), ...Object.keys(r)]).forEach(k => {
+    const v = mergeValue(!!b, b && b[k], l[k], r[k]);
+    if (v !== undefined) out[k] = v;
+  });
+  return out;
+}
+// Lists of things with ids. Something removed on one device stays removed, unless the other device changed it.
+function mergeById(base, local, remote) {
+  const map = list => new Map((list || []).map(x => [x.id, x])), B = map(base), L = map(local), R = map(remote), out = [];
+  new Set([...R.keys(), ...L.keys()]).forEach(id => {
+    const b = B.get(id), l = L.get(id), r = R.get(id);
+    if (l && r) out.push(mergeFields(b, l, r));
+    else if (!b || !same(l || r, b)) out.push(l || r);
+  });
+  return out;
+}
+
+const FEEDING = ['mood', 'streak', 'bestStreak', 'lastFedDate', 'firstDay', 'lastMoodDay', 'feedUndo'];
+
+function mergeStates(base, local, remote) {
+  if (same(local, remote)) return copyState(remote);
+  if (base && same(base, local)) return copyState(remote);
+  if (base && same(base, remote)) return copyState(local);
+  const out = {};
+
+  // settings: hibernation, goal, colours...
+  const special = new Set([...FEEDING, 'books', 'chest', 'logs']);
+  new Set([...Object.keys(local), ...Object.keys(remote)]).forEach(k => {
+    if (!special.has(k)) out[k] = mergeValue(!!base, base && base[k], local[k], remote[k]);
+  });
+
+  // mood + streak belong together, so take them from one device: the one that fed her most recently
+  const feeding = s => Object.fromEntries(FEEDING.map(k => [k, s[k]]));
+  const bf = base && feeding(base), lf = feeding(local), rf = feeding(remote);
+  const rank = f => (f.lastFedDate || '0000') + '|' + (f.lastMoodDay || '0000');
+  const win = bf && same(lf, bf) ? rf : bf && same(rf, bf) ? lf : rank(lf) > rank(rf) ? lf : rf;
+  Object.assign(out, win, { bestStreak: Math.max(lf.bestStreak || 0, rf.bestStreak || 0) });
+
+  out.logs = mergeById(base && base.logs, local.logs, remote.logs).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : Number(a.id) - Number(b.id) || 0);
+
+  // books on the shelves and in the chest are one list here, so moving a book is just a change to it
+  const all = s => s ? [...s.books.map(b => ({ ...b, _in: 'books' })), ...(s.chest || []).map(b => ({ ...b, _in: 'chest' }))] : [];
+  const find = (s, id) => all(s).find(b => b.id === id);
+  const pages = (s, id) => s ? s.logs.filter(l => l.bookId === id).reduce((n, l) => n + l.pages, 0) : 0;
+  const merged = mergeById(all(base), all(local), all(remote)).map(book => {
+    const b = find(base, book.id), l = find(local, book.id), r = find(remote, book.id);
+    if (book.done) book.pagesRead = book.totalPages;
+    else if (l && r) {                                        // (even when the totals match: both may have read 10 different pages)
+      if (!b) book.pagesRead = Math.max(l.pagesRead || 0, r.pagesRead || 0);
+      else {
+        // Both devices may have read some. Going by the log entries means no page is lost or counted twice;
+        // "fix" is any correction made here by hand, without a log entry.
+        const fix = (l.pagesRead - b.pagesRead) - (pages(local, book.id) - pages(base, book.id));
+        book.pagesRead = r.pagesRead + pages(out, book.id) - pages(remote, book.id) + fix;
+      }
+      book.pagesRead = Math.max(0, Math.min(book.totalPages, book.pagesRead));
+    }
+    return book;
+  });
+  const strip = ({ _in, ...b }) => b;
+  out.books = merged.filter(b => b._in !== 'chest').map(strip);
+  out.chest = merged.filter(b => b._in === 'chest').map(strip);
+  if (!out.books.some(b => b.id === out.activeBookId && !b.done)) out.activeBookId = (out.books.find(b => !b.done) || { id: null }).id;
+  return copyState(out);
+}

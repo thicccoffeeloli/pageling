@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8a1a18">
+<title>Pageling — your reading companion</title>
+<link rel="icon" href="pageling.ico">
+<link rel="apple-touch-icon" href="art/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/room.css">
+</head>
+<body>
+
+<main class="device">
+  <!-- THE ROOM. The buttons over it (shelves, calendar, sheep...) are added by js/room/ui.js -->
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="cover-title" id="cover-title" aria-hidden="true"></div>
+    <div class="speech" id="speech" role="status"></div>
+  </div>
+
+  <div class="floor">
+    <!-- FEEDING CARD -->
+    <div class="card-shadow"><section class="feed-card">
+      <h1>Feeding card</h1>
+      <div class="feed-line">
+        <label for="log-book-select">Book</label>
+        <select id="log-book-select"></select>
+      </div>
+      <div class="feed-line feed-controls">
+        <div class="type-toggle" id="log-mode-toggle">
+          <button class="type-btn selected" id="log-mode-delta">Pages read</button>
+          <button class="type-btn" id="log-mode-page">Up to page</button>
+        </div>
+        <div class="feed-entry">
+          <label for="log-pages" id="log-pages-label" class="sr-only">Pages</label>
+          <input type="number" inputmode="numeric" id="log-pages" min="1" placeholder="e.g. 15">
+          <button class="btn" id="log-btn">Log</button>
+        </div>
+      </div>
+      <div class="feed-details">
+        <div id="book-progress"></div>
+        <div id="log-hint" class="hidden"></div>
+        <div id="pace-warn" class="pace-warn hidden"></div>
+        <div class="tally-grid" id="tally-display"></div>
+      </div>
+    </section></div>
+
+    <nav class="floor-items" aria-label="Room things">
+      <button data-sheet="rooms"><canvas id="icon-door"></canvas><span>Rooms</span></button>
+      <button data-sheet="chest"><canvas id="icon-chest"></canvas><span>On hold</span></button>
+      <button data-sheet="paint"><canvas id="icon-paint"></canvas><span>Paint</span></button>
+      <button data-sheet="sync" id="sync-button"><canvas id="icon-sync"></canvas><span>Sync</span></button>
+    </nav>
+  </div>
+</main>
+
+<!-- SHEETS: each opens over the room. Contents are filled in by js/ui.js, js/calendar.js and js/room/ui.js -->
+<dialog class="sheet" id="sheet-reading"><h2>Reading</h2>
+  <p class="sheet-note">Tap a book to put it in Pageling's hands.</p>
+  <div class="book-list" id="reading-list"></div>
+  <button class="btn wide" id="add-book-btn">+ Add book</button>
+</dialog>
+
+<dialog class="sheet" id="sheet-finished"><h2>Finished</h2><div class="book-list" id="finished-list"></div></dialog>
+
+<dialog class="sheet" id="sheet-form">
+  <div class="add-book-form" id="add-book-form">
+    <h2 id="form-title">Add a book</h2>
+    <div class="form-row"><label for="new-title">Title</label><input type="text" id="new-title" placeholder="Book title"></div>
+    <div class="form-row"><label for="new-author">Author</label><input type="text" id="new-author" placeholder="Optional"></div>
+    <div class="form-row"><label for="new-pages">Total pages</label><input type="number" inputmode="numeric" id="new-pages" min="1" placeholder="e.g. 320"></div>
+    <div class="form-row" id="read-row"><label for="new-read">Read so far</label><input type="number" inputmode="numeric" id="new-read" min="0" placeholder="0"></div>
+    <div class="form-row"><span class="row-label">Type</span>
+      <div class="type-toggle"><button class="type-btn selected" id="type-leisure">Leisure</button><button class="type-btn" id="type-urgent">Urgent</button></div>
+    </div>
+    <div class="hidden urgent-fields" id="urgent-fields">
+      <div class="form-row"><label for="new-daily">Pages a day</label><input type="number" inputmode="numeric" id="new-daily" min="1" placeholder="e.g. 20"></div>
+      <div class="form-row"><label for="new-deadline">Deadline</label><input type="date" id="new-deadline"></div>
+    </div>
+    <div class="form-row"><span class="row-label">Colour</span><div class="color-picker" id="color-picker"></div></div>
+    <div class="form-actions">
+      <button class="btn" id="confirm-add-btn">Add</button>
+      <button class="btn secondary" id="cancel-add-btn">Cancel</button>
+      <button class="btn secondary hidden" id="reopen-btn">Mark unfinished</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="sheet-log"><h2>Reading log</h2><div class="log-history" id="log-history"></div></dialog>
+
+<dialog class="sheet" id="sheet-stats"><h2>Reading stats</h2>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-num" id="stat-total-pages">0</div><div class="stat-label">pages ever read</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-books-done">0</div><div class="stat-label">books finished</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-best-streak">0</div><div class="stat-label">best streak</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-days-read">0</div><div class="stat-label">days read</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-avg-day">0</div><div class="stat-label">avg pages/day</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-this-month">0</div><div class="stat-label">pages this month</div></div>
+  </div>
+  <h3>Badges <span id="treasure-count"></span></h3><div class="treasure-grid" id="treasure-list"></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-due"><h2>Deadlines</h2>
+  <div class="cal-nav">
+    <button class="btn secondary" id="cal-prev" aria-label="Previous month">‹</button>
+    <span id="cal-month-label"></span>
+    <button class="btn secondary" id="cal-next" aria-label="Next month">›</button>
+  </div>
+  <div class="cal-grid cal-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="deadline-list" id="deadline-list"></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-mood"><h2>How she's doing</h2>
+  <p class="big-line" id="mood-label">happy</p>
+  <p class="big-line"><span id="streak-count">0</span> day streak</p>
+  <p class="sheet-note" id="fed-line"></p>
+  <div class="form-row"><label for="leisure-quota">Daily leisure goal</label><input type="number" inputmode="numeric" id="leisure-quota" min="0" placeholder="pages"><span>pages</span></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-rest"><h2>Hibernation</h2>
+  <p>Going away? Pageling can sleep until you're back. She won't get hungrier, and your streak waits for you.</p>
+  <button class="btn wide" id="hibernate-btn">Hibernate</button>
+</dialog>
+
+<dialog class="sheet" id="sheet-rooms"><h2>Under construction</h2>
+  <p>Pageling's bedroom is being built behind this door. One day she'll go in here to sleep when she hibernates.</p>
+</dialog>
+
+<dialog class="sheet" id="sheet-chest"><h2>On hold</h2>
+  <p class="sheet-note">Books you've put away for now. They keep your page, and don't count towards any goals.</p>
+  <div class="book-list" id="chest-list"></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-paint"><h2>Paint</h2>
+  <h3>Room</h3><div class="choice-grid" id="room-choices"></div>
+  <h3>Pageling</h3><div class="paint-row" data-look="skin"></div>
+  <h3>Bow tie</h3><div class="paint-row" data-look="bow"></div>
+  <h3>Glasses</h3><div class="paint-row" data-look="glasses"></div>
+  <a class="plain-link" href="index.html?classic">Go back to the classic look</a>
+</dialog>
+
+<dialog class="sheet" id="sheet-sync"><h2>Sync and backup</h2>
+  <p id="sync-status" role="status"></p>
+  <form id="sync-signin" class="sync-form hidden">
+    <div class="form-row"><label for="sync-token">GitHub token</label><input type="password" id="sync-token" autocomplete="off" required></div>
+    <p class="pace-warn" id="sync-form-error" role="alert"></p>
+    <div class="form-actions"><button class="btn" id="sync-signin-btn">Connect</button></div>
+  </form>
+  <div id="sync-account" class="hidden">
+    <p class="sheet-note" id="sync-user"></p>
+    <div class="form-actions"><button class="btn" id="sync-now">Sync now</button><button class="btn secondary" id="sync-signout">Disconnect</button></div>
+  </div>
+  <h3>Backup file</h3>
+  <p class="sheet-note">Keep a copy of your books and log somewhere safe.</p>
+  <div class="form-actions"><button class="btn secondary" id="backup-save">Save a backup</button><button class="btn secondary" id="backup-load">Load a backup</button></div>
+  <input type="file" id="backup-file" accept=".json,application/json" class="hidden">
+</dialog>
+
+<div id="toast" role="status" popover="manual"></div>
+
+<!-- Same rules as index.html: plain scripts, ORDER MATTERS. The logic files are shared with the classic page. -->
+<script src="js/room/size.js"></script>
+<script src="js/config/settings.js"></script>
+<script src="js/config/palette.js"></script>
+<script src="js/config/worm-look.js"></script>
+<script src="js/config/text.js"></script>
+<script src="js/config/sky.js"></script>
+<script src="js/config/theme.js"></script>
+<script src="js/state.js"></script>
+<script src="js/mood.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/books.js"></script>
+<script src="js/quota.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/reading.js"></script>
+<script src="js/logs.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pixel/engine.js"></script>
+<script src="js/pixel/moon.js"></script>
+<script src="js/pixel/sky-window.js"></script>
+<script src="js/pixel/wall-decor.js"></script>
+<script src="js/pixel/calendar-wall.js"></script>
+<script src="js/pixel/worm.js"></script>
+<script src="js/pixel/page-flip.js"></script>
+<script src="js/pixel/pet-things.js"></script>
+<script src="js/room/layout.js"></script>
+<script src="js/pixel/pet.js"></script>
+<script src="js/room/pet-room.js"></script>
+<script src="js/pixel/celebration.js"></script>
+<script src="js/room/looks.js"></script>
+<script src="js/room/draw-room.js"></script>
+<script src="js/room/draw-worm.js"></script>
+<script src="js/room/icons.js"></script>
+<script src="js/room/scene.js"></script>
+<script src="js/events.js"></script>
+<script src="js/room/ui.js"></script>
+<script src="js/sync/config.js"></script>
+<script src="js/sync/merge.js"></script>
+<script src="js/sync/github.js"></script>
+<script src="js/sync/sync.js"></script>
+<script src="js/room/sync-ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
