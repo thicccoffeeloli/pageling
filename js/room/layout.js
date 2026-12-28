@@ -9,7 +9,7 @@ const RL = {
   reading: { x: 138, y: 96, w: 38, h: 58, rows: 3 },     // READING bookcase
   add:     { x: 135, y: 88 },                            // centre of the round + button
   ledge:   { x: 43,  y: 37, w: 41 },                     // little shelf the sheep sleeps on
-  win:     { x: 88,  y: 78, r: 28 },
+  win:     { x: 89.1, y: 78.4, r: 28 },
   log:     { x: 134, y: 23, w: 17, h: 19 },
   stats:   { x: 154, y: 26, w: 22, h: 17 },
   due:     { x: 141, y: 49, w: 28, h: 29 },

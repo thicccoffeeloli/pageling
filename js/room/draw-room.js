@@ -1,8 +1,9 @@
 /* ══════════════════════════════════════════════
-   DRAW ROOM — the still parts of the room, in crayon: awning, walls, window, shelves, wall buttons, sofa, rug.
+   DRAW ROOM — the still parts of the room. Window frame, sofa, cushions and rug are the hand-drawn layers;
+   the awning, shelves, curtains and wall buttons are drawn in crayon to match.
    Painted onto a hidden layer (room/scene.js) and only repainted when something changes.
    Depends on: room/crayon, pixel/sky-window (sky colours), pixel/moon (phase), calendar-wall (nearestUrgentBook),
-               room/looks, room/layout
+               room/looks, room/layout, room/draw-worm (artLayer)
 ══════════════════════════════════════════════ */
 
 const WOOD = '#c98a50', WOOD_L = '#e3b078', WOOD_IN = '#8a5530', PAPER = '#fffaec', DARK = '#4a2a1a';
@@ -16,9 +17,7 @@ function floorRow(y, i) {
   for (let x = (i * 370) % 640 + 90; x < 1800; x += 640) line([[x, y + 4], [x + 2, y + 68]], '#a8703c', 5);
 }
 function drawShell(T) {
-  const wall = boxy(-20, -20, 1840, RL.floorY * 10 + 20, 80);
-  colour(wall, T.wall, { gap: 26, strong: 0.45 });
-  for (let x = 60; x < 1800; x += 120) colour(boxy(x, -20, 58, 1580, 60), T.wall2, { angle: 1.5, gap: 14, strong: 0.6 });
+  _g.fillStyle = T.wall; _g.fillRect(0, 0, 1800, RL.floorY * 10 + 20);          // flat, like the drawing
   shape(boxy(-30, 1505, 1860, 58, 60), T.wallD, { angle: 0, w: 7 });
   for (let y = 1562, i = 0; y < 1980; y += 70, i++) floorRow(y, i);
   // awning: the mushroom cap, with a scalloped edge
@@ -84,13 +83,11 @@ function drawBigWindow(T, sky) {
     shape(pts, lerpCol(col, '#1c2a5a', night), { w: 7, angle: 0.2 });
   });
   _g.restore();
-  // frame
-  [[[cx, cy - r], [cx, cy + r]], [[cx - r, cy], [cx + r, cy]]].forEach(l => { const pt = poly(l, 70, false); line(pt, darker(WOOD), 32); line(pt, WOOD, 19); });
-  const ring = oval(cx, cy, r + 14, r + 14); line(ring, darker(WOOD), 52, true); line(ring, WOOD, 37, true); line(oval(cx, cy, r + 20, r + 20, 0.55, 0.9), WOOD_L, 7);
+  put(artLayer('window-frame'));
   // sill + plants
-  shape(boxy(cx - 345, cy + r + 18, 690, 46, 34), WOOD, { angle: 0 });
+  shape(boxy(cx - 345, cy + r + 26, 690, 46, 34), WOOD, { angle: 0 });
   [[-225, 'fern'], [228, 'cactus']].forEach(([dx, kind]) => {
-    const x = cx + dx, y = cy + r + 18;
+    const x = cx + dx, y = cy + r + 26;
     if (kind === 'fern') [[-34, -96], [-14, -122], [12, -124], [36, -98], [-48, -70], [50, -72]].forEach(([a, b]) => { line([[x, y - 44], [x + a * 0.4, y + b * 0.75], [x + a, y + b]], '#4f9a3f', 13); });
     else { shape(oval(x, y - 86, 30, 44), '#86cf6a', { w: 7 }); [[-10, -100], [10, -84], [-8, -70], [12, -108]].forEach(([a, b]) => line([[x + a, y + b], [x + a + 5, y + b + 7]], '#3f7a34', 4)); shape(oval(x + 6, y - 132, 15, 11), '#ff9ab4', { w: 5 }); }
     shape(poly([[x - 40, y - 52], [x + 40, y - 52], [x + 30, y], [x - 30, y]], 20), '#e8895a', { w: 7 });
@@ -168,34 +165,17 @@ function drawNeedle(mood, t) {
 }
 
 /* ── FURNITURE ── */
+// Drawn art: the cottage keeps the drawing's own colours, the other rooms tint it.
+const RUG_DOWN = 85;                          // the rug was drawn a little high; this sits it on the floor
 function drawRug(T) {
-  const at = (x, y) => poly([[60 + x * 1.1, 1690 + y], [1740 - x * 1.1, 1690 + y], [1785 - x, 1945 - y], [15 + x, 1945 - y]], 60);
-  shape(at(0, 0), T.rugX, { angle: 0.1 }); shape(at(40, 28), T.rug, { angle: 0.1, gap: 18, w: 7 }); line(at(72, 48), T.rugL, 8, true);
-  [190, 370, 560, 750, 940, 1120].forEach((x, i) => {
-    const y = 1862;
-    if (i % 2) shape(poly([[x, y - 44], [x + 16, y - 18], [x + 30, y + 14], [x, y + 32], [x - 30, y + 14], [x - 16, y - 18]], 20), '#ffdf62', { w: 6 });
-    else shape(oval(x, y, 32, 30), '#ff6a58', { w: 6, ink: '#8a1f1a' });
-    line([[x, y - 34], [x + 5, y - 56]], '#6a4424', 6); shape(oval(x + 21, y - 49, 15, 8), '#8fd05c', { w: 4 });
-  });
+  put(artLayer('rug', T.asDrawn ? [] : [[T.rug, 'color'], [T.rug, 'multiply', 0.35]]), 0, RUG_DOWN);
+  put(artLayer('rug-apples'), 0, RUG_DOWN);
 }
 function drawSofa(T) {
-  const x = 400, y = 1230, w = 880, opt = { ink: T.sofaX, w: 10, gap: 20 };
-  shadow(x + w / 2, 1795, w / 2 + 10, 20);
-  [x + 90, x + w - 90].forEach(lx => shape(poly([[lx - 22, 1740], [lx + 22, 1740], [lx + 14, 1798], [lx - 14, 1798]], 20), WOOD, { w: 7 }));
-  // back: two puffy cushions
-  [[x + 66, 382], [x + 436, 382]].forEach(([bx, bw], i) => {
-    shape(poly([[bx + 40, y + 4], [bx + bw / 2, y - 14], [bx + bw - 40, y + 4], [bx + bw, y + 60], [bx + bw, y + 410], [bx, y + 410], [bx, y + 60]], 60), T.sofa, opt);
-    [[0.3, 120], [0.7, 120], [0.3, 250], [0.7, 250]].forEach(([f, dy]) => { if (i || f > 0) line([[bx + bw * f - 9, y + dy], [bx + bw * f + 9, y + dy + 2]], T.sofaD, 11); });
-  });
-  // seat + front
-  shape(boxy(x + 80, 1700, w - 160, 58, 40), T.sofaD, { ...opt, angle: 0 });
-  [x + 100, x + w / 2].forEach(sx => shape(poly([[sx, 1606], [sx + w / 2 - 100, 1606], [sx + w / 2 - 96, 1712], [sx - 4, 1712]], 46), T.sofaL, { ...opt, angle: 0.1 }));
-  // rolled arms
-  [x - 14, x + w - 132].forEach(ax => {
-    shape(poly([[ax + 8, 1540], [ax + 138, 1540], [ax + 134, 1762], [ax + 12, 1762]], 46), T.sofa, opt);
-    shape(oval(ax + 73, 1536, 80, 66), T.sofaL, opt);
-    line(oval(ax + 73, 1536, 44, 34, 0.1, 0.95), T.sofaD, 8);
-  });
+  shadow(850, 1802, 460, 18);
+  put(artLayer('sofa', T.asDrawn ? [] : [[T.sofa, 'color'], [T.sofaL, 'soft-light', 0.6]]));
+  put(artLayer('sofa-legs'));
+  put(artLayer('cushions'));
 }
 function drawSideTable() {
   const { x, y, w } = big(RL.table);

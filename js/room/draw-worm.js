@@ -6,13 +6,14 @@
 
 const _art = {};
 Object.keys(ART_LAYERS).forEach(name => { const im = new Image(); im.src = `art/layers/${name}.png`; _art[name] = im; });
-const artReady = () => Object.values(_art).every(im => im.complete && im.naturalWidth);
+const artReady = () => Object.values(_art).every(im => im.complete);
 
 // A layer, recoloured. tints: [colour, blend mode, strength]. Only the drawn parts take the colour.
 function artLayer(name, tints = [], as = name) {
   const [x, y, w, h] = ART_LAYERS[name];
   return sticker('art-' + as, [x, y, w, h], () => {
     _g.imageSmoothingQuality = 'high';
+    if (!_art[name].naturalWidth) return;                    // picture missing: leave a gap, not a blank room
     _g.drawImage(_art[name], x, y, w, h);
     tints.forEach(([col, mode, alpha = 1]) => { _g.globalCompositeOperation = mode; _g.globalAlpha = alpha; _g.fillStyle = col; _g.fillRect(x, y, w, h); });
     _g.globalAlpha = 1; _g.globalCompositeOperation = 'destination-in'; _g.drawImage(_art[name], x, y, w, h); _g.globalCompositeOperation = 'source-over';

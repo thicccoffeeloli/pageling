@@ -5,18 +5,18 @@
 ══════════════════════════════════════════════ */
 
 const ROOM_THEMES = {
-  cottage: { name: 'Mushroom cottage',
-    cap: '#ee4f44', spot: '#fff8e6', wall: '#fff1cf', wall2: '#fde3b0', wallD: '#e9bd84', label: '#9a5a30',
-    sofa: '#ffcf62', sofaL: '#ffe08e', sofaD: '#eda93c', sofaX: '#a8691c',
-    curt: '#ff9d6c', curtD: '#d9683c', rug: '#f28a86', rugL: '#ffc2b4', rugX: '#fff0cf' },
+  cottage: { name: 'Mushroom cottage', asDrawn: true,
+    cap: '#ee4f44', spot: '#fff8e6', wall: '#b0dce3', wallD: '#8cc3cd', label: '#7a4020',
+    sofa: '#ff5ad6', sofaL: '#f7b2ee',
+    curt: '#ff9d6c', curtD: '#d9683c', rug: '#f1d8d6' },
   attic: { name: 'Moonlit attic',
-    cap: '#7a62c4', spot: '#ffe79a', wall: '#dadcf8', wall2: '#c8ccf2', wallD: '#a3a6dc', label: '#4b478c',
-    sofa: '#f7a8c0', sofaL: '#ffc8d8', sofaD: '#e07a9c', sofaX: '#96405e',
-    curt: '#fff3c0', curtD: '#d8b660', rug: '#7fb8dc', rugL: '#bfe2f4', rugX: '#f4f0ff' },
+    cap: '#7a62c4', spot: '#ffe79a', wall: '#dadcf8', wallD: '#a3a6dc', label: '#4b478c',
+    sofa: '#ffb52e', sofaL: '#ffe08e',
+    curt: '#fff3c0', curtD: '#d8b660', rug: '#8fd0ff' },
   parlour: { name: 'Rosy parlour',
-    cap: '#38a89c', spot: '#fff4e4', wall: '#ffdeda', wall2: '#ffcdc8', wallD: '#eba49e', label: '#a04a58',
-    sofa: '#c3a0e6', sofaL: '#dcc4f6', sofaD: '#9c74c8', sofaX: '#5e3c88',
-    curt: '#fff6e2', curtD: '#dcb482', rug: '#74c8b4', rugL: '#bce8dc', rugX: '#fff4e0' },
+    cap: '#38a89c', spot: '#fff4e4', wall: '#ffdeda', wallD: '#eba49e', label: '#a04a58',
+    sofa: '#a070e0', sofaL: '#dcc4f6',
+    curt: '#fff6e2', curtD: '#dcb482', rug: '#8ce8cc' },
 };
 
 // asDrawn = the colours of the original drawing, left alone.

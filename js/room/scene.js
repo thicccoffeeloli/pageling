@@ -17,6 +17,7 @@ function renderScene() {
   const canvas = document.getElementById('scene'), width = Math.min(1800, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1)));
   if (!width) return;
   if (canvas.width !== width) { canvas.width = width; canvas.height = Math.round(width * 1.1); _artScale = width / 1800; }
+  if (!artReady()) { _lastFrame = 0; return; }
   const now = new Date(), key = [_roomVersion, localDate(now), now.getHours(), Math.floor(now.getMinutes() / 5), width].join();
   if (key !== _stillKey) {
     _stillLayer = _stillLayer || document.createElement('canvas');
@@ -39,7 +40,7 @@ function renderScene() {
 
   updatePet();
   const petOnSofa = ['couch', 'hopUp', 'hopDown'].includes(_pet.mode);
-  if (artReady()) { drawWorm(mood, t, { party, asleep }); if (active && !asleep) drawHeldBook(active, mood, t); }
+  drawWorm(mood, t, { party, asleep }); if (active && !asleep) drawHeldBook(active, mood, t);
   if (petOnSofa) drawPetNow(party, t);
   const bowl = PET_THINGS.bowl, bottle = PET_THINGS.bottle;
   [
