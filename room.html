@@ -19,11 +19,13 @@
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="cover-title" id="cover-title" aria-hidden="true"></div>
     <div class="speech" id="speech" role="status"></div>
+    <div class="handles" id="handles"></div>
   </div>
 
-  <div class="floor">
+  <!-- THE FELT PINBOARD -->
+  <div class="board">
     <!-- FEEDING CARD -->
-    <div class="card-shadow"><section class="feed-card">
+    <div class="card-shadow pinned"><section class="feed-card">
       <h1>Feeding card</h1>
       <div class="feed-line">
         <label for="log-book-select">Book</label>
@@ -48,12 +50,23 @@
       </div>
     </section></div>
 
-    <nav class="floor-items" aria-label="Room things">
+    <nav class="board-notes" aria-label="Room things">
       <button data-sheet="rooms"><canvas id="icon-door"></canvas><span>Rooms</span></button>
       <button data-sheet="chest"><canvas id="icon-chest"></canvas><span>On hold</span></button>
       <button data-sheet="paint"><canvas id="icon-paint"></canvas><span>Paint</span></button>
       <button data-sheet="sync" id="sync-button"><canvas id="icon-sync"></canvas><span>Sync</span></button>
     </nav>
+
+    <!-- shown instead while moving furniture -->
+    <section class="arrange-note pinned" id="arrange-note">
+      <h1>Move furniture</h1>
+      <p>Drag things where you want them.</p>
+      <div class="form-actions">
+        <button class="btn" id="arrange-done">Done</button>
+        <button class="btn secondary" id="arrange-undo">Undo</button>
+        <button class="btn secondary" id="arrange-reset">Put everything back</button>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -137,6 +150,8 @@
 
 <dialog class="sheet" id="sheet-paint"><h2>Paint</h2>
   <h3>Room</h3><div class="choice-grid" id="room-choices"></div>
+  <button class="btn wide" id="arrange-start">Move furniture</button>
+  <h3>Rug</h3><div class="type-toggle" id="rug-choices"></div>
   <h3>Pageling</h3><div class="paint-row" data-look="worm"></div>
   <h3>Bow tie</h3><div class="paint-row" data-look="bowtie"></div>
   <h3>Glasses</h3><div class="paint-row" data-look="frames"></div>
@@ -193,6 +208,7 @@
 <script src="js/room/pet-room.js"></script>
 <script src="js/pixel/celebration.js"></script>
 <script src="js/room/looks.js"></script>
+<script src="js/room/furniture.js"></script>
 <script src="js/room/crayon.js"></script>
 <script src="js/room/art-layers.js"></script>
 <script src="js/room/draw-room.js"></script>
@@ -202,6 +218,7 @@
 <script src="js/room/scene.js"></script>
 <script src="js/events.js"></script>
 <script src="js/room/ui.js"></script>
+<script src="js/room/arrange.js"></script>
 <script src="js/sync/config.js"></script>
 <script src="js/sync/merge.js"></script>
 <script src="js/sync/github.js"></script>

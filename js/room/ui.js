@@ -36,28 +36,46 @@ new MutationObserver(() => {
   t.showPopover();
 }).observe($('toast'), { attributes: true, childList: true, attributeFilter: ['class'] });
 
-/* ── BUTTONS OVER THE DRAWING ── x, y, w, h in art pixels */
+/* ── BUTTONS OVER THE DRAWING ── x, y, w, h in art pixels, then the furniture it belongs to */
 const around = (o, pad = 0) => [o.x - pad, o.y - pad, o.w + pad * 2, o.h + pad * 2];
 const HOTSPOTS = [
-  ['Finished books',     [RL.done.x, RL.done.y - 10, RL.done.w, RL.done.h + 10], () => openSheet('finished')],
-  ['Books you are reading', [RL.reading.x, RL.reading.y, RL.reading.w, RL.reading.h], () => openSheet('reading')],
-  ['Add a book',         [RL.add.x - 9, RL.add.y - 9, 50, 17], () => openBookForm()],
-  ['Hibernation',        [RL.ledge.x, RL.ledge.y - 16, RL.ledge.w, 22], () => openSheet('rest')],
-  ['Window',             [RL.win.x - 26, RL.win.y - 24, 52, 50], () => toast(windowMessage())],
-  ['Reading log',        [RL.log.x - 2, RL.log.y - 5, RL.log.w + 3, RL.log.h + 7], () => openSheet('log')],
-  ['Reading stats',      [RL.stats.x - 2, RL.stats.y - 6, RL.stats.w + 4, RL.stats.h + 8], () => openSheet('stats')],
-  ['Deadlines',          around(RL.due, 2), () => openSheet('due')],
-  ['Streak',             [RL.flame.x - 3, RL.flame.y - 2, 18, 19], () => toast(streakMessage())],
-  ['Mood and daily goal', [RL.gauge.x - 18, RL.gauge.y - 19, 36, 22], () => openSheet('mood')],
-  ['Talk to Pageling',   [64, 105, 54, 63], () => { if (isCelebrating()) stopCelebration(); else wormSpeech(isHibernating() ? 'asleep' : S.mood); }],
+  ['Finished books',     [RL.done.x, RL.done.y - 10, RL.done.w, RL.done.h + 10], () => openSheet('finished'), 'done'],
+  ['Books you are reading', [RL.reading.x, RL.reading.y, RL.reading.w, RL.reading.h], () => openSheet('reading'), 'reading'],
+  ['Add a book',         [RL.add.x - 9, RL.add.y - 9, 50, 17], () => openBookForm(), 'reading'],
+  ['Hibernation',        [RL.ledge.x, RL.ledge.y - 16, RL.ledge.w, 22], () => openSheet('rest'), 'ledge'],
+  ['Window',             [RL.win.x - 26, RL.win.y - 24, 52, 50], () => toast(windowMessage()), 'window'],
+  ['Reading log',        [RL.log.x - 2, RL.log.y - 5, RL.log.w + 3, RL.log.h + 7], () => openSheet('log'), 'log'],
+  ['Reading stats',      [RL.stats.x - 2, RL.stats.y - 6, RL.stats.w + 4, RL.stats.h + 8], () => openSheet('stats'), 'stats'],
+  ['Deadlines',          around(RL.due, 2), () => openSheet('due'), 'due'],
+  ['Streak',             [RL.flame.x - 3, RL.flame.y - 2, 18, 19], () => toast(streakMessage()), 'flame'],
+  ['Mood and daily goal', [RL.gauge.x - 18, RL.gauge.y - 19, 36, 22], () => openSheet('mood'), 'gauge'],
+  ['Talk to Pageling',   [64, 105, 54, 63], () => { if (isCelebrating()) stopCelebration(); else wormSpeech(isHibernating() ? 'asleep' : S.mood); }, 'sofa'],
 ];
-HOTSPOTS.forEach(([label, [x, y, w, h], act]) => {
+const placeOver = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / PW * 100 + '%', top: y / PH * 100 + '%', width: w / PW * 100 + '%', height: h / PH * 100 + '%' });
+const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {
   const b = document.createElement('button');
   b.className = 'hotspot'; b.title = label; b.setAttribute('aria-label', label);
-  Object.assign(b.style, { left: x / PW * 100 + '%', top: y / PH * 100 + '%', width: w / PW * 100 + '%', height: h / PH * 100 + '%' });
   b.addEventListener('click', act);
-  $('stage').appendChild(b);
+  $('stage').insertBefore(b, $('handles'));
+  return { b, area, id };
 });
+
+// Everything laid over the drawing follows the furniture.
+const COVER = [58.8, 147.5, 15.6, 15];                        // the front cover of her book
+function placeOverlays() {
+  _spotButtons.forEach(({ b, area: [x, y, w, h], id }) => { const [dx, dy] = shiftOf(id); placeOver(b, [x + dx, y + dy, w, h]); });
+  if (typeof _handles !== 'undefined') Object.entries(_handles).forEach(([id, el]) => placeOver(el, areaOf(id)));
+  const [dx, dy] = shiftOf('sofa'), [x, y, w, h] = COVER;
+  placeOver($('cover-title'), [x + dx, y + dy, w, h]);
+  $('speech').style.left = Math.min(67, Math.max(33, 42 + dx / PW * 100)) + '%';
+  $('speech').style.bottom = (1 - (104 + dy) / PH) * 100 + '%';
+  // something standing in front of the book hides its title
+  const inFront = ['table', 'bed', 'bowl', 'bottle'].some(id => {
+    const [ax, ay, aw, ah] = areaOf(id);
+    return ay + ah > 181 + dy && ax < x + dx + w && ax + aw > x + dx && ay < y + dy + h && ay + ah > y + dy;
+  });
+  $('cover-title').classList.toggle('behind', inFront);
+}
 
 function windowMessage() {
   const h = new Date().getHours(), phase = moonPhase();
@@ -78,10 +96,6 @@ function wormSpeech(mood) {
   clearTimeout(_speechTimer);
   _speechTimer = setTimeout(() => $('speech').classList.remove('show'), SPEECH_MS);
 }
-$('speech').style.bottom = (1 - 104 / PH) * 100 + '%';
-Object.assign($('cover-title').style, {
-  left: 58.8 / PW * 100 + '%', top: 147.5 / PH * 100 + '%', width: 15.6 / PW * 100 + '%', height: 15 / PH * 100 + '%',   // the front cover
-});
 
 /* ── FEEDING CARD + LISTS ── */
 $('log-pages').addEventListener('keydown', e => { if (e.key === 'Enter') { logReading(); e.target.blur(); } });
@@ -135,6 +149,7 @@ const TREASURES = [
 
 /* ── LOOKS ── */
 $('room-choices').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) setLook('room', b.dataset.room); });
+$('rug-choices').addEventListener('click', e => { const b = e.target.closest('[data-rug]'); if (b) setLook('rug', b.dataset.rug); });
 document.querySelectorAll('.paint-row').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('[data-value]'); if (b) setLook(row.dataset.look, b.dataset.value);
 }));
@@ -152,6 +167,7 @@ function renderRoomPanels() {
 
   $('room-choices').innerHTML = Object.entries(ROOM_THEMES).map(([id, r]) =>
     `<button class="choice" data-room="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="background:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
+  $('rug-choices').innerHTML = Object.entries(RUGS).map(([id, name]) => `<button class="type-btn${id === L.rug ? ' selected' : ''}" data-rug="${id}" aria-pressed="${id === L.rug}">${name}</button>`).join('');
   document.querySelectorAll('.paint-row').forEach(row => {
     const key = row.dataset.look, set = key === 'worm' ? WORM_SKINS : ACCENTS;
     row.innerHTML = Object.entries(set).map(([id, c]) =>
@@ -163,13 +179,15 @@ function renderRoomPanels() {
     `<div class="treasure${got[i] ? ' got' : ''}"><b>${got[i] ? '★' : '☆'} ${name}</b><span>${how}</span></div>`).join('');
   document.querySelector('meta[name=theme-color]').content = T.cap;
   document.documentElement.style.setProperty('--awning', T.cap);
+  document.documentElement.style.setProperty('--felt', T.felt);
+  placePetSpots(); placeOverlays();
 }
 
 // Add the room's own parts to the shared render(), keeping keyboard focus on the choice just pressed.
 const _baseRender = render;
 render = function () {
-  const f = document.activeElement, keep = f && f.closest('.paint-row, #room-choices');
-  const sel = keep && (f.dataset.room ? `[data-room="${f.dataset.room}"]` : `[data-value="${f.dataset.value}"]`);
+  const f = document.activeElement, keep = f && f.closest('.paint-row, #room-choices, #rug-choices');
+  const sel = keep && (f.dataset.room ? `[data-room="${f.dataset.room}"]` : f.dataset.rug ? `[data-rug="${f.dataset.rug}"]` : `[data-value="${f.dataset.value}"]`);
   _roomVersion++;
   _baseRender();
   renderDeadlines();
@@ -194,11 +212,17 @@ _fitWidth = innerWidth; fitRoom();
 // The signs in the room are written in the handwriting font, so repaint once it has loaded.
 document.fonts?.load('60px "Patrick Hand"').then(() => { _stickers.clear(); _roomVersion++; });
 
-// The floorboards carry on below the scene.
+// Felt for the pinboard: lots of tiny fibres, see-through, so the colour comes from the room (--felt).
 (function () {
-  const cv = document.createElement('canvas'), keep = _g;
-  cv.width = 900; cv.height = 140; drawOn(cv.getContext('2d'), 0.5); seed(77);
-  for (let i = 0; i < 4; i++) floorRow(i * 70, i);
-  _g = keep;
-  document.documentElement.style.setProperty('--boards', `url(${cv.toDataURL()})`);
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), size = 256;
+  cv.width = cv.height = size; seed(77); c.lineCap = 'round';
+  for (let i = 0; i < 2600; i++) {
+    const x = _rand() * size, y = _rand() * size, a = _rand() * 7, len = 4 + _rand() * 9, bend = jit(5);
+    c.strokeStyle = _rand() < 0.5 ? '#ffffff' : '#3a2416'; c.globalAlpha = 0.04 + _rand() * (_rand() < 0.5 ? 0.12 : 0.05); c.lineWidth = 0.7 + _rand() * 0.8;
+    [-size, 0, size].forEach(ox => [-size, 0, size].forEach(oy => {                  // wrap round the edges, so the tiles join up
+      if (x + ox < -20 || x + ox > size + 20 || y + oy < -20 || y + oy > size + 20) return;
+      c.beginPath(); c.moveTo(x + ox, y + oy); c.quadraticCurveTo(x + ox + Math.cos(a) * len / 2 + bend, y + oy + Math.sin(a) * len / 2 + bend, x + ox + Math.cos(a) * len, y + oy + Math.sin(a) * len); c.stroke();
+    }));
+  }
+  document.documentElement.style.setProperty('--fibres', `url(${cv.toDataURL()})`);
 })();

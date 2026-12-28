@@ -169,7 +169,7 @@ function drawNeedle(mood, t) {
 const RUG_DOWN = 85;                          // the rug was drawn a little high; this sits it on the floor
 function drawRug(T) {
   put(artLayer('rug', T.asDrawn ? [] : [[T.rug, 'color'], [T.rug, 'multiply', 0.35]]), 0, RUG_DOWN);
-  put(artLayer('rug-apples'), 0, RUG_DOWN);
+  if (look().rug !== 'plain') put(artLayer('rug-apples'), 0, RUG_DOWN);
 }
 function drawSofa(T) {
   shadow(850, 1802, 460, 18);
@@ -190,15 +190,23 @@ function drawNest() {
   colour(oval(x, y, 122, 44), '#fff6ec'); shape(oval(x, y + 2, 100, 32), '#f7b3c6', { w: 6 });
 }
 
-function drawStillRoom() {
+// The things that keep still, back to front. (Sofa, table and pet things are in scene.js: they can stand in front of each other.)
+function stillThings() {
   const T = theme(), now = new Date(), active = S.books.find(b => b.id === S.activeBookId && !b.done), done = big(RL.done), reading = big(RL.reading);
-  const parts = [
-    () => drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60)),
-    () => write('Finished', done.x + done.w / 2, done.y - 42, 78, T.label), () => drawBookcase(done, S.books.filter(b => b.done), 36, 56),
-    () => write('Reading', reading.x + reading.w / 2 + 22, reading.y - 46, 78, T.label), () => drawBookcase(reading, S.books.filter(b => !b.done && b !== active), 52, 84),
-    drawAddButton, drawLedge, drawLogPad, drawStatsBoard, drawDueCalendar, drawFlame, drawGauge,
-    () => drawRug(T), drawNest, drawSideTable, () => drawSofa(T),
-  ];
-  seed(1); drawShell(T);
-  parts.forEach((draw, i) => { seed(i + 20); draw(); });       // each thing keeps its own wobble
+  return {
+    window: () => drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60)),
+    done: () => { write('Finished', done.x + done.w / 2, done.y - 42, 78, T.label); drawBookcase(done, S.books.filter(b => b.done), 36, 56); },
+    reading: () => { write('Reading', reading.x + reading.w / 2 + 22, reading.y - 46, 78, T.label); drawBookcase(reading, S.books.filter(b => !b.done && b !== active), 52, 84); drawAddButton(); },
+    ledge: drawLedge, log: drawLogPad, stats: drawStatsBoard, due: drawDueCalendar, flame: drawFlame, gauge: drawGauge,
+    rug: () => drawRug(T),
+  };
+}
+function drawStillThing(id) {
+  const things = stillThings();
+  seed(Object.keys(things).indexOf(id) + 20);                 // each thing keeps its own wobble
+  things[id]();
+}
+function drawStillRoom(except) {
+  seed(1); drawShell(theme());
+  Object.keys(stillThings()).forEach(id => { if (id !== except) atFurniture(id, () => drawStillThing(id)); });
 }

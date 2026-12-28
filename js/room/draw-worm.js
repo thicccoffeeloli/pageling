@@ -29,15 +29,16 @@ function drawWorm(mood, t, { party, asleep }) {
   const tint = [...(skin.asDrawn ? [] : [[skin.body, 'color']]), ...(low ? [['#a59a6a', 'color', low * 0.75], ['#d8cfa8', 'multiply', low * 0.6]] : [])];
   const hop = party ? -Math.abs(Math.sin(t * 6)) * 45 : 0;
   _g.save(); _g.translate(0, hop);
+  const base = _g.getTransform();                               // where the sofa has been moved to
 
   // body in thin upright strips, so the tail end can wag
   const body = artLayer('body', tint), step = 4, W = body.cv.width, wag = low || asleep ? 3 : party ? 26 : 12;
   for (let i = 0; i < W; i += step) {
     const u = Math.max(0, (i / W - 0.55) / 0.45);
-    const x = Math.round(body.x * _artScale) + i, y = (body.y + hop + u * u * (Math.sin(t * (party ? 9 : 2.2)) * wag + low * 30)) * _artScale;
+    const x = Math.round(body.x * _artScale + base.e) + i, y = (body.y + u * u * (Math.sin(t * (party ? 9 : 2.2)) * wag + low * 30)) * _artScale + base.f;
     _g.setTransform(1, 0, 0, 1, 0, 0); _g.drawImage(body.cv, i, 0, step, body.cv.height, x, y, step, body.cv.height);
   }
-  _g.setTransform(_artScale, 0, 0, _artScale, 0, hop * _artScale);
+  _g.setTransform(base);
   if (asleep) put(sticker('blanket', [640, 1440, 640, 320], drawBlanket), 0, Math.sin(t * 1.4) * 3);
 
   // head, nodding gently round the neck

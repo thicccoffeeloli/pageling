@@ -18,37 +18,51 @@ function renderScene() {
   if (!width) return;
   if (canvas.width !== width) { canvas.width = width; canvas.height = Math.round(width * 1.1); _artScale = width / 1800; }
   if (!artReady()) { _lastFrame = 0; return; }
-  const now = new Date(), key = [_roomVersion, localDate(now), now.getHours(), Math.floor(now.getMinutes() / 5), width].join();
+  const held = _drag && _drag.id in stillThings() ? _drag.id : '';                 // being dragged: painted on top instead
+  const now = new Date(), key = [_roomVersion, held, localDate(now), now.getHours(), Math.floor(now.getMinutes() / 5), width].join();
   if (key !== _stillKey) {
     _stillLayer = _stillLayer || document.createElement('canvas');
     _stillLayer.width = width; _stillLayer.height = canvas.height;
     drawOn(_stillLayer.getContext('2d'), _artScale);
-    drawStillRoom();
+    drawStillRoom(held);
     _stillKey = key;
   }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_stillLayer, 0, 0);
   drawOn(ctx, _artScale);
+  if (held) atFurniture(held, () => put(sticker('held', [0, 0, 1800, 1980], () => drawStillThing(held), held + _roomVersion)));
 
   const t = Date.now() / 1000 % 1e5, party = isCelebrating(), asleep = !party && isHibernating(), mood = party ? 'happy' : S.mood;
   const active = S.books.find(b => b.id === S.activeBookId && !b.done);
   if (getSkyForHour(now.getHours() + now.getMinutes() / 60).showStars) STARS.forEach(([dx, dy], i) => {
-    const r = 9 + Math.sin(t * 2 + i * 1.9) * 4, x = RL.win.x * 10 + dx, y = RL.win.y * 10 + dy;
+    const r = 9 + Math.sin(t * 2 + i * 1.9) * 4, [sx, sy] = shiftOf('window'), x = (RL.win.x + sx) * 10 + dx, y = (RL.win.y + sy) * 10 + dy;
+    if (inFrontOfWindow(x / 10, y / 10)) return;
     stroke([[x - r, y], [x + r, y]], '#fff6c8', 4.5); stroke([[x, y - r], [x, y + r]], '#fff6c8', 4.5);
   });
-  drawSheep(t); drawNeedle(mood, t); drawTea(t, party);
+  atFurniture('ledge', () => drawSheep(t)); atFurniture('gauge', () => drawNeedle(mood, t));
 
   updatePet();
   const petOnSofa = ['couch', 'hopUp', 'hopDown'].includes(_pet.mode);
-  drawWorm(mood, t, { party, asleep }); if (active && !asleep) drawHeldBook(active, mood, t);
-  if (petOnSofa) drawPetNow(party, t);
-  const bowl = PET_THINGS.bowl, bottle = PET_THINGS.bottle;
+  const bowl = PET_THINGS.bowl, bottle = PET_THINGS.bottle, T = theme(), room = look().room;
+  // everything standing on the floor, furthest back first. feet = the row it stands on.
   [
-    { y: bowl.baseY, draw: () => put(sticker('bowl', [-15, -130, 150, 140], drawBowl), bowl.x * 10, bowl.baseY * 10) },
-    { y: bottle.y + 21, draw: () => put(sticker('bottle', [15, -15, 170, 260], drawBottle), bottle.x * 10, bottle.y * 10) },
-    ...(petOnSofa ? [] : [{ y: _pet.y, draw: () => drawPetNow(party, t) }]),
-  ].sort((a, b) => a.y - b.y).forEach(o => o.draw());
+    { id: 'bed', feet: 166, draw: () => put(sticker('nest', [1400, 1580, 380, 190], drawNest)) },
+    { id: 'table', feet: 179, draw: () => { put(sticker('table', [30, 1520, 370, 310], drawSideTable)); drawTea(t, party); } },
+    { id: 'sofa', feet: 180, draw: () => {
+      put(sticker('sofa', [350, 1140, 1000, 700], () => drawSofa(T), room));
+      drawWorm(mood, t, { party, asleep }); if (active && !asleep) drawHeldBook(active, mood, t);
+    } },
+    { id: 'bowl', feet: bowl.baseY, draw: () => put(sticker('bowl', [-15, -130, 150, 140], drawBowl), bowl.x * 10, bowl.baseY * 10) },
+    { id: 'bottle', feet: bottle.y + 21, draw: () => put(sticker('bottle', [15, -15, 170, 260], drawBottle), bottle.x * 10, bottle.y * 10) },
+    { feet: petOnSofa ? 180 + shiftOf('sofa')[1] + 0.05 : _pet.y, draw: () => drawPetNow(party, t) },
+  ].map(o => ({ ...o, feet: o.feet + (o.id ? shiftOf(o.id)[1] : 0) })).sort((a, b) => a.feet - b.feet)
+    .forEach(o => { if (o.id) atFurniture(o.id, o.draw); else o.draw(); });
   if (party) drawParty();
+}
+
+// Is something hanging over this bit of the window?
+function inFrontOfWindow(x, y) {
+  return Object.keys(FURNITURE).some(id => { if (id === 'window' || FURNITURE[id].floor) return false; const [ax, ay, w, h] = areaOf(id); return x > ax && x < ax + w && y > ay && y < ay + h; });
 }
 
 function drawTea(t, party) {
