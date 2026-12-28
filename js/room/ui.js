@@ -49,7 +49,7 @@ const HOTSPOTS = [
   ['Deadlines',          around(RL.due, 2), () => openSheet('due')],
   ['Streak',             [RL.flame.x - 3, RL.flame.y - 2, 18, 19], () => toast(streakMessage())],
   ['Mood and daily goal', [RL.gauge.x - 18, RL.gauge.y - 19, 36, 22], () => openSheet('mood')],
-  ['Talk to Pageling',   [RL.worm.x - 13, RL.worm.y - 14, 46, 44], () => { if (isCelebrating()) stopCelebration(); else wormSpeech(isHibernating() ? 'asleep' : S.mood); }],
+  ['Talk to Pageling',   [64, 105, 54, 63], () => { if (isCelebrating()) stopCelebration(); else wormSpeech(isHibernating() ? 'asleep' : S.mood); }],
 ];
 HOTSPOTS.forEach(([label, [x, y, w, h], act]) => {
   const b = document.createElement('button');
@@ -78,10 +78,9 @@ function wormSpeech(mood) {
   clearTimeout(_speechTimer);
   _speechTimer = setTimeout(() => $('speech').classList.remove('show'), SPEECH_MS);
 }
-$('speech').style.bottom = (1 - (RL.worm.y - 15) / PH) * 100 + '%';
+$('speech').style.bottom = (1 - 104 / PH) * 100 + '%';
 Object.assign($('cover-title').style, {
-  left: (RL.book.x + 5) / PW * 100 + '%', top: (RL.book.y + 4) / PH * 100 + '%',
-  width: (RL.book.w - 8) / PW * 100 + '%', height: (RL.book.h - 7) / PH * 100 + '%',
+  left: 58.8 / PW * 100 + '%', top: 147.5 / PH * 100 + '%', width: 15.6 / PW * 100 + '%', height: 15 / PH * 100 + '%',   // the front cover
 });
 
 /* ── FEEDING CARD + LISTS ── */
@@ -154,7 +153,7 @@ function renderRoomPanels() {
   $('room-choices').innerHTML = Object.entries(ROOM_THEMES).map(([id, r]) =>
     `<button class="choice" data-room="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="background:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
   document.querySelectorAll('.paint-row').forEach(row => {
-    const key = row.dataset.look, set = key === 'skin' ? WORM_SKINS : ACCENTS;
+    const key = row.dataset.look, set = key === 'worm' ? WORM_SKINS : ACCENTS;
     row.innerHTML = Object.entries(set).map(([id, c]) =>
       `<button class="paint" data-value="${id}" aria-label="${id}" aria-pressed="${id === L[key]}" style="background:${c.body || c.light};border-color:${c.dark}"></button>`).join('');
   });
@@ -180,13 +179,10 @@ render = function () {
   if (sel) keep.querySelector(sel)?.focus();
 };
 
-/* ── SIZE ── on ordinary screens, use a whole number of screen pixels per art pixel so the art stays crisp */
+/* ── SIZE ── */
 function fitRoom() {
-  const dpr = window.devicePixelRatio || 1;
-  const avail = Math.min(document.documentElement.clientWidth, 640, Math.max(320, (innerHeight - 250) * PW / PH));
-  const k = avail * dpr / PW;
-  const width = k < 5 && avail > 480 ? Math.floor(k) * PW / dpr : avail;
-  document.documentElement.style.setProperty('--room-w', (width < 300 ? avail : width) + 'px');
+  const width = Math.min(document.documentElement.clientWidth, 640, Math.max(320, (innerHeight - 250) * PW / PH));
+  document.documentElement.style.setProperty('--room-w', width + 'px');
 }
 let _fitWidth = 0;
 addEventListener('resize', () => {                           // ignore height-only changes on phones (the keyboard opening)
@@ -194,3 +190,15 @@ addEventListener('resize', () => {                           // ignore height-on
   _fitWidth = innerWidth; fitRoom();
 });
 _fitWidth = innerWidth; fitRoom();
+
+// The signs in the room are written in the handwriting font, so repaint once it has loaded.
+document.fonts?.load('60px "Patrick Hand"').then(() => { _stickers.clear(); _roomVersion++; });
+
+// The floorboards carry on below the scene.
+(function () {
+  const cv = document.createElement('canvas'), keep = _g;
+  cv.width = 900; cv.height = 140; drawOn(cv.getContext('2d'), 0.5); seed(77);
+  for (let i = 0; i < 4; i++) floorRow(i * 70, i);
+  _g = keep;
+  document.documentElement.style.setProperty('--boards', `url(${cv.toDataURL()})`);
+})();

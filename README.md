@@ -197,10 +197,13 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 
 | I want to change… | File |
 |---|---|
-| Room themes, worm skins, bow and glasses colours (add a row = a new choice) | `js/room/looks.js` |
+| Room themes, worm, bow tie and glasses colours (add a row = a new choice) | `js/room/looks.js` |
+| The hand-drawn art: originals, and the layers cut from them | `art/originals/`, `art/layers/` (positions: `js/room/art-layers.js`) |
+| How crayon shapes look (outlines, scribbles, specks) | `js/room/crayon.js` |
 | Where everything stands | `js/room/layout.js` (the pet's spots: `js/room/pet-room.js`) |
 | Awning, window, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
-| The worm, her book, the sheep, the tea | `js/room/draw-worm.js` |
+| The worm, her faces, her book, the blanket and hats | `js/room/draw-worm.js` |
+| The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |
 | Door, chest, palette and cloud icons | `js/room/icons.js` |
 | Sync and backup sheet | `js/room/sync-ui.js` |
 | Which GitHub repository keeps the save | `js/sync/config.js` (steps: `SYNC-SETUP.md`) |
@@ -210,7 +213,7 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | What the website's plain address opens | `js/hosted.js` |
 | Name and icon on a phone's home screen | `manifest.webmanifest`, `art/icon-*.png` |
 | What each thing does when tapped, chest, badges, sheets | `js/room/ui.js` |
-| Order things are drawn in | `js/room/scene.js` |
+| Order things are drawn in, the tea and cake, the party, animation speed | `js/room/scene.js` |
 | Card, sheets, fonts, spacing | `css/room.css` |
 
 - The look is saved in `S.look`. Badges (in Stats) are worked out from the reading log and streak; nothing extra is saved.

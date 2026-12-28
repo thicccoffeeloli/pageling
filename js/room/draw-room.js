@@ -1,297 +1,224 @@
 /* ══════════════════════════════════════════════
-   DRAW ROOM — the still parts of the new room: awning, walls, window, shelves, wall buttons, sofa, rug.
-   These are painted once onto a hidden layer (see room/scene.js) and only repainted when something changes.
-   Depends on: pixel/engine, sky-window, moon, wall-decor (plants), calendar-wall (nearestUrgentBook),
+   DRAW ROOM — the still parts of the room, in crayon: awning, walls, window, shelves, wall buttons, sofa, rug.
+   Painted onto a hidden layer (room/scene.js) and only repainted when something changes.
+   Depends on: room/crayon, pixel/sky-window (sky colours), pixel/moon (phase), calendar-wall (nearestUrgentBook),
                room/looks, room/layout
 ══════════════════════════════════════════════ */
 
-const INK = '#2e1a12';
+const WOOD = '#c98a50', WOOD_L = '#e3b078', WOOD_IN = '#8a5530', PAPER = '#fffaec', DARK = '#4a2a1a';
+const FLOOR_A = '#dda468', FLOOR_B = '#d2965a';
+// layout.js counts in tenths of a drawing unit
+const big = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k === 'rows' ? v : v * 10]));
 
-// A filled ellipse without the single-pixel tips fillEllipse() leaves on whole-number sizes.
-function disc(cx, cy, rx, ry, col) { fillEllipse(Math.round(cx), Math.round(cy), rx + 0.3, ry + 0.3, col); }
-
-// Runs a drawing function, then paints a dark outline round whatever it drew. (Gives the shared pet
-// sprites the same outlined look as the rest of this room, without changing them for the classic page.)
-function outlined(draw) {
-  const px = new Map(), under = [], real = p;
-  p = (x, y, col) => { if (col.startsWith('rgba')) under.push([x, y, col]); else px.set(x + ',' + y, [x, y, col]); };
-  try { draw(); } finally { p = real; }
-  under.forEach(a => p(...a));
-  px.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { if (!px.has((x + dx) + ',' + (y + dy))) p(x + dx, y + dy, INK); }));
-  px.forEach(a => p(...a));
+function floorRow(y, i) {
+  colour(boxy(-20, y, 1840, 74, 60), i % 2 ? FLOOR_B : FLOOR_A, { angle: 0.02, gap: 13 });
+  line(poly([[-20, y], [1820, y]], 120, false), '#a8703c', 6);
+  for (let x = (i * 370) % 640 + 90; x < 1800; x += 640) line([[x, y + 4], [x + 2, y + 68]], '#a8703c', 5);
 }
-
-// A box with a dark outline, a lit top edge and a shaded bottom edge.
-function box(x, y, w, h, col, line = INK) {
-  rect(x, y, w, h, line);
-  rect(x + 1, y + 1, w - 2, h - 2, col);
-  rect(x + 1, y + 1, w - 2, 1, lerpCol(col, '#ffffff', 0.3));
-  rect(x + 1, y + h - 2, w - 2, 1, lerpCol(col, '#000000', 0.2));
-}
-function pline(x0, y0, x1, y1, col) {
-  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-  for (let i = 0; i <= n; i++) p(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), col);
-}
-function centreText(cx, y, str, col) { ptext(Math.round(cx - textWidth(str) / 2), y, str, col); }
-
 function drawShell(T) {
-  rect(0, 0, PW, RL.floorY, T.wall);
-  for (let x = 6; x < PW; x += 12) rect(x, 0, 6, RL.floorY, T.wall2);           // striped wallpaper
-  rect(0, RL.floorY - 5, PW, 5, T.wallD);                                         // skirting board
-  rect(0, RL.floorY - 5, PW, 1, lerpCol(T.wallD, '#ffffff', 0.35));
-  // floorboards (css/room.css carries the same colours on below the scene)
-  for (let y = RL.floorY; y < PH; y++) {
-    const row = Math.floor((y - RL.floorY) / 7), edge = (y - RL.floorY) % 7 === 0;
-    rect(0, y, PW, 1, edge ? '#7d4d28' : row % 2 ? '#9a6538' : '#a26c3d');
-    for (let x = (row * 37) % 60; x < PW; x += 60) p(x, y, '#7d4d28');
-  }
+  const wall = boxy(-20, -20, 1840, RL.floorY * 10 + 20, 80);
+  colour(wall, T.wall, { gap: 26, strong: 0.45 });
+  for (let x = 60; x < 1800; x += 120) colour(boxy(x, -20, 58, 1580, 60), T.wall2, { angle: 1.5, gap: 14, strong: 0.6 });
+  shape(boxy(-30, 1505, 1860, 58, 60), T.wallD, { angle: 0, w: 7 });
+  for (let y = 1562, i = 0; y < 1980; y += 70, i++) floorRow(y, i);
   // awning: the mushroom cap, with a scalloped edge
-  const S_W = 20;
-  for (let x = 0; x < PW; x++) {
-    const u = (x % S_W) - S_W / 2 + 0.5, drop = 9 + Math.round(6 * Math.sqrt(Math.max(0, 1 - (u / (S_W / 2)) ** 2)));
-    rect(x, 0, 1, drop, T.cap);
-    rect(x, drop - 2, 1, 2, T.capD);
-    rect(x, drop, 1, 2, lerpCol(T.wall, '#000000', 0.18));                        // shadow on the wall
-  }
-  rect(0, 0, PW, 1, lerpCol(T.cap, '#ffffff', 0.25));
-  [[14, 4, 3], [38, 7, 2], [58, 3, 2], [84, 6, 3], [112, 3, 2], [131, 7, 2], [156, 4, 3], [174, 8, 1]]
-    .forEach(([x, y, r]) => { disc(x, y, r + 0.4, r * 0.8, T.spot); });
+  const edge = [[-40, -60], [1840, -60], [1840, 80]];
+  for (let x = 1800; x > 0; x -= 200) edge.push([x, 92], ...oval(x - 100, 88, 97, 64, 0, 0.5).slice(1, -1));
+  edge.push([0, 92], [-40, 80]);
+  _g.save(); _g.translate(0, 16); _g.fillStyle = 'rgba(90,40,15,0.18)'; _g.fill(toPath(edge)); _g.restore();
+  shape(edge, T.cap, { angle: 1.3, gap: 18, w: 11 });
+  [[140, 44, 32], [385, 78, 24], [590, 32, 25], [845, 66, 33], [1120, 36, 25], [1310, 82, 23], [1560, 42, 33], [1735, 84, 18]]
+    .forEach(([x, y, r]) => shape(oval(x, y, r * 1.15, r * 0.85), T.spot, { w: 5, ink: darker(T.cap) }));
 }
 
 /* ── BOOKCASES ── */
-function bookcaseLayout(c, books, minW, maxW) {           // which spine goes where; books that don't fit are counted
-  const out = [], rowH = (c.h - 3) / c.rows;
-  let row = 0, x = c.x + 3;
-  for (const book of books) {
-    const w = Math.round(Math.min(maxW, Math.max(minW, minW + (book.totalPages || 0) / 250)));   // thick books look thick
-    if (x + w > c.x + c.w - 3) { row++; x = c.x + 3; }
-    if (row >= c.rows) break;
-    const h = Math.round(rowH) - 5 - (bookColorIdx(book) * 3 + String(book.title).length) % 3;
-    out.push({ book, x, y: Math.round(c.y + 2 + (row + 1) * rowH) - 2 - h, w, h });
-    x += w;
-  }
-  return { spines: out, extra: books.length - out.length };
-}
 function drawBookcase(c, books, minW, maxW) {
-  box(c.x, c.y, c.w, c.h, C.woodL);
-  rect(c.x + 2, c.y + 2, c.w - 4, c.h - 4, C.woodD);
-  const rowH = (c.h - 3) / c.rows;
-  for (let r = 1; r <= c.rows; r++) {
-    const y = Math.round(c.y + 2 + r * rowH) - 2;
-    rect(c.x + 1, y, c.w - 2, 2, '#a87038'); rect(c.x + 1, y, c.w - 2, 1, '#c89050');
+  shape(boxy(c.x, c.y, c.w, c.h, 34), WOOD, { angle: 1.5 });
+  const rowH = (c.h - 20) / c.rows, bottom = r => c.y + 14 + (r + 1) * rowH - 16;
+  for (let r = 0; r < c.rows; r++) {
+    const y = c.y + 18 + r * rowH;
+    shape(boxy(c.x + 20, y, c.w - 40, rowH - 22, 30), WOOD_IN, { w: 6, angle: 0.1 });
   }
-  const { spines, extra } = bookcaseLayout(c, books, minW, maxW);
-  spines.forEach(({ book, x, y, w, h }) => {
-    const col = bookColor(book);
-    rect(x, y, w, h, lerpCol(col, '#000000', 0.45));
-    rect(x, y, w - 1, h, col);
-    rect(x, y, 1, h, lerpCol(col, '#ffffff', 0.35));
-    rect(x + 1, y + 2, Math.max(1, w - 2), 1, C.bkP); rect(x + 1, y + h - 3, Math.max(1, w - 2), 1, C.bkP);
-  });
-  if (extra > 0) { const t = '+' + Math.min(99, extra); rect(c.x + c.w - textWidth(t) - 5, c.y + c.h - 11, textWidth(t) + 2, 7, INK); ptext(c.x + c.w - textWidth(t) - 4, c.y + c.h - 10, t, C.bkP); }
+  let row = 0, x = c.x + 30, shown = 0;
+  for (const book of books) {
+    const w = Math.min(maxW, Math.max(minW, minW + (book.totalPages || 0) / 25)), wob = (bookColorIdx(book) * 3 + String(book.title).length) % 3;   // thick books look thick
+    if (x + w > c.x + c.w - 24) { row++; x = c.x + 30; }
+    if (row >= c.rows) break;
+    const h = rowH - 44 - wob * 12, y = bottom(row) - h, col = lerpCol(bookColor(book), '#ffffff', 0.18);
+    shape(boxy(x + 2, y, w - 5, h, 24), col, { w: 5, wob: 1.6, angle: 1.4, gap: 9 });
+    [0.2, 0.78].forEach(f => line([[x + 7, y + h * f], [x + w - 9, y + h * f]], '#fff3d6', 5));
+    x += w; shown++;
+  }
+  if (books.length > shown) { const t = '+' + Math.min(99, books.length - shown); shape(oval(c.x + c.w - 48, c.y + c.h - 48, 38, 30), PAPER, { w: 6, ink: DARK }); write(t, c.x + c.w - 48, c.y + c.h - 46, 44, DARK); }
 }
 
 /* ── WINDOW + CURTAINS ── */
+function drawMoonDisc(x, y, r) {
+  const phase = moonPhase(), lit = moonLit(phase), side = (phase < 0.5 ? 1 : -1) * (MOON_HEMISPHERE === 'south' ? -1 : 1);
+  _g.fillStyle = 'rgba(255,248,210,0.16)'; _g.fill(toPath(oval(x, y, r, r)));
+  if (lit < 0.02) return;
+  // the lit half, plus or minus the bulge in the middle
+  const bulge = (lit - 0.5) * 2 * r, pts = [];
+  for (let a = -90; a <= 90; a += 15) pts.push([x + side * Math.cos(a * Math.PI / 180) * r, y + Math.sin(a * Math.PI / 180) * r]);
+  for (let a = 75; a >= -75; a -= 15) pts.push([x - side * Math.cos(a * Math.PI / 180) * bulge, y + Math.sin(a * Math.PI / 180) * r]);
+  colour(pts, '#fff2b8', { gap: 9 }); line(pts, '#d9bf72', 5, true);
+}
 function drawBigWindow(T, sky) {
-  const { x: cx, y: cy, r } = RL.win;
-  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-    if (dx * dx + dy * dy > r * r) continue;
-    const t = (dy + r) / (r * 2);
-    p(cx + dx, cy + dy, t < 0.45 ? lerpCol(sky.skyA, sky.skyB, t / 0.45) : lerpCol(sky.skyB, sky.skyC, (t - 0.45) / 0.55));
-  }
-  const inside = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+  const { x: cx, y: cy, r } = big(RL.win), glass = oval(cx, cy, r + 6, r + 6);
+  _g.save(); _g.clip(toPath(glass));
+  const grad = _g.createLinearGradient(0, cy - r, 0, cy + r);
+  [[0, sky.skyA], [0.45, sky.skyB], [1, sky.skyC]].forEach(([at, c]) => grad.addColorStop(at, sky.sunBig ? lerpCol(c, '#c4ecff', 0.5) : lerpCol(c, '#6a7ad8', sky.showStars ? 0.28 : 0)));
+  _g.fillStyle = grad; _g.fillRect(cx - r - 10, cy - r - 10, r * 2 + 20, r * 2 + 20);
+  scribble(glass, sky.sunBig ? lerpCol(sky.skyB, '#c4ecff', 0.5) : sky.skyB, { angle: -0.4, gap: 20, strong: 0.55 });
   if (sky.showSun) {
-    const sx = cx - 10, sy = sky.sunBig ? cy - 11 : cy + 5;
-    glow(sx, sy, 14, '255,240,160', 0.5);
-    disc(sx, sy, 5.4, 5.4, sky.sunCol);
-    disc(sx - 1, sy - 1, 2.4, 2.4, '#ffffff');
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; [8, 9].forEach(d => p(Math.round(sx + Math.cos(a) * d), Math.round(sy + Math.sin(a) * d), sky.sunCol)); }
-    if (sky.sunBig) [[cx + 9, cy - 6], [cx + 13, cy + 5]].forEach(([x, y]) => {
-      disc(x, y, 6, 1.6, '#ffffff'); disc(x - 1, y - 2, 3, 1.8, '#ffffff');
-    });
+    const sx = cx - 105, sy = sky.sunBig ? cy - 110 : cy + 40;
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; line([[sx + Math.cos(a) * 74, sy + Math.sin(a) * 74], [sx + Math.cos(a) * 102, sy + Math.sin(a) * 102]], '#f6b73c', 10); }
+    shape(oval(sx, sy, 58, 58), '#ffd84e', { ink: '#e09a28' });
+    if (sky.sunBig) [[90, -70], [140, 50]].forEach(([dx, dy]) => [[-44, 8, 34, 24], [0, -8, 44, 34], [44, 8, 34, 24]].forEach(([a, b, w, h]) => colour(oval(cx + dx + a, cy + dy + b, w, h), '#ffffff')));
   }
-  if (sky.showMoon) drawMoon(cx - 11, cy - 10, moonPhase());
-  // rolling hills
-  const night = sky.showMoon ? 0.65 : sky.sunBig ? 0 : 0.3;
-  [[12, '#7fb05a', 0.11, 0], [17, '#5c9044', 0.16, 2]].forEach(([base, col, f, ph]) => {
-    for (let dx = -r; dx <= r; dx++) {
-      const top = base + Math.round(Math.sin(dx * f + ph) * 2.5);
-      for (let dy = top; dy <= r; dy++) if (inside(cx + dx, cy + dy)) p(cx + dx, cy + dy, lerpCol(col, '#101830', night));
-    }
+  if (sky.showMoon) drawMoonDisc(cx - 110, cy - 105, 58);
+  const night = sky.showMoon ? 0.55 : sky.sunBig ? 0 : 0.25;
+  [['#a4d873', 130, 0], ['#79bd58', 185, 2.2]].forEach(([col, base, ph]) => {
+    const pts = [[cx + r + 40, cy + r + 40], [cx - r - 40, cy + r + 40]];
+    for (let d = -r - 40; d <= r + 40; d += 40) pts.push([cx + d, cy + base + Math.sin(d / 75 + ph) * 28]);
+    shape(pts, lerpCol(col, '#1c2a5a', night), { w: 7, angle: 0.2 });
   });
-  // frame: ring + cross bars
-  for (let d = -r; d <= r; d++) { rect(cx - 1, cy + d, 2, 1, C.woodL); p(cx + 1, cy + d, C.woodD); rect(cx + d, cy, 1, 2, C.woodL); p(cx + d, cy + 2, C.woodD); }
-  for (let dy = -r - 3; dy <= r + 3; dy++) for (let dx = -r - 3; dx <= r + 3; dx++) {
-    const d = Math.sqrt(dx * dx + dy * dy);
-    if (d > r - 0.5 && d <= r + 3) p(cx + dx, cy + dy, d > r + 2 ? INK : d < r + 0.5 ? C.woodD : C.woodL);
-  }
+  _g.restore();
+  // frame
+  [[[cx, cy - r], [cx, cy + r]], [[cx - r, cy], [cx + r, cy]]].forEach(l => { const pt = poly(l, 70, false); line(pt, darker(WOOD), 32); line(pt, WOOD, 19); });
+  const ring = oval(cx, cy, r + 14, r + 14); line(ring, darker(WOOD), 52, true); line(ring, WOOD, 37, true); line(oval(cx, cy, r + 20, r + 20, 0.55, 0.9), WOOD_L, 7);
   // sill + plants
-  box(cx - 34, cy + r + 1, 68, 5, C.woodL);
-  sprite(cx - 27, cy + r - 8, FERN, PLANT_LEGEND);
-  sprite(cx + 18, cy + r - 8, CACTUS, PLANT_LEGEND);
+  shape(boxy(cx - 345, cy + r + 18, 690, 46, 34), WOOD, { angle: 0 });
+  [[-225, 'fern'], [228, 'cactus']].forEach(([dx, kind]) => {
+    const x = cx + dx, y = cy + r + 18;
+    if (kind === 'fern') [[-34, -96], [-14, -122], [12, -124], [36, -98], [-48, -70], [50, -72]].forEach(([a, b]) => { line([[x, y - 44], [x + a * 0.4, y + b * 0.75], [x + a, y + b]], '#4f9a3f', 13); });
+    else { shape(oval(x, y - 86, 30, 44), '#86cf6a', { w: 7 }); [[-10, -100], [10, -84], [-8, -70], [12, -108]].forEach(([a, b]) => line([[x + a, y + b], [x + a + 5, y + b + 7]], '#3f7a34', 4)); shape(oval(x + 6, y - 132, 15, 11), '#ff9ab4', { w: 5 }); }
+    shape(poly([[x - 40, y - 52], [x + 40, y - 52], [x + 30, y], [x - 30, y]], 20), '#e8895a', { w: 7 });
+  });
   // curtains, gathered by a tie, then the rod
-  const top = cy - r - 4, bottom = cy + r - 1;
-  for (let y = top; y <= bottom; y++) {
-    const t = (y - top) / (bottom - top);
-    const width = Math.round(t < 0.68 ? 17 - 9 * (t / 0.68) ** 2 : 8 + 5 * ((t - 0.68) / 0.32));
-    [-1, 1].forEach(side => {
-      const outer = cx + side * (38 + Math.round(t * 2));
-      for (let i = 0; i < width; i++) {
-        const fold = Math.floor(i / width * 9) % 3;
-        p(outer - side * i, y, i === 0 || i === width - 1 ? T.curtD : fold === 0 ? T.curtL : fold === 1 ? T.curt : T.curtD);
-      }
-    });
-  }
-  const tieY = Math.round(top + (bottom - top) * 0.68);
-  rect(cx - 40, tieY, 9, 2, C.lanL); rect(cx + 32, tieY, 9, 2, C.lanL);
-  rect(cx - 42, top - 2, 85, 3, C.woodD); rect(cx - 42, top - 2, 85, 1, C.woodL);
-  disc(cx - 43, top - 1, 2.4, 2.4, C.lanL); disc(cx + 43, top - 1, 2.4, 2.4, C.lanL);
+  const top = cy - r - 40, bottom = cy + r + 2, tie = top + (bottom - top) * 0.67;
+  [-1, 1].forEach(s => {
+    const X = d => cx + s * d;
+    shape(poly([[X(392), top], [X(212), top], [X(232), top + 170], [X(312), tie], [X(268), bottom], [X(408), bottom + 6], [X(396), tie]], 44), T.curt, { angle: 1.5, gap: 20 });
+    [[350, 368, 374], [300, 346, 336], [252, 326, 300]].forEach(([a, b, c]) => line([[X(a), top + 26], [X(a - 2), top + 190], [X(b), tie - 10], [X(c), bottom - 22]], T.curtD, 6));
+    shape(boxy(Math.min(X(304), X(408)), tie - 14, 104, 28, 20), '#ffd45e', { w: 6 });
+  });
+  shape(boxy(cx - 425, top - 26, 850, 28, 40), WOOD, { angle: 0, w: 7 });
+  [-436, 436].forEach(d => shape(oval(cx + d, top - 12, 25, 25), '#ffd45e', { w: 7 }));
 }
 
 /* ── THINGS ON THE WALL THAT ARE BUTTONS ── */
 function drawLedge() {
-  const { x, y, w } = RL.ledge;
-  box(x, y, w, 4, C.woodL);
-  rect(x + 4, y + 4, 2, 3, C.woodD); rect(x + w - 6, y + 4, 2, 3, C.woodD);
+  const { x, y, w } = big(RL.ledge);
+  [x + 60, x + w - 60].forEach(bx => shape(poly([[bx - 14, y + 30], [bx + 14, y + 30], [bx + 4, y + 78], [bx - 6, y + 78]], 20), WOOD, { w: 6 }));
+  shape(boxy(x, y, w, 36, 34), WOOD, { angle: 0 });
 }
 function drawLogPad() {
-  const { x, y, w, h } = RL.log;
-  box(x, y, w, h, '#fbf3dd');
-  for (let i = 2; i < w - 2; i += 3) { p(x + i, y - 1, INK); p(x + i, y, '#d8d8e0'); }
-  centreText(x + w / 2, y + 4, 'LOG', '#a02c24');
-  [11, 13, 15].forEach((dy, i) => rect(x + 3, y + dy, [11, 9, 6][i], 1, '#c8b48c'));
-  // pencil tucked over the corner
-  for (let i = 0; i < 9; i++) { const px = x + w - 5 + i * 0.5 | 0, py = y + h - 3 - i; rect(px, py, 3, 1, i < 2 ? '#f0d0a0' : i > 7 ? '#e88a9a' : '#f0b030'); }
-  p(x + w - 5, y + h - 2, INK);
+  const { x, y, w, h } = big(RL.log);
+  shape(boxy(x, y, w, h, 30), PAPER, { ink: '#8a6a50', strong: 0.3 });
+  for (let i = 24; i < w - 10; i += 32) line([[x + i, y - 14], [x + i + 2, y + 14]], '#7a6a64', 7);
+  write('LOG', x + w / 2, y + 62, 72, '#d8382e');
+  [[104, 118], [130, 96], [156, 62]].forEach(([dy, len]) => line([[x + 26, y + dy], [x + 26 + len / 2, y + dy + 2], [x + 26 + len, y + dy]], '#c9b490', 6));
+  const pen = poly([[x + 128, y + 168], [x + 172, y + 74], [x + 196, y + 86], [x + 152, y + 178]], 24);
+  shape(pen, '#ffc83e', { w: 6 }); shape([[x + 128, y + 168], [x + 152, y + 178], [x + 126, y + 200]], '#fbe0b8', { w: 5, wob: 0 });
 }
 function drawStatsBoard() {
-  const { x, y, w, h } = RL.stats;
-  pline(x + 3, y - 1, x + w / 2, y - 4, C.woodD); pline(x + w - 4, y - 1, x + w / 2, y - 4, C.woodD);
-  box(x, y, w, h, '#2f5145', C.woodL); rectOutline(x - 1, y - 1, w + 2, h + 2, INK);
-  centreText(x + w / 2, y + 2, 'STATS', C.bkP);
-  [2, 4, 3, 5, 7].forEach((v, i) => rect(x + 3 + i * 3 + (i > 0 ? i * 0.4 | 0 : 0), y + h - 2 - v, 2, v, ['#f0a832', '#6fcf97', '#e8705c', '#8ac0f0', '#f0a832'][i]));
+  const { x, y, w, h } = big(RL.stats);
+  line([[x + 40, y], [x + w / 2, y - 38], [x + w - 40, y]], '#7a4a24', 7);
+  shape(boxy(x, y, w, h, 34), WOOD); shape(boxy(x + 13, y + 13, w - 26, h - 26, 34), '#3f7a68', { w: 6 });
+  write('STATS', x + w / 2, y + 48, 58, PAPER);
+  [28, 48, 36, 58, 74].forEach((v, i) => shape(boxy(x + 34 + i * 32, y + h - 20 - v, 23, v, 22), ['#ffc83e', '#a4e08a', '#ff8f80', '#9ad4f6', '#ffc83e'][i], { w: 4, wob: 1.5 }));
 }
 function drawDueCalendar() {
-  const { x, y, w, h } = RL.due;
-  const book = nearestUrgentBook(), left = book ? daysUntilDeadline(book) : null;
-  const col = left === null ? C.calNone : left <= 1 ? C.calUrgent : left <= 3 ? C.calSoon : C.calSafe;
-  rect(x + 2, y + h, w - 2, 2, 'rgba(0,0,0,0.15)');
-  box(x, y, w, h, '#fbf3dd');
-  rect(x + 1, y + 1, w - 2, 8, col);
-  [x + 5, x + w - 7].forEach(rx => { rect(rx, y - 3, 2, 6, INK); p(rx, y - 2, '#d8d8e0'); });
-  centreText(x + w / 2, y + 3, 'DUE', '#fff8e8');
-  const big = left === null ? '--' : left < 0 ? '!' : String(Math.min(99, left));
-  ptextScaled(Math.round(x + (w - textWidthScaled(big, 2) + 1) / 2), y + 13, big, col, 2);
-  rect(x + 1, y + h - 3, w - 2, 1, '#ddc9a0');
+  const { x, y, w, h } = big(RL.due), book = nearestUrgentBook(), left = book ? daysUntilDeadline(book) : null;
+  const col = left === null ? '#c9a27c' : left <= 1 ? '#e8483f' : left <= 3 ? '#f5a02c' : '#5cb055';
+  shape(boxy(x, y, w, h, 36), PAPER, { ink: '#8a6a50', strong: 0.3 });
+  shape(boxy(x, y, w, 88, 36), col);
+  [x + 62, x + w - 62].forEach(rx => line([[rx, y - 26], [rx + 2, y + 24]], '#6a5a54', 13));
+  write('DUE', x + w / 2, y + 52, 74, PAPER);
+  write(left === null ? '– –' : left < 0 ? '!' : String(Math.min(99, left)), x + w / 2, y + 190, 150, lerpCol(col, '#4a1a10', 0.2));
 }
 function drawAddButton() {
-  const { x, y } = RL.add;
-  disc(x, y, 5.4, 5.4, INK); disc(x, y, 4.4, 4.4, C.amber);
-  rect(x - 2, y, 5, 1, INK); rect(x, y - 2, 1, 5, INK);
+  const { x, y } = big(RL.add);
+  shape(oval(x, y, 50, 50), '#ffc23e'); line([[x - 24, y], [x + 24, y + 1]], DARK, 11); line([[x, y - 24], [x + 1, y + 24]], DARK, 11);
 }
-
-const FLAME_ART = [
-  "......o......", ".....oo......", ".....ooo..o..", "..o.oooo..oo.", "..oooooo.ooo.", ".ooooooooooo.",
-  ".oooooyooooo.", "ooooyyyyoooo.", "oooyyyyyyyooo", "oooyyyyyyyooo", "oooyyyyyyyooo", "oooyyyyyyyooo",
-  ".ooyyyyyyyoo.", "..ooyyyyyoo..", "....ooooo....",
-];
 // Burning = fed today. Faded = today's goal is still waiting.
 function drawFlame() {
-  const { x, y } = RL.flame, lit = S.lastFedDate === today();
-  const shadow = { o: INK, y: INK };
-  [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => sprite(x + dx, y + dy, FLAME_ART, shadow));
-  sprite(x, y, FLAME_ART, lit ? { o: '#ee6a28', y: '#ffd257' } : { o: '#a89a86', y: '#ddd2bc' });
-  centreText(x + 6.5, y + 8, String(S.streak), INK);
+  const x = RL.flame.x * 10 + 65, y = RL.flame.y * 10, lit = S.lastFedDate === today();
+  shape(poly([[x + 4, y - 8], [x + 34, y + 44], [x + 48, y + 26], [x + 70, y + 88], [x + 48, y + 142], [x, y + 156], [x - 48, y + 142], [x - 70, y + 90], [x - 46, y + 36], [x - 26, y + 52]], 30), lit ? '#ff8a3a' : '#c9bdb0', { ink: lit ? '#b8401c' : '#7d7068' });
+  shape(poly([[x + 2, y + 52], [x + 38, y + 100], [x + 28, y + 138], [x, y + 146], [x - 30, y + 138], [x - 38, y + 100]], 26), lit ? '#ffe27a' : '#efe6da', { w: 0 });
+  write(String(S.streak), x, y + 106, S.streak > 99 ? 46 : 64, DARK);
 }
-
-// Mood dial: withering | starving | hungry | happy, with a needle.
+// Mood dial: withering | starving | hungry | happy. The needle is drawn in scene.js.
 function drawGauge() {
-  const { x: cx, y: cy, r } = RL.gauge, cols = ['#c0453a', '#e8873c', '#f0c84c', '#7dbb58'];
-  for (let dy = -r; dy <= 1; dy++) for (let dx = -r; dx <= r; dx++) {
-    const d = Math.sqrt(dx * dx + dy * dy);
-    if (d > r + 0.4) continue;
-    const i = Math.max(0, Math.min(3, Math.floor((Math.PI - Math.atan2(Math.max(0, -dy), dx)) / (Math.PI / 4))));
-    p(cx + dx, cy + dy, d > r - 1 || dy === 1 ? INK : d > r - 2 ? C.woodL : cols[i]);
-  }
+  const { x: cx, y: cy, r } = big(RL.gauge);
+  const wedge = (a, b) => [[cx, cy], ...oval(cx, cy, r, r, 0.5 + a / 2, 0.5 + b / 2)];
+  ['#f0665a', '#ffa654', '#ffdc62', '#92d66e'].forEach((c, i) => colour(poly(wedge(i / 4, (i + 1) / 4), 18), c));
+  line(poly([...oval(cx, cy, r, r, 0.5, 1), [cx + r, cy + 6], [cx - r, cy + 6]], 26), darker(WOOD), 13, true);
   for (let i = 0; i < 4; i++) {
-    const a = Math.PI - (i + 0.5) * Math.PI / 4, fx = Math.round(cx + Math.cos(a) * 11.5), fy = Math.round(cy - Math.sin(a) * 11);
-    p(fx - 1, fy - 1, INK); p(fx + 1, fy - 1, INK);
-    const curve = [-1, -1, 0, 1][i];
-    p(fx - 1, fy + 1 - (curve < 0 ? -1 : 0), INK); p(fx, fy + 1 + (curve > 0 ? 1 : 0), INK); p(fx + 1, fy + 1 - (curve < 0 ? -1 : 0), INK);
+    const a = Math.PI * (1 + (i + 0.5) / 4), x = cx + Math.cos(a) * r * 0.7, y = cy + Math.sin(a) * r * 0.7, c = [-10, -7, 0, 10][i];
+    _g.fillStyle = DARK; [-13, 13].forEach(d => _g.fill(toPath(oval(x + d, y - 9, 5, 6))));
+    stroke([[x - 14, y + 13 - c * 0.4], [x, y + 13 + c * 0.7], [x + 14, y + 13 - c * 0.4]], DARK, 6);
   }
 }
-function drawGaugeNeedle(mood, frame) {
-  const { x: cx, y: cy } = RL.gauge, i = Math.max(0, ['withering', 'starving', 'hungry', 'happy'].indexOf(mood));
-  const a = Math.PI - (i + 0.5) * Math.PI / 4 + Math.sin(frame * 0.04) * 0.07;
-  pline(cx, cy - 1, cx + Math.cos(a) * 9, cy - 1 - Math.sin(a) * 9, INK);
-  disc(cx, cy - 1, 2.3, 2.3, INK); p(cx, cy - 2, C.lanL);
+function drawNeedle(mood, t) {
+  const { x: cx, y: cy } = big(RL.gauge), i = Math.max(0, ['withering', 'starving', 'hungry', 'happy'].indexOf(mood));
+  put(sticker('needle', [-30, -120, 60, 150], () => { shape([[-9, 0], [0, -112], [9, 0]], DARK, { w: 5, wob: 0 }); shape(oval(0, 0, 21, 21), '#ffd45e', { w: 7 }); }),
+    cx, cy - 6, { turn: -Math.PI / 2 + (i + 0.5) * Math.PI / 4 + Math.sin(t * 2.4) * 0.05 });
 }
 
 /* ── FURNITURE ── */
-const RUG_LEGEND = { r: '#e8584a', h: '#ff9a84', g: '#8ab020', s: '#5a3a10', y: '#f4cf58', o: '#fff0b8' };
-const RUG_ART = [["..sg.", ".rsr.", "rhrrr", "rrrrr", ".rrr."], ["..s..", ".yy..", ".oyy.", "yoyyy", ".yyy."]];
-function drawRoomRug(T) {
-  const y0 = 167, y1 = 194;
-  for (let y = y0; y <= y1; y++) {
-    const inset = Math.round((y1 - y) * 0.38), x0 = 4 + inset, w = PW - 8 - inset * 2;
-    const border = y <= y0 + 1 || y >= y1 - 1;
-    rect(x0, y, w, 1, border ? T.rugX : T.rug);
-    if (!border) { rect(x0, y, 2, 1, T.rugX); rect(x0 + w - 2, y, 2, 1, T.rugX); }
-    if (y === y0 + 4 || y === y1 - 3) rect(x0 + 5, y, w - 10, 1, T.rugL);
-  }
-  rect(4, y1 + 1, PW - 8, 1, 'rgba(0,0,0,0.25)');
-  for (let i = 0; i < 9; i++) if (i !== 6 && i !== 7) sprite(16 + i * 18, 184, RUG_ART[i % 2], RUG_LEGEND);
-}
-
-function drawRoomSofa(T) {
-  const { x, y, w } = RL.sofa;
-  const seatY = y + 35, base = y + 51;
-  rect(x + 2, base + 5, w - 4, 2, 'rgba(0,0,0,0.25)');
-  [x + 8, x + w - 12].forEach(lx => { rect(lx, base, 4, 6, INK); rect(lx + 1, base, 2, 5, C.woodL); });
-  // back, rounded at the top, in two cushions
-  rect(x + 7, y + 1, w - 14, 40, T.sofaX); rect(x + 9, y, w - 18, 1, T.sofaX);
-  rect(x + 8, y + 1, w - 16, 39, T.sofa); rect(x + 9, y + 1, w - 18, 2, T.sofaL);
-  rect(x + w / 2, y + 3, 1, 34, T.sofaD);
-  [x + w * 0.28 | 0, x + w * 0.72 | 0].forEach(bx => [10, 22].forEach(by => { p(bx, y + by, T.sofaX); p(bx, y + by - 1, T.sofaL); }));
-  rect(x + 8, seatY - 3, w - 16, 3, T.sofaD);
-  // seat + front
-  rect(x + 7, seatY, w - 14, 17, T.sofaX);
-  rect(x + 8, seatY + 1, w - 16, 6, T.sofaL); rect(x + 8, seatY + 6, w - 16, 2, T.sofa);
-  rect(x + 8, seatY + 8, w - 16, 7, T.sofaD); rect(x + w / 2, seatY + 1, 1, 7, T.sofaD);
-  // rolled arms
-  [x, x + w - 14].forEach(ax => {
-    rect(ax + 1, y + 24, 12, 28, T.sofaX); rect(ax + 2, y + 25, 10, 26, T.sofa);
-    disc(ax + 6.5 | 0, y + 25, 7, 6, T.sofaX); disc(ax + 6, y + 25, 6, 5, T.sofaL);
-    disc(ax + 6, y + 25, 3.4, 2.8, T.sofa); disc(ax + 6, y + 25, 1.4, 1.2, T.sofaX);
-    rect(ax + 2, y + 49, 10, 2, T.sofaD);
+function drawRug(T) {
+  const at = (x, y) => poly([[60 + x * 1.1, 1690 + y], [1740 - x * 1.1, 1690 + y], [1785 - x, 1945 - y], [15 + x, 1945 - y]], 60);
+  shape(at(0, 0), T.rugX, { angle: 0.1 }); shape(at(40, 28), T.rug, { angle: 0.1, gap: 18, w: 7 }); line(at(72, 48), T.rugL, 8, true);
+  [190, 370, 560, 750, 940, 1120].forEach((x, i) => {
+    const y = 1862;
+    if (i % 2) shape(poly([[x, y - 44], [x + 16, y - 18], [x + 30, y + 14], [x, y + 32], [x - 30, y + 14], [x - 16, y - 18]], 20), '#ffdf62', { w: 6 });
+    else shape(oval(x, y, 32, 30), '#ff6a58', { w: 6, ink: '#8a1f1a' });
+    line([[x, y - 34], [x + 5, y - 56]], '#6a4424', 6); shape(oval(x + 21, y - 49, 15, 8), '#8fd05c', { w: 4 });
   });
 }
-
-function drawSideTable() {
-  const { x, y, w } = RL.table;
-  rect(x + 1, y + 23, w, 2, 'rgba(0,0,0,0.25)');
-  [x + 3, x + w - 7].forEach(lx => { rect(lx, y + 6, 4, 18, INK); rect(lx + 1, y + 6, 2, 17, C.woodL); });
-  box(x, y, w, 7, C.woodL); rect(x + 5, y + 3, 9, 1, C.woodM); rect(x + 18, y + 4, 7, 1, C.woodM);
+function drawSofa(T) {
+  const x = 400, y = 1230, w = 880, opt = { ink: T.sofaX, w: 10, gap: 20 };
+  shadow(x + w / 2, 1795, w / 2 + 10, 20);
+  [x + 90, x + w - 90].forEach(lx => shape(poly([[lx - 22, 1740], [lx + 22, 1740], [lx + 14, 1798], [lx - 14, 1798]], 20), WOOD, { w: 7 }));
+  // back: two puffy cushions
+  [[x + 66, 382], [x + 436, 382]].forEach(([bx, bw], i) => {
+    shape(poly([[bx + 40, y + 4], [bx + bw / 2, y - 14], [bx + bw - 40, y + 4], [bx + bw, y + 60], [bx + bw, y + 410], [bx, y + 410], [bx, y + 60]], 60), T.sofa, opt);
+    [[0.3, 120], [0.7, 120], [0.3, 250], [0.7, 250]].forEach(([f, dy]) => { if (i || f > 0) line([[bx + bw * f - 9, y + dy], [bx + bw * f + 9, y + dy + 2]], T.sofaD, 11); });
+  });
+  // seat + front
+  shape(boxy(x + 80, 1700, w - 160, 58, 40), T.sofaD, { ...opt, angle: 0 });
+  [x + 100, x + w / 2].forEach(sx => shape(poly([[sx, 1606], [sx + w / 2 - 100, 1606], [sx + w / 2 - 96, 1712], [sx - 4, 1712]], 46), T.sofaL, { ...opt, angle: 0.1 }));
+  // rolled arms
+  [x - 14, x + w - 132].forEach(ax => {
+    shape(poly([[ax + 8, 1540], [ax + 138, 1540], [ax + 134, 1762], [ax + 12, 1762]], 46), T.sofa, opt);
+    shape(oval(ax + 73, 1536, 80, 66), T.sofaL, opt);
+    line(oval(ax + 73, 1536, 44, 34, 0.1, 0.95), T.sofaD, 8);
+  });
 }
-
+function drawSideTable() {
+  const { x, y, w } = big(RL.table);
+  shadow(x + w / 2, y + 240, w / 2, 16);
+  [x + 44, x + w - 44].forEach(lx => shape(boxy(lx - 15, y + 40, 30, 196, 40), WOOD, { angle: 1.5, w: 7 }));
+  shape(boxy(x, y, w, 58, 36), WOOD_L, { angle: 0 });
+}
 function drawNest() {
-  const { x, y } = PET_THINGS.bed;
-  disc(x, y + 3, 16, 5, 'rgba(0,0,0,0.12)');
-  disc(x, y, 16, 7, INK); disc(x, y, 15, 6, C.bedRimD); disc(x, y - 1, 14, 5, C.bedRimL);
-  disc(x, y, 10, 3.2, C.bedIn);
-  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; p(Math.round(x + Math.cos(a) * 13), Math.round(y + Math.sin(a) * 4.6), i % 2 ? C.white : C.bedRimD); }
+  const x = PET_THINGS.bed.x * 10, y = PET_THINGS.bed.y * 10;
+  shadow(x, y + 60, 165, 24);
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 - Math.PI / 2; shape(oval(x + Math.cos(a) * 128, y + Math.sin(a) * 46, 38, 27), '#fff6ec', { ink: '#b59a8c', w: 6 }); }
+  colour(oval(x, y, 122, 44), '#fff6ec'); shape(oval(x, y + 2, 100, 32), '#f7b3c6', { w: 6 });
 }
 
 function drawStillRoom() {
-  const T = theme(), now = new Date();
-  const active = S.books.find(b => b.id === S.activeBookId && !b.done);
-  drawShell(T);
-  drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60));
-  centreText(RL.done.x + RL.done.w / 2, RL.done.y - 8, 'FINISHED', T.label);
-  drawBookcase(RL.done, S.books.filter(b => b.done), 3, 5);
-  centreText(RL.reading.x + RL.reading.w / 2 + 3, RL.reading.y - 9, 'READING', T.label);
-  drawBookcase(RL.reading, S.books.filter(b => !b.done && b !== active), 5, 8);
-  drawAddButton();
-  drawLedge(); drawLogPad(); drawStatsBoard(); drawDueCalendar(); drawFlame(); drawGauge();
-  drawRoomRug(T); drawNest(); drawSideTable(); drawRoomSofa(T);
+  const T = theme(), now = new Date(), active = S.books.find(b => b.id === S.activeBookId && !b.done), done = big(RL.done), reading = big(RL.reading);
+  const parts = [
+    () => drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60)),
+    () => write('Finished', done.x + done.w / 2, done.y - 42, 78, T.label), () => drawBookcase(done, S.books.filter(b => b.done), 36, 56),
+    () => write('Reading', reading.x + reading.w / 2 + 22, reading.y - 46, 78, T.label), () => drawBookcase(reading, S.books.filter(b => !b.done && b !== active), 52, 84),
+    drawAddButton, drawLedge, drawLogPad, drawStatsBoard, drawDueCalendar, drawFlame, drawGauge,
+    () => drawRug(T), drawNest, drawSideTable, () => drawSofa(T),
+  ];
+  seed(1); drawShell(T);
+  parts.forEach((draw, i) => { seed(i + 20); draw(); });       // each thing keeps its own wobble
 }
