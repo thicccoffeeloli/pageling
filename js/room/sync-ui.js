@@ -3,7 +3,7 @@
 const SYNC_TEXT = {
   off: 'Syncing isn\'t set up yet. Your progress is saved in this browser only.',
   connecting: 'Connecting...',
-  'signed-out': 'Connect each device to GitHub to share one Pageling between them.',
+  'signed-out': 'Connect each device to GitHub to share your books and your worm between them.',
   syncing: 'Syncing...',
   ok: 'Everything is synced.',
   offline: 'No connection. Your changes are saved here and will sync when you\'re back online.',
@@ -34,7 +34,7 @@ $('sync-signout').addEventListener('click', () => _backend.signOut());
 $('backup-save').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
-  a.download = `pageling-backup-${today()}.json`;
+  a.download = `wormiculture-backup-${today()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 });
@@ -45,7 +45,7 @@ $('backup-file').addEventListener('change', async e => {
   if (!file) return;
   let next = null;
   try { next = cleanState(JSON.parse(await file.text())); } catch (err) {}
-  if (!next) { toast('That isn\'t a Pageling backup file'); return; }
+  if (!next) { toast('That isn\'t a Wormiculture backup file'); return; }
   if (!isEmptyState(S) && !confirm(`Replace what's here now with this backup (${next.books.length + next.chest.length} books, ${next.logs.length} log entries)?${sync.user ? ' This changes your other devices too.' : ''}`)) return;
   adoptState(next);
   queueSync();

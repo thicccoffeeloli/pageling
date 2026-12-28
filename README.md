@@ -1,4 +1,8 @@
-# Pageling
+# Wormiculture
+
+A reading tracker with a pet bookworm, Pageling. The project used to be called Pageling too, so the folder, the GitHub
+repositories (`pageling`, `pageling-data`), the shortcuts and the save key still use that name. Leave the save key as it
+is: changing it would hide existing books.
 
 **One click:** double-click `Pageling.lnk` (in the folder above this one). It opens Pageling in its own
 window, like an app, using your default browser (Chrome/Edge) so your saved progress is the same as

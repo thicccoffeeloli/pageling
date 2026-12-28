@@ -1,6 +1,6 @@
 {
-  "name": "Pageling",
-  "short_name": "Pageling",
+  "name": "Wormiculture",
+  "short_name": "Wormiculture",
   "start_url": "room.html",
   "scope": "./",
   "display": "standalone",
