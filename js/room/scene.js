@@ -50,7 +50,7 @@ function renderScene() {
     { id: 'table', feet: 179, draw: () => { put(sticker('table', [30, 1520, 370, 310], drawSideTable)); drawTea(t, party); } },
     { id: 'sofa', feet: 180, draw: () => {
       put(sticker('sofa', [350, 1140, 1000, 700], () => drawSofa(T), room));
-      drawWorm(mood, t, { party, asleep }); if (active && !asleep) drawHeldBook(active, mood, t);
+      drawWorm(mood, t, { party, asleep }); if (active && !isHibernating()) drawHeldBook(active, mood, t);
     } },
     { id: 'bowl', feet: bowl.baseY, draw: () => put(sticker('bowl', [-15, -130, 150, 140], drawBowl), bowl.x * 10, bowl.baseY * 10) },
     { id: 'bottle', feet: bottle.y + 21, draw: () => put(sticker('bottle', [15, -15, 170, 260], drawBottle), bottle.x * 10, bottle.y * 10) },

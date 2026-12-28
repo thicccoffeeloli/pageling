@@ -195,11 +195,12 @@ function drawNest() {
 
 // The things that keep still, back to front. (Sofa, table and pet things are in scene.js: they can stand in front of each other.)
 function stillThings() {
-  const T = theme(), now = new Date(), active = S.books.find(b => b.id === S.activeBookId && !b.done), done = big(RL.done), reading = big(RL.reading);
+  const T = theme(), now = new Date(), done = big(RL.done), reading = big(RL.reading);
+  const inHand = isHibernating() ? null : S.books.find(b => b.id === S.activeBookId && !b.done);     // asleep: her book waits on the shelf
   return {
     window: () => drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60)),
     done: () => { write('Finished', done.x + done.w / 2, done.y - 42, 78, T.label); drawBookcase('done', done, S.books.filter(b => b.done), 36, 56); },
-    reading: () => { write('Reading', reading.x + reading.w / 2 + 22, reading.y - 46, 78, T.label); drawBookcase('reading', reading, S.books.filter(b => !b.done && b !== active), 52, 84); drawAddButton(); },
+    reading: () => { write('Reading', reading.x + reading.w / 2 + 22, reading.y - 46, 78, T.label); drawBookcase('reading', reading, S.books.filter(b => !b.done && b !== inHand), 52, 84); drawAddButton(); },
     ledge: drawLedge, log: drawLogPad, stats: drawStatsBoard, due: drawDueCalendar, flame: drawFlame, gauge: drawGauge,
     rug: () => drawRug(T),
   };
