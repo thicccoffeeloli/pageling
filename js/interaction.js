@@ -43,23 +43,7 @@ function canvasToPixel(canvas, e) {
       tip.style.top  = (e.clientY - 10) + 'px';
       return;
     }
-    const book = hit.book;
-    const lastLog = [...S.logs].reverse().find(l => l.bookId === book.id);
-    const lastDate = lastLog ? lastLog.date : '—';
-    const pct = Math.round((book.pagesRead || 0) / book.totalPages * 100);
-    const kind = book.type === 'urgent' ? '⚡ Urgent' : 'Leisure';
-    const badge = hit.type === 'done' ? '✓ Finished'
-                : hit.type === 'active' ? '📖 Reading now · ' + kind
-                : kind;
-    const eff = book.type === 'urgent' ? effectiveDailyGoal(book) : 0;
-    const goal = book.type === 'urgent' && book.dailyGoal
-      ? `<div class="book-tip-goal">Goal: ${eff} pp/day${eff > book.dailyGoal ? ` (bumped from ${book.dailyGoal})` : ''}${book.deadline ? ' · due ' + book.deadline : ''}</div>` : '';
-    tip.innerHTML = `<div class="book-tip-title">${esc(book.title)}</div>
-      <div>${badge}</div><div>${book.pagesRead || 0} / ${book.totalPages} pp (${pct}%)</div>
-      <div class="book-tip-bar"><div class="book-tip-fill"></div></div>
-      <div class="book-tip-last">Last read: ${lastDate}</div>
-      ${goal}`;
-    tip.querySelector('.book-tip-fill').style.width = pct + '%';
+    tip.innerHTML = bookTipHtml(hit.book, hit.type);
     tip.classList.add('show');
     tip.style.left = (e.clientX + 14) + 'px';
     tip.style.top  = (e.clientY - 10) + 'px';

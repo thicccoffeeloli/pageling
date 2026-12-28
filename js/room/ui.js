@@ -38,12 +38,12 @@ new MutationObserver(() => {
 
 /* ── BUTTONS OVER THE DRAWING ── x, y, w, h in art pixels, then the furniture it belongs to */
 const around = (o, pad = 0) => [o.x - pad, o.y - pad, o.w + pad * 2, o.h + pad * 2];
-const HOTSPOTS = [
+const HOTSPOTS = [                       // back to front, like the drawing, so the thing in front gets the tap
+  ['Window',             [RL.win.x - 26, RL.win.y - 24, 52, 50], () => toast(windowMessage()), 'window'],
   ['Finished books',     [RL.done.x, RL.done.y - 10, RL.done.w, RL.done.h + 10], () => openSheet('finished'), 'done'],
   ['Books you are reading', [RL.reading.x, RL.reading.y, RL.reading.w, RL.reading.h], () => openSheet('reading'), 'reading'],
   ['Add a book',         [RL.add.x - 9, RL.add.y - 9, 50, 17], () => openBookForm(), 'reading'],
   ['Hibernation',        [RL.ledge.x, RL.ledge.y - 16, RL.ledge.w, 22], () => openSheet('rest'), 'ledge'],
-  ['Window',             [RL.win.x - 26, RL.win.y - 24, 52, 50], () => toast(windowMessage()), 'window'],
   ['Reading log',        [RL.log.x - 2, RL.log.y - 5, RL.log.w + 3, RL.log.h + 7], () => openSheet('log'), 'log'],
   ['Reading stats',      [RL.stats.x - 2, RL.stats.y - 6, RL.stats.w + 4, RL.stats.h + 8], () => openSheet('stats'), 'stats'],
   ['Deadlines',          around(RL.due, 2), () => openSheet('due'), 'due'],
@@ -76,6 +76,33 @@ function placeOverlays() {
   });
   $('cover-title').classList.toggle('behind', inFront);
 }
+
+/* ── HOVER INFO ── mouse only: on a phone, tapping a shelf lists the same details */
+const HELD_BOOK = [47, 137, 30, 28];
+const bookTip = document.createElement('div');
+bookTip.className = 'book-tip';
+document.body.appendChild(bookTip);
+
+function bookUnder(e) {
+  const r = $('stage').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH;
+  const inside = ([ax, ay, w, h], id) => { const [dx, dy] = shiftOf(id); return x >= ax + dx && x < ax + dx + w && y >= ay + dy && y < ay + dy + h; };
+  const held = S.books.find(b => b.id === S.activeBookId && !b.done);
+  if (held && !isHibernating() && inside(HELD_BOOK, 'sofa')) return { book: held, where: 'active' };
+  const spot = _spotButtons.find(s => s.b === e.target), shelf = spot && _shelfBooks[spot.id];      // only the shelf that's in front
+  const hit = shelf && shelf.find(s => inside(s.area, spot.id));
+  return hit ? { book: hit.book, where: spot.id } : null;
+}
+function hideBookTip() { bookTip.classList.remove('show'); _spotButtons.forEach(s => { s.b.title = s.b.getAttribute('aria-label'); }); }
+$('stage').addEventListener('pointermove', e => {
+  const hit = e.pointerType === 'mouse' && !arranging() ? bookUnder(e) : null;
+  if (!hit) { hideBookTip(); return; }
+  if (e.target.title) e.target.title = '';                   // so the browser's own label doesn't pop up on top
+  bookTip.innerHTML = bookTipHtml(hit.book, hit.where);
+  bookTip.classList.add('show');
+  bookTip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - bookTip.offsetWidth - 8)) + 'px';
+  bookTip.style.top = Math.max(8, Math.min(e.clientY - 10, innerHeight - bookTip.offsetHeight - 8)) + 'px';
+});
+['pointerleave', 'pointerdown'].forEach(n => $('stage').addEventListener(n, hideBookTip));
 
 function windowMessage() {
   const h = new Date().getHours(), phase = moonPhase();

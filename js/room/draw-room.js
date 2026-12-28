@@ -31,7 +31,9 @@ function drawShell(T) {
 }
 
 /* ── BOOKCASES ── */
-function drawBookcase(c, books, minW, maxW) {
+const _shelfBooks = { done: [], reading: [] };       // where each book was drawn (art pixels), for the hover info in room/ui.js
+function drawBookcase(id, c, books, minW, maxW) {
+  _shelfBooks[id] = [];
   shape(boxy(c.x, c.y, c.w, c.h, 34), WOOD, { angle: 1.5 });
   const rowH = (c.h - 20) / c.rows, bottom = r => c.y + 14 + (r + 1) * rowH - 16;
   for (let r = 0; r < c.rows; r++) {
@@ -46,6 +48,7 @@ function drawBookcase(c, books, minW, maxW) {
     const h = rowH - 44 - wob * 12, y = bottom(row) - h, col = lerpCol(bookColor(book), '#ffffff', 0.18);
     shape(boxy(x + 2, y, w - 5, h, 24), col, { w: 5, wob: 1.6, angle: 1.4, gap: 9 });
     [0.2, 0.78].forEach(f => line([[x + 7, y + h * f], [x + w - 9, y + h * f]], '#fff3d6', 5));
+    _shelfBooks[id].push({ book, area: [x / 10, y / 10, w / 10, h / 10] });
     x += w; shown++;
   }
   if (books.length > shown) { const t = '+' + Math.min(99, books.length - shown); shape(oval(c.x + c.w - 48, c.y + c.h - 48, 38, 30), PAPER, { w: 6, ink: DARK }); write(t, c.x + c.w - 48, c.y + c.h - 46, 44, DARK); }
@@ -195,8 +198,8 @@ function stillThings() {
   const T = theme(), now = new Date(), active = S.books.find(b => b.id === S.activeBookId && !b.done), done = big(RL.done), reading = big(RL.reading);
   return {
     window: () => drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60)),
-    done: () => { write('Finished', done.x + done.w / 2, done.y - 42, 78, T.label); drawBookcase(done, S.books.filter(b => b.done), 36, 56); },
-    reading: () => { write('Reading', reading.x + reading.w / 2 + 22, reading.y - 46, 78, T.label); drawBookcase(reading, S.books.filter(b => !b.done && b !== active), 52, 84); drawAddButton(); },
+    done: () => { write('Finished', done.x + done.w / 2, done.y - 42, 78, T.label); drawBookcase('done', done, S.books.filter(b => b.done), 36, 56); },
+    reading: () => { write('Reading', reading.x + reading.w / 2 + 22, reading.y - 46, 78, T.label); drawBookcase('reading', reading, S.books.filter(b => !b.done && b !== active), 52, 84); drawAddButton(); },
     ledge: drawLedge, log: drawLogPad, stats: drawStatsBoard, due: drawDueCalendar, flame: drawFlame, gauge: drawGauge,
     rug: () => drawRug(T),
   };

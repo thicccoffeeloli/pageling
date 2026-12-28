@@ -63,6 +63,7 @@ The original single-file version (`../bookworm_tamagotchi.html`) is untouched.
 | Rug, sofa, coffee table, floor plant, dresser | `js/pixel/furniture.js` |
 | "Finished a book" celebration (confetti + banner) | `js/pixel/celebration.js` |
 | Book hover tooltip, worm speech bubble, click-the-worm | `js/interaction.js` |
+| What the book info box says (both pages) | `bookTipHtml` in `js/ui.js` (the new room's hovering is in `js/room/ui.js`) |
 | Start-up + animation loop | `js/main.js` |
 
 ## Load order (in `index.html`)

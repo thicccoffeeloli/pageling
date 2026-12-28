@@ -181,3 +181,19 @@ function renderStats() {
 }
 
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ── BOOK INFO ── shown when hovering over a book in the drawing (both pages). where: done | reading | active */
+function bookTipHtml(book, where) {
+  const lastLog = [...S.logs].reverse().find(l => l.bookId === book.id);
+  const pct = Math.min(100, Math.round((book.pagesRead || 0) / book.totalPages * 100));
+  const kind = book.type === 'urgent' ? '⚡ Urgent' : 'Leisure';
+  const badge = where === 'done' ? '✓ Finished' : where === 'active' ? '📖 Reading now · ' + kind : kind;
+  const eff = book.type === 'urgent' ? effectiveDailyGoal(book) : 0;
+  const goal = where !== 'done' && book.type === 'urgent' && book.dailyGoal
+    ? `<div class="book-tip-goal">Goal: ${eff} pp/day${eff > book.dailyGoal ? ` (bumped from ${book.dailyGoal})` : ''}${book.deadline ? ' · due ' + book.deadline : ''}</div>` : '';
+  return `<div class="book-tip-title">${esc(book.title)}</div>
+    <div>${badge}</div><div>${book.pagesRead || 0} / ${book.totalPages} pp (${pct}%)</div>
+    <div class="book-tip-bar"><div class="book-tip-fill" style="width:${pct}%"></div></div>
+    <div class="book-tip-last">Last read: ${lastLog ? lastLog.date : '—'}</div>
+    ${goal}`;
+}
