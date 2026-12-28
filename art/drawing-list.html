@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wormiculture drawing list</title>
+<style>
+  body { margin: 0 auto; max-width: 560px; padding: 24px 18px 60px; font: 18px/1.4 "DM Sans", system-ui, sans-serif; color: #2a1710; background: #fbf2dd; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 30px 0 2px; display: flex; justify-content: space-between; }
+  h2 span, .note { font-weight: 400; font-size: 15px; color: #75563f; }
+  p { margin: 0 0 6px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  label { display: flex; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid #e3d2b0; cursor: pointer; }
+  input { flex: none; width: 22px; height: 22px; accent-color: #4f8f4a; }
+  small { margin-left: auto; text-align: right; font-size: 14px; color: #75563f; }
+  :checked ~ b { text-decoration: line-through; opacity: .5; }
+  b { font-weight: 500; }
+</style>
+</head>
+<body>
+<h1>Drawing list</h1>
+<p id="total" role="status"></p>
+<p class="note">🎨 = shades of one main colour. Trace over <a href="template.png">the template</a>, one layer each, and export each as a full-size transparent PNG.</p>
+<main id="list"></main>
+<script>
+// name | file | short note
+const LIST = {
+  'Batch 1: the look': ['', `
+    Worm's body 🎨|worm-body|blank face
+    Worm's hand 🎨|worm-hand|same colour as body
+    Happy face|face-happy|
+    Glasses 🎨|glasses|clear lenses
+    Bow tie 🎨|bow|
+    Book 🎨|book|closed, plain cover
+    Sofa 🎨|sofa|
+    Rug 🎨|rug|
+    Table and tea|table|no steam
+    Curtains and rod 🎨|curtains|
+    Awning 🎨|awning|
+    Wall 🎨|wall|hole for the window
+    Room|room|everything else on the template`],
+  'Batch 2: moods and extras': ['', `
+    Blinking face|face-blink|small smile
+    Hungry face|face-hungry|
+    Starving face|face-starving|
+    Withering worm|worm-withering|whole body, slumped
+    Sleeping sheep|sheep|
+    Mood dial|dial|sad left, happy right
+    Dial needle|needle|pointing up
+    Flame, lit|flame-lit|space for a number
+    Flame, out|flame-out|space for a number
+    Water bottle|water|with stand
+    Food bowl|bowl|`],
+  'Batch 3: the pet': ['600 × 600 canvas each, facing right, same size', `
+    Sitting|pet-sit|
+    Walking, step 1|pet-walk1|
+    Walking, step 2|pet-walk2|
+    Eating|pet-eat|head down
+    Sleeping|pet-sleep|curled up`],
+  'Batch 4: buttons and party': ['600 × 600 canvas each', `
+    Door|door|
+    Construction sign|sign|goes over the door
+    Treasure chest|chest|
+    Paint palette|palette|
+    Party hat|party-hat|
+    Cake|cake|`],
+};
+const ROOM_NOTE = 'Room = floor, two empty bookcases, window frame, sheep\'s shelf, LOG, STATS, blank DUE page, + button and nest.';
+
+const KEY = 'wormiculture_drawings';
+let done = [];
+try { done = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+const list = document.getElementById('list');
+for (const [title, [note, rows]] of Object.entries(LIST)) {
+  const items = rows.trim().split('\n').map(r => r.trim().split('|'));
+  list.insertAdjacentHTML('beforeend', `<section><h2>${title}<span></span></h2>${note ? `<p class="note">${note}</p>` : ''}<ul>${
+    items.map(([name, file, tip]) => `<li><label title="${file}.png"><input type="checkbox" value="${file}"${done.includes(file) ? ' checked' : ''}><b>${name}</b><small>${tip}</small></label></li>`).join('')
+  }</ul>${rows.includes('|room|') ? `<p class="note">${ROOM_NOTE}</p>` : ''}</section>`);
+}
+function update() {
+  const boxes = [...document.querySelectorAll('input')], ticked = boxes.filter(b => b.checked);
+  document.getElementById('total').textContent = `${ticked.length} of ${boxes.length} done`;
+  document.querySelectorAll('section').forEach(s => { s.querySelector('h2 span').textContent = `${s.querySelectorAll(':checked').length}/${s.querySelectorAll('input').length}`; });
+  return ticked.map(b => b.value);
+}
+list.addEventListener('change', () => { const ticked = update(); try { localStorage.setItem(KEY, JSON.stringify(ticked)); } catch (e) {} });
+update();
+</script>
+</body>
+</html>
