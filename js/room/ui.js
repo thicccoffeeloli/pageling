@@ -41,8 +41,8 @@ const around = (o, pad = 0) => [o.x - pad, o.y - pad, o.w + pad * 2, o.h + pad *
 const HOTSPOTS = [                       // back to front, like the drawing, so the thing in front gets the tap
   ['Window',             [RL.win.x - 26, RL.win.y - 24, 52, 50], () => toast(windowMessage()), 'window'],
   ['Finished books',     [RL.done.x, RL.done.y - 10, RL.done.w, RL.done.h + 10], () => openSheet('finished'), 'done'],
-  ['Books you are reading', [RL.reading.x, RL.reading.y, RL.reading.w, RL.reading.h], () => openSheet('reading'), 'reading'],
-  ['Add a book',         [RL.add.x - 1, RL.add.y - 1, 41, 17], () => openBookForm(), 'reading'],
+  ['Books you are reading', [RL.reading.x, RL.reading.y - 9, RL.reading.w, RL.reading.h + 9], () => openSheet('reading'), 'reading'],
+  ['Add a book',         around(RL.add, 2), () => openBookForm(), 'add'],
   ['Hibernation',        [RL.ledge.x, RL.ledge.y - 12, RL.ledge.w, 19], () => openSheet('rest'), 'ledge'],
   ['Reading log',        around(RL.log, 0.5), () => openSheet('log'), 'log'],
   ['Reading stats',      around(RL.stats, 0.5), () => openSheet('stats'), 'stats'],
@@ -64,13 +64,16 @@ const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {
 const COVER = [58.8, 148.5, 14.4, 14];                        // the front cover of her book
 function placeOverlays() {
   _spotButtons.forEach(({ b, area: [x, y, w, h], id }) => { const [dx, dy] = shiftOf(id); placeOver(b, [x + dx, y + dy, w, h]); });
-  if (typeof _handles !== 'undefined') Object.entries(_handles).forEach(([id, el]) => placeOver(el, areaOf(id)));
+  if (typeof _handles !== 'undefined') Object.entries(_handles).forEach(([id, el]) => {
+    const [x, y, w, h] = areaOf(id), px = Math.max(0, 14 - w) / 2, py = Math.max(0, 14 - h) / 2;     // small things get a finger-sized handle
+    placeOver(el, [x - px, y - py, w + px * 2, h + py * 2]);
+  });
   const [dx, dy] = shiftOf('sofa'), [x, y, w, h] = COVER;
   placeOver($('cover-title'), [x + dx, y + dy, w, h]);
   $('speech').style.left = Math.min(67, Math.max(33, 42 + dx / PW * 100)) + '%';
   $('speech').style.bottom = (1 - (95 + dy) / PH) * 100 + '%';
   // something standing in front of the book hides its title
-  const inFront = ['table', 'bed', 'bowl', 'bottle'].some(id => {
+  const inFront = ['table', 'bed', 'bowl', 'bottle', ...Object.keys(FURNITURE).filter(id => FURNITURE[id].loose)].some(id => {
     const [ax, ay, aw, ah] = areaOf(id);
     return ay + ah > 181 + dy && ax < x + dx + w && ax + aw > x + dx && ay < y + dy + h && ay + ah > y + dy;
   });

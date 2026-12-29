@@ -204,7 +204,7 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | The layout the room copies | `art/originals/reference.png` (positions: `js/room/layout.js`) |
 | How crayon shapes look (outlines, scribbles, specks) | `js/room/crayon.js` |
 | Where everything stands to begin with | `js/room/layout.js` (the pet's spots: `js/room/pet-room.js`) |
-| What can be moved, and how far ("Move furniture") | `js/room/furniture.js`; the dragging is in `js/room/arrange.js` |
+| What can be moved, and how far ("Move furniture") | `js/room/furniture.js` (cushions and plants are the "small things", which can go anywhere); the dragging is in `js/room/arrange.js` |
 | Awning, window, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
 | The worm, her faces, her book, the blanket and hats | `js/room/draw-worm.js` |
 | The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |

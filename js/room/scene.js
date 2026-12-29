@@ -18,7 +18,7 @@ function renderScene() {
   if (!width) return;
   if (canvas.width !== width) { canvas.width = width; canvas.height = Math.round(width * 1.1); _artScale = width / 1800; }
   if (!artReady()) { _lastFrame = 0; return; }
-  const held = _drag && _drag.id in stillThings() ? _drag.id : '';                 // being dragged: painted on top instead
+  const still = stillThings(), held = !_drag ? [] : Object.keys(still).filter(id => id === _drag.id || (FURNITURE[id].on === _drag.id && !savedShift(id)));     // being dragged: painted on top instead
   const now = new Date(), key = [_roomVersion, held, localDate(now), now.getHours(), Math.floor(now.getMinutes() / 5), width].join();
   if (key !== _stillKey) {
     _stillLayer = _stillLayer || document.createElement('canvas');
@@ -30,7 +30,7 @@ function renderScene() {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_stillLayer, 0, 0);
   drawOn(ctx, _artScale);
-  if (held) atFurniture(held, () => put(sticker('held', [0, 0, 1800, 1980], () => drawStillThing(held), held + _roomVersion)));
+  held.forEach(id => atFurniture(id, () => put(sticker('held-' + id, [0, 0, 1800, 1980], () => drawStillThing(id), _roomVersion))));
 
   const t = Date.now() / 1000 % 1e5, party = isCelebrating(), asleep = !party && isHibernating(), mood = party ? 'happy' : S.mood;
   const active = S.books.find(b => b.id === S.activeBookId && !b.done);
@@ -48,8 +48,8 @@ function renderScene() {
   [
     { id: 'bed', feet: 160, draw: () => put(artLayer('pet-bed')) },
     { id: 'table', feet: 179, draw: () => { drawSideTable(); drawTea(t, party); } },
-    { id: 'sofa', feet: 180, draw: () => {
-      put(sticker('sofa', [350, 1140, 1000, 700], () => drawSofa(T), room));
+    { id: 'sofa', feet: 180, draw: () => put(sticker('sofa', [350, 1140, 1000, 700], () => drawSofa(T), room)) },
+    { id: 'sofa', feet: 180.04, draw: () => {
       const book = active && !isHibernating(), dropped = mood === 'withering';
       if (book && !dropped) drawHeldBook(active, mood, t);
       drawWorm(mood, t, { party, asleep });
@@ -58,14 +58,22 @@ function renderScene() {
     { id: 'bowl', feet: bowl.baseY, draw: drawBowl },
     { id: 'bottle', feet: 187, draw: drawBottle },
     { feet: petOnSofa ? 180 + shiftOf('sofa')[1] + 0.05 : _pet.y, draw: () => drawPetNow(party, t) },
-  ].map(o => ({ ...o, feet: o.feet + (o.id ? shiftOf(o.id)[1] : 0) })).sort((a, b) => a.feet - b.feet)
+  ].map(o => ({ ...o, feet: o.feet + (o.id ? shiftOf(o.id)[1] : 0) })).concat(smallThings()).sort((a, b) => a.feet - b.feet)
     .forEach(o => { if (o.id) atFurniture(o.id, o.draw); else o.draw(); });
   if (party) drawParty();
 }
 
+// Cushions and plants: just in front of whatever they sit on, or in line with their own feet.
+function smallThings() {
+  return Object.keys(FURNITURE).filter(id => FURNITURE[id].loose).map(id => {
+    const on = seatOf(id), [, y, , h] = areaOf(id), front = { sofa: 180, table: 179, bed: 160 }[on];
+    return { feet: front ? front + shiftOf(on)[1] + 0.02 : y + h, draw: () => atFurniture(id, () => put(artLayer(FURNITURE[id].art))) };
+  });
+}
+
 // Is something hanging over this bit of the window?
 function inFrontOfWindow(x, y) {
-  return Object.keys(FURNITURE).some(id => { if (id === 'window' || FURNITURE[id].floor) return false; const [ax, ay, w, h] = areaOf(id); return x > ax && x < ax + w && y > ay && y < ay + h; });
+  return Object.keys(FURNITURE).some(id => { if (id === 'window' || FURNITURE[id].floor || FURNITURE[id].loose) return false; const [ax, ay, w, h] = areaOf(id); return x > ax && x < ax + w && y > ay && y < ay + h; });
 }
 
 function drawTea(t, party) {

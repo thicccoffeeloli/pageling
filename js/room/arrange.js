@@ -7,9 +7,10 @@ let _arrangeUndo = [];
 const _handles = {};
 
 function moveFurniture(id, at) {
-  const spots = { ...(look().spots || {}) }, [dx, dy] = keepInRoom(id, at);
+  const spots = { ...(look().spots || {}) }, [dx, dy] = keepInRoom(id, at), was = shiftOf(id), { on } = FURNITURE[id];
   _arrangeUndo.push(look().spots || {});
-  if (dx || dy) spots[id] = [dx, dy]; else delete spots[id];
+  ridersOf(id).forEach(k => { const s = savedShift(k); spots[k] = keepInRoom(k, [s[0] + dx - was[0], s[1] + dy - was[1]]); });
+  if (dx || dy || on) spots[id] = [dx, dy]; else delete spots[id];
   setLook('spots', spots);
 }
 
@@ -23,7 +24,7 @@ Object.entries(FURNITURE).sort((a, b) => grabOrder(b) - grabOrder(a)).forEach(([
     if (_drag || e.button) return;
     e.preventDefault(); h.focus({ preventScroll: true }); h.setPointerCapture(e.pointerId);
     from = { x: e.clientX, y: e.clientY, at: shiftOf(id), moved: false };
-    _drag = { id, at: from.at }; h.classList.add('held');
+    _drag = { id, at: from.at, from: from.at, riders: ridersOf(id) }; h.classList.add('held');
   });
   h.addEventListener('pointermove', e => {
     if (!from) return;

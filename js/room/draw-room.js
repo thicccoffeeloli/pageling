@@ -85,7 +85,6 @@ function drawBigWindow(T, sky) {
   put(artLayer('plank'), 0, 8);                                    // the sill
   put(artLayer('curtains', dyed(T, T.curt, 0.6)));
   put(artLayer('curtain-rod'));
-  put(artLayer('plants'));
 }
 
 /* ── THINGS ON THE WALL THAT ARE BUTTONS ── */
@@ -118,7 +117,6 @@ function drawSofa(T) {
   shadow(850, 1802, 460, 18);
   put(artLayer('sofa', [[T.sofa, 'color'], [T.sofaL, 'soft-light', 0.6]]));
   put(artLayer('sofa-legs'));
-  put(artLayer('cushions'));
 }
 function drawSideTable() { shadow(214, 1808, 150, 14); put(artLayer('table')); }
 
@@ -129,7 +127,8 @@ function stillThings() {
   return {
     window: () => drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60)),
     done: () => { drawWord('word-finished', T, 0, 0); drawBookcase('done', done, S.books.filter(b => b.done), 36, 56); },
-    reading: () => { drawWord('word-reading', T, 0, 0); drawBookcase('reading', reading, S.books.filter(b => !b.done && b !== inHand), 52, 84); put(artLayer('add-book')); },
+    reading: () => { drawWord('word-reading', T, 0, 0); drawBookcase('reading', reading, S.books.filter(b => !b.done && b !== inHand), 52, 84); },
+    add: () => put(artLayer('add-book')),
     ledge: drawLedge, log: () => put(artLayer('log')), stats: () => put(artLayer('stats')), due: drawDueCalendar, flame: drawFlame, gauge: () => put(artLayer('mood-board')),
     rug: () => drawRug(T),
   };
@@ -141,5 +140,5 @@ function drawStillThing(id) {
 }
 function drawStillRoom(except) {
   seed(1); drawShell(theme());
-  Object.keys(stillThings()).forEach(id => { if (id !== except) atFurniture(id, () => drawStillThing(id)); });
+  Object.keys(stillThings()).forEach(id => { if (!except.includes(id)) atFurniture(id, () => drawStillThing(id)); });
 }
