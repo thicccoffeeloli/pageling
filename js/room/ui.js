@@ -229,8 +229,13 @@ render = function () {
 
 /* ── SIZE ── */
 function fitRoom() {
-  const width = Math.min(document.documentElement.clientWidth, 640, Math.max(320, (innerHeight - 250) * PW / PH));
-  document.documentElement.style.setProperty('--room-w', width + 'px');
+  const page = document.documentElement, H = innerHeight;
+  const wide = innerWidth >= 820 && H >= 480 && innerWidth > H * 1.15, W = wide ? innerWidth : page.clientWidth;           // a laptop: room on the left, pinboard on the right
+  const width = wide ? Math.min(H * PW / PH, W - 380) : Math.min(W, 640, Math.max(320, (H - 250) * PW / PH));
+  page.classList.toggle('wide', wide);
+  page.style.setProperty('--room-w', width + 'px');
+  // the card and notes grow with the board, so it doesn't look empty
+  page.style.setProperty('--board-zoom', wide ? Math.max(1, Math.min(1.8, (W - width) / 500, H / 440)).toFixed(2) : 1);
 }
 let _fitWidth = 0;
 addEventListener('resize', () => {                           // ignore height-only changes on phones (the keyboard opening)

@@ -9,6 +9,7 @@ const SYNC_TEXT = {
   offline: 'No connection. Your changes are saved here and will sync when you\'re back online.',
   error: 'Something went wrong. Your progress is still saved on this device.',
 };
+let _toldNotSyncing = false;
 function renderSync() {
   const time = sync.lastAt ? ` Last synced at ${sync.lastAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` : '';
   $('sync-status').textContent = SYNC_TEXT[sync.status] + (sync.error ? ' ' + sync.error : '') + (sync.user ? time : '');
@@ -16,6 +17,11 @@ function renderSync() {
   $('sync-signin').classList.toggle('hidden', sync.status !== 'signed-out');
   $('sync-account').classList.toggle('hidden', !sync.user);
   $('sync-button').dataset.status = sync.status;
+  $('sync-button').querySelector('span').textContent = { 'signed-out': 'Connect', error: 'Fix sync' }[sync.status] || 'Sync';
+  if (['signed-out', 'error'].includes(sync.status) && !_toldNotSyncing && !document.querySelector('dialog[open]') && !isEmptyState(S)) {
+    _toldNotSyncing = true;                                    // once each time the app is opened
+    toast('This device isn\'t syncing. Tap the cloud to fix it');
+  }
 }
 sync.onChange = renderSync;
 

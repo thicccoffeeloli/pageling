@@ -76,6 +76,14 @@ button { cursor: pointer; }
 /* very small phones: the four notes go in a row under the card */
 @media (max-width: 370px) { .board { grid-template-columns: minmax(0, 1fr); } .board-notes { grid-template-columns: repeat(4, 1fr); } }
 
+/* ── laptop: room on the left, pinboard on the right (fitRoom in room/ui.js decides when) ── */
+.wide .device { width: 100%; height: 100dvh; min-height: 0; flex-direction: row; align-items: center; }
+.wide .stage { width: var(--room-w); }
+.wide .board { height: 100%; overflow-y: auto; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; padding: 24px; }
+.wide .board > * { zoom: var(--board-zoom); width: 100%; max-width: 450px; }
+.wide .board-notes { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 30px; }
+.wide .board-notes canvas { width: 62px; height: 62px; }
+
 /* ── moving furniture ── */
 .arrange-note { display: none; grid-column: 1 / -1; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--wonky); padding: 14px; }
 .arrange-note h1 { font: 400 1.6rem/1.1 var(--hand); } .arrange-note p { margin: 4px 0 10px; }

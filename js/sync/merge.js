@@ -50,6 +50,13 @@ function mergeFields(b, l, r) {
   });
   return out;
 }
+// Colours and furniture: piece by piece, so moving a plant here doesn't undo a new wall colour there.
+function mergeLook(b, l, r) {
+  if (!l || !r) return l || r;
+  const out = mergeFields(b, l, r);
+  if (l.spots || r.spots) out.spots = mergeFields(b && (b.spots || {}), l.spots || {}, r.spots || {});
+  return out;
+}
 // Lists of things with ids. Something removed on one device stays removed, unless the other device changed it.
 function mergeById(base, local, remote) {
   const map = list => new Map((list || []).map(x => [x.id, x])), B = map(base), L = map(local), R = map(remote), out = [];
@@ -70,10 +77,13 @@ function mergeStates(base, local, remote) {
   const out = {};
 
   // settings: hibernation, goal, colours...
-  const special = new Set([...FEEDING, 'books', 'chest', 'logs']);
+  const special = new Set([...FEEDING, 'books', 'chest', 'logs', 'look']);
   new Set([...Object.keys(local), ...Object.keys(remote)]).forEach(k => {
     if (!special.has(k)) out[k] = mergeValue(!!base, base && base[k], local[k], remote[k]);
   });
+
+  const lk = mergeLook(base && base.look, local.look, remote.look);
+  if (lk) out.look = lk;
 
   // mood + streak belong together, so take them from one device: the one that fed her most recently
   const feeding = s => Object.fromEntries(FEEDING.map(k => [k, s[k]]));

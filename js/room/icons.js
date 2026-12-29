@@ -1,6 +1,6 @@
 /* ROOM ICONS — the door, treasure chest, palette and cloud beside the feeding card (each its own little canvas, 260 x 260). */
 function drawIcon(id, draw) {
-  const cv = document.getElementById(id), px = Math.round(56 * Math.min(3, window.devicePixelRatio || 1)), keep = _g;
+  const cv = document.getElementById(id), px = Math.round(56 * Math.min(3.4, (window.devicePixelRatio || 1) * 1.7)), keep = _g;
   cv.width = cv.height = px;
   drawOn(cv.getContext('2d'), px / 260); seed(id.length * 17 + id.charCodeAt(5));
   draw();

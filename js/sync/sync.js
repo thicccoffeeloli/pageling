@@ -6,7 +6,7 @@
 
 const SYNC_BASE_KEY = STORAGE_KEY + '_sync';                  // what we and the online save last agreed on (state), and sends we haven't heard back about (pending)
 const sync = { status: 'off', user: null, lastAt: null, error: '', onChange: () => {} };
-let _backend = null, _base = null, _syncTimer = null, _syncing = false, _syncAgain = false;
+let _backend = null, _base = null, _syncTimer = null, _syncing = false, _syncAgain = false, _syncStarted = 0;
 
 function readBase() { try { return JSON.parse(localStorage.getItem(SYNC_BASE_KEY)); } catch (e) { return null; } }
 _base = readBase();
@@ -43,7 +43,7 @@ async function syncNow() {
   if (!_backend || !sync.user) return;
   if (_syncing) { _syncAgain = true; return; }
   if (syncBusy()) { queueSync(3000); return; }
-  _syncing = true; _syncAgain = false;
+  _syncing = true; _syncAgain = false; _syncStarted = Date.now();
   const user = sync.user;
   setSync('syncing');
   try {
@@ -95,7 +95,11 @@ async function startSync(connect) {
   });
 }
 
-document.addEventListener('visibilitychange', () => { if (sync.user) syncNow(); });     // coming back, or leaving with changes
+document.addEventListener('visibilitychange', () => {        // coming back, or leaving with changes
+  if (!sync.user) return;
+  syncNow();
+  if (!document.hidden && _syncing && Date.now() - _syncStarted > 15000) _backend.giveUp();     // left over from before the phone went to sleep: start afresh
+});
 addEventListener('online', () => { if (sync.user) syncNow(); });
 setInterval(() => { if (sync.user && !document.hidden) syncNow(); }, 60 * 1000);
 

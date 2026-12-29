@@ -4,26 +4,31 @@
 ══════════════════════════════════════════════ */
 
 const TOKEN_KEY = 'pageling_github_token';
+const GITHUB_WAIT = window.TEST_WAIT || 20000;                       // ms before giving up on an answer (a phone that went to sleep may never get one)
 const GITHUB_API = window.TEST_API || 'https://api.github.com';     // TEST_API is only set by tests
 
 function connectGitHub({ owner, repo, file }) {
   const base = `${GITHUB_API}/repos/${owner}/${repo}`;
   let token = localStorage.getItem(TOKEN_KEY), tellUser = () => {};
   const user = () => token ? { id: `${owner}/${repo}`, name: `${owner}/${repo}` } : null;
+  let asking = null;                                                  // the request we're waiting for, if any
   const fail = (code, message) => Object.assign(new Error(message), { code });
 
   async function call(path, options = {}, useToken = token) {
-    let res;
+    let res, text;
+    const ask = asking = new AbortController(), timer = setTimeout(() => ask.abort(), GITHUB_WAIT);
     try {
-      res = await fetch(base + path, { cache: 'no-store', ...options, headers: { Authorization: 'Bearer ' + useToken, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+      res = await fetch(base + path, { cache: 'no-store', signal: ask.signal, ...options, headers: { Authorization: 'Bearer ' + useToken, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+      text = await res.text();
     } catch (e) { throw fail('offline', 'No connection to GitHub.'); }
+    finally { clearTimeout(timer); }
     if (res.status === 401) throw fail('token', 'GitHub didn\'t accept the token. It may have expired: disconnect, then paste a new one.');
     if (res.status === 403 || res.status === 429) {
-      const busy = res.status === 429 || /rate limit/i.test(await res.text());
+      const busy = res.status === 429 || /rate limit/i.test(text);
       throw busy ? fail('busy', 'GitHub is busy. Trying again soon.') : fail('token', `The token isn't allowed to save. It needs "Contents: Read and write" for ${repo}.`);
     }
     if (res.status >= 500) throw fail('busy', 'GitHub is having trouble. Trying again soon.');
-    return res;
+    return { ok: res.ok, status: res.status, json: () => JSON.parse(text) };
   }
   // Text <-> base64 that keeps accents, emoji and other alphabets intact.
   const encode = text => { let s = ''; new TextEncoder().encode(text).forEach(b => { s += String.fromCharCode(b); }); return btoa(s); };
@@ -39,6 +44,7 @@ function connectGitHub({ owner, repo, file }) {
       localStorage.setItem(TOKEN_KEY, token);
       tellUser(user());
     },
+    giveUp() { if (asking) asking.abort(); },
     signOut() { token = null; localStorage.removeItem(TOKEN_KEY); tellUser(null); },
     // Reads the online save, hands it to decide(), and writes what comes back (null = leave it alone).
     // GitHub refuses the write if the other device saved in between; then it starts again with the new version.
