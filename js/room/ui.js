@@ -42,14 +42,14 @@ const HOTSPOTS = [                       // back to front, like the drawing, so 
   ['Window',             [RL.win.x - 26, RL.win.y - 24, 52, 50], () => toast(windowMessage()), 'window'],
   ['Finished books',     [RL.done.x, RL.done.y - 10, RL.done.w, RL.done.h + 10], () => openSheet('finished'), 'done'],
   ['Books you are reading', [RL.reading.x, RL.reading.y, RL.reading.w, RL.reading.h], () => openSheet('reading'), 'reading'],
-  ['Add a book',         [RL.add.x - 9, RL.add.y - 9, 50, 17], () => openBookForm(), 'reading'],
-  ['Hibernation',        [RL.ledge.x, RL.ledge.y - 16, RL.ledge.w, 22], () => openSheet('rest'), 'ledge'],
-  ['Reading log',        [RL.log.x - 2, RL.log.y - 5, RL.log.w + 3, RL.log.h + 7], () => openSheet('log'), 'log'],
-  ['Reading stats',      [RL.stats.x - 2, RL.stats.y - 6, RL.stats.w + 4, RL.stats.h + 8], () => openSheet('stats'), 'stats'],
-  ['Deadlines',          around(RL.due, 2), () => openSheet('due'), 'due'],
-  ['Streak',             [RL.flame.x - 3, RL.flame.y - 2, 18, 19], () => toast(streakMessage()), 'flame'],
+  ['Add a book',         [RL.add.x - 1, RL.add.y - 1, 41, 17], () => openBookForm(), 'reading'],
+  ['Hibernation',        [RL.ledge.x, RL.ledge.y - 12, RL.ledge.w, 19], () => openSheet('rest'), 'ledge'],
+  ['Reading log',        around(RL.log, 0.5), () => openSheet('log'), 'log'],
+  ['Reading stats',      around(RL.stats, 0.5), () => openSheet('stats'), 'stats'],
+  ['Deadlines',          around(RL.due, 1), () => openSheet('due'), 'due'],
+  ['Streak',             around(RL.flame, 1), () => toast(streakMessage()), 'flame'],
   ['Mood and daily goal', [RL.gauge.x - 18, RL.gauge.y - 19, 36, 22], () => openSheet('mood'), 'gauge'],
-  ['Talk to Pageling',   [64, 105, 54, 63], () => { if (isCelebrating()) stopCelebration(); else wormSpeech(isHibernating() ? 'asleep' : S.mood); }, 'sofa'],
+  ['Talk to Pageling',   [63, 96, 57, 64], () => { if (isCelebrating()) stopCelebration(); else wormSpeech(isHibernating() ? 'asleep' : S.mood); }, 'sofa'],
 ];
 const placeOver = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / PW * 100 + '%', top: y / PH * 100 + '%', width: w / PW * 100 + '%', height: h / PH * 100 + '%' });
 const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {
@@ -61,14 +61,14 @@ const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {
 });
 
 // Everything laid over the drawing follows the furniture.
-const COVER = [58.8, 147.5, 15.6, 15];                        // the front cover of her book
+const COVER = [58.8, 148.5, 14.4, 14];                        // the front cover of her book
 function placeOverlays() {
   _spotButtons.forEach(({ b, area: [x, y, w, h], id }) => { const [dx, dy] = shiftOf(id); placeOver(b, [x + dx, y + dy, w, h]); });
   if (typeof _handles !== 'undefined') Object.entries(_handles).forEach(([id, el]) => placeOver(el, areaOf(id)));
   const [dx, dy] = shiftOf('sofa'), [x, y, w, h] = COVER;
   placeOver($('cover-title'), [x + dx, y + dy, w, h]);
   $('speech').style.left = Math.min(67, Math.max(33, 42 + dx / PW * 100)) + '%';
-  $('speech').style.bottom = (1 - (104 + dy) / PH) * 100 + '%';
+  $('speech').style.bottom = (1 - (95 + dy) / PH) * 100 + '%';
   // something standing in front of the book hides its title
   const inFront = ['table', 'bed', 'bowl', 'bottle'].some(id => {
     const [ax, ay, aw, ah] = areaOf(id);
@@ -78,7 +78,7 @@ function placeOverlays() {
 }
 
 /* ── HOVER INFO ── mouse only: on a phone, tapping a shelf lists the same details */
-const HELD_BOOK = [47, 137, 30, 28];
+const HELD_BOOK = [47, 137, 28, 28], DROPPED_BOOK = [51, 169, 28, 26];
 const bookTip = document.createElement('div');
 bookTip.className = 'book-tip';
 document.body.appendChild(bookTip);
@@ -87,7 +87,7 @@ function bookUnder(e) {
   const r = $('stage').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH;
   const inside = ([ax, ay, w, h], id) => { const [dx, dy] = shiftOf(id); return x >= ax + dx && x < ax + dx + w && y >= ay + dy && y < ay + dy + h; };
   const held = S.books.find(b => b.id === S.activeBookId && !b.done);
-  if (held && !isHibernating() && inside(HELD_BOOK, 'sofa')) return { book: held, where: 'active' };
+  if (held && !isHibernating() && inside(S.mood === 'withering' && !isCelebrating() ? DROPPED_BOOK : HELD_BOOK, 'sofa')) return { book: held, where: 'active' };
   const spot = _spotButtons.find(s => s.b === e.target), shelf = spot && _shelfBooks[spot.id];      // only the shelf that's in front
   const hit = shelf && shelf.find(s => inside(s.area, spot.id));
   return hit ? { book: hit.book, where: spot.id } : null;

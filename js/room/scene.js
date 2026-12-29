@@ -43,17 +43,20 @@ function renderScene() {
 
   updatePet();
   const petOnSofa = ['couch', 'hopUp', 'hopDown'].includes(_pet.mode);
-  const bowl = PET_THINGS.bowl, bottle = PET_THINGS.bottle, T = theme(), room = look().room;
+  const bowl = PET_THINGS.bowl, T = theme(), room = look().room;
   // everything standing on the floor, furthest back first. feet = the row it stands on.
   [
-    { id: 'bed', feet: 166, draw: () => put(sticker('nest', [1400, 1580, 380, 190], drawNest)) },
-    { id: 'table', feet: 179, draw: () => { put(sticker('table', [30, 1520, 370, 310], drawSideTable)); drawTea(t, party); } },
+    { id: 'bed', feet: 160, draw: () => put(artLayer('pet-bed')) },
+    { id: 'table', feet: 179, draw: () => { drawSideTable(); drawTea(t, party); } },
     { id: 'sofa', feet: 180, draw: () => {
       put(sticker('sofa', [350, 1140, 1000, 700], () => drawSofa(T), room));
-      drawWorm(mood, t, { party, asleep }); if (active && !isHibernating()) drawHeldBook(active, mood, t);
+      const book = active && !isHibernating(), dropped = mood === 'withering';
+      if (book && !dropped) drawHeldBook(active, mood, t);
+      drawWorm(mood, t, { party, asleep });
+      if (book && dropped) drawHeldBook(active, mood, t);
     } },
-    { id: 'bowl', feet: bowl.baseY, draw: () => put(sticker('bowl', [-15, -130, 150, 140], drawBowl), bowl.x * 10, bowl.baseY * 10) },
-    { id: 'bottle', feet: bottle.y + 21, draw: () => put(sticker('bottle', [15, -15, 170, 260], drawBottle), bottle.x * 10, bottle.y * 10) },
+    { id: 'bowl', feet: bowl.baseY, draw: drawBowl },
+    { id: 'bottle', feet: 187, draw: drawBottle },
     { feet: petOnSofa ? 180 + shiftOf('sofa')[1] + 0.05 : _pet.y, draw: () => drawPetNow(party, t) },
   ].map(o => ({ ...o, feet: o.feet + (o.id ? shiftOf(o.id)[1] : 0) })).sort((a, b) => a.feet - b.feet)
     .forEach(o => { if (o.id) atFurniture(o.id, o.draw); else o.draw(); });
@@ -66,7 +69,7 @@ function inFrontOfWindow(x, y) {
 }
 
 function drawTea(t, party) {
-  const x = RL.table.x * 10 + 145, y = RL.table.y * 10;
+  const x = RL.mug.x * 10, y = RL.mug.y * 10;
   if (party) {
     put(sticker('cake', [-100, -200, 200, 215], () => {
       shape(boxy(-78, -84, 156, 86, 30), '#ffd9a0'); shape(poly([[-82, -92], [82, -92], [82, -52], [50, -38], [24, -56], [-4, -36], [-34, -56], [-58, -38], [-82, -54]], 22), '#ff9ab4', { w: 7 });
@@ -74,16 +77,10 @@ function drawTea(t, party) {
     }), x, y);
     return;
   }
-  put(sticker('tea', [-90, -120, 190, 130], () => {
-    shape(oval(0, -6, 78, 11), '#fff6ec', { ink: '#a08070', w: 6 });
-    line(oval(56, -54, 24, 24, -0.3, 0.3), '#a08070', 13);
-    shape(poly([[-56, -98], [56, -98], [46, -14], [-46, -14]], 26), '#fff6ec', { ink: '#a08070', w: 8 });
-    shape(oval(0, -96, 53, 11), '#c9783a', { w: 5 });
-    [[-22, -52], [18, -44]].forEach(([a, b]) => { colour(oval(a, b, 12, 11), '#ff9ab4'); colour(oval(a, b, 4, 4), '#ffd45e'); });
-  }), x, y);
+  put(artLayer('mug'));
   [-20, 18].forEach((dx, k) => {
     _g.globalAlpha = 0.5 + Math.sin(t * 1.5 + k) * 0.15;
-    stroke([0, 1, 2, 3, 4].map(i => [x + dx + Math.sin(t * 2 + i * 1.3 + k * 2) * 10, y - 118 - i * 17]), '#ffffff', 9);
+    stroke([0, 1, 2, 3, 4].map(i => [x - 18 + dx + Math.sin(t * 2 + i * 1.3 + k * 2) * 10, y - 118 - i * 17]), '#ffffff', 9);
   });
   _g.globalAlpha = 1;
 }

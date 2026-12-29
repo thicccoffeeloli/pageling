@@ -200,6 +200,8 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 |---|---|
 | Room themes, worm, bow tie and glasses colours (add a row = a new choice) | `js/room/looks.js` |
 | The hand-drawn art: originals, and the layers cut from them | `art/originals/`, `art/layers/` (positions: `js/room/art-layers.js`) |
+| Lettuce and water running out | `wellFed` in `js/room/draw-pet.js` (no lettuce when starving, no water when withering) |
+| The layout the room copies | `art/originals/reference.png` (positions: `js/room/layout.js`) |
 | How crayon shapes look (outlines, scribbles, specks) | `js/room/crayon.js` |
 | Where everything stands to begin with | `js/room/layout.js` (the pet's spots: `js/room/pet-room.js`) |
 | What can be moved, and how far ("Move furniture") | `js/room/furniture.js`; the dragging is in `js/room/arrange.js` |

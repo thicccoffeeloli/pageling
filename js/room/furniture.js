@@ -7,21 +7,21 @@
 
 // area = the space it takes up: x, y, w, h. floor: stands on the floor. over = how far it may hang past the sides.
 const FURNITURE = {
-  window:  { name: 'window',         area: [45, 37, 88, 75] },
-  done:    { name: 'Finished shelf', area: [5, 18, 33, 95] },
-  reading: { name: 'Reading shelf',  area: [126, 79, 50, 75] },
-  ledge:   { name: 'sheep',          area: [43, 20, 41, 25] },
-  log:     { name: 'log',            area: [132, 20, 22, 23] },
-  stats:   { name: 'stats board',    area: [152, 21, 26, 23] },
-  due:     { name: 'calendar',       area: [139, 46, 32, 33] },
-  flame:   { name: 'flame',          area: [121, 105, 15, 18] },
-  gauge:   { name: 'mood dial',      area: [4, 121, 36, 22] },
+  window:  { name: 'window',         area: [46, 43, 90, 71] },
+  done:    { name: 'Finished shelf', area: [5.5, 18, 37, 94] },
+  reading: { name: 'Reading shelf',  area: [133.4, 78.5, 43.4, 76.3] },
+  ledge:   { name: 'sheep',          area: [42.5, 28.9, 42, 13] },
+  log:     { name: 'log',            area: [133.9, 21.7, 18.4, 20.6] },
+  stats:   { name: 'stats board',    area: [152.5, 20.7, 25, 23.3] },
+  due:     { name: 'calendar',       area: [138.7, 45.6, 31.8, 32.9] },
+  flame:   { name: 'flame',          area: [121.4, 108.1, 13.4, 19.4] },
+  gauge:   { name: 'mood dial',      area: [4.8, 123, 35.4, 19.4] },
   rug:     { name: 'rug',            area: [5, 160, 173, 35], floor: true, over: 60 },
-  bed:     { name: 'pet bed',        area: [142, 158, 34, 15], floor: true },
-  table:   { name: 'table',          area: [6, 142, 30, 37], floor: true },
-  sofa:    { name: 'sofa',           area: [37, 104, 97, 77], floor: true },
-  bowl:    { name: 'food bowl',      area: [143, 174, 16, 14], floor: true },
-  bottle:  { name: 'water bottle',   area: [127, 163, 18, 23], floor: true },
+  bed:     { name: 'pet bed',        area: [137, 150.8, 42, 22.7], floor: true },
+  table:   { name: 'table',          area: [7.5, 143.8, 28, 37.8], floor: true },
+  sofa:    { name: 'sofa',           area: [37, 95.5, 97, 85.5], floor: true },
+  bowl:    { name: 'food bowl',      area: [146.3, 173.9, 17, 13.5], floor: true },
+  bottle:  { name: 'water bottle',   area: [128.6, 157, 16.1, 30.3], floor: true },
 };
 const WALL_TOP = 15, WALL_BOTTOM = 157, FLOOR_FRONT = 196;
 

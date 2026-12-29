@@ -4,23 +4,19 @@
 ══════════════════════════════════════════════ */
 
 const RL = {
-  floorY: 156,
-  done:    { x: 5,   y: 27, w: 33, h: 86, rows: 5 },     // FINISHED bookcase
-  reading: { x: 138, y: 96, w: 38, h: 58, rows: 3 },     // READING bookcase
-  add:     { x: 135, y: 88 },                            // centre of the round + button
-  ledge:   { x: 43,  y: 37, w: 41 },                     // little shelf the sheep sleeps on
-  win:     { x: 89.1, y: 78.4, r: 28 },
-  log:     { x: 134, y: 23, w: 17, h: 19 },
-  stats:   { x: 154, y: 26, w: 22, h: 17 },
-  due:     { x: 141, y: 49, w: 28, h: 29 },
-  flame:   { x: 122, y: 107 },
-  gauge:   { x: 22,  y: 140, r: 17 },                    // centre of the mood dial's flat edge
-  table:   { x: 6,   y: 155, w: 30 },
-  sofa:    { x: 40,  y: 123, w: 88 },
-  worm:    { x: 76,  y: 128 },                           // centre of her head
-  book:    { x: 45,  y: 138, w: 25, h: 28 },
+  done:    { x: 7.5,   y: 26.2, w: 34.5, h: 85.5 },      // FINISHED bookcase
+  reading: { x: 135.8, y: 94.8, w: 40.8, h: 59.8 },      // READING bookcase
+  add:     { x: 133.5, y: 78.6, w: 12.1, h: 17 },        // the little + book
+  ledge:   { x: 42.5,  y: 36.2, w: 41.8 },               // plank the sheep sleeps on
+  win:     { x: 89.5,  y: 78.4, r: 28 },
+  log:     { x: 133.9, y: 21.7, w: 18.4, h: 20.6 },
+  stats:   { x: 152.5, y: 20.7, w: 25,   h: 23.3 },
+  due:     { x: 138.7, y: 45.6, w: 31.8, h: 32.9 },
+  flame:   { x: 121.4, y: 108.1, w: 13.4, h: 19.4 },
+  gauge:   { x: 22.4,  y: 140.2, r: 17.4 },              // where the mood needle turns
+  mug:     { x: 21.5,  y: 156.4 },                       // middle of its bottom
 };
 
-Object.assign(PET_THINGS.bed,    { x: 159, y: 166 });
-Object.assign(PET_THINGS.bowl,   { x: 145, baseY: 187 });
-Object.assign(PET_THINGS.bottle, { x: 126, y: 164 });
+Object.assign(PET_THINGS.bed,    { x: 158.5, y: 160 });
+Object.assign(PET_THINGS.bowl,   { x: 149, baseY: 187.4 });
+Object.assign(PET_THINGS.bottle, { x: 149, y: 163 });

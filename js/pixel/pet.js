@@ -43,7 +43,7 @@ function petInit() {
   if (r < 0.15)      place(PET_SPOTS.bed, 'sleep', 8, 20);                                  // asleep in her bed
   else if (r < 0.35) { place(PET_SPOTS.couch, 'couch', 6, 16); s.nap = Math.random() < 0.5 ? 'sleep' : 'sit'; }   // on the sofa
   else if (r < 0.43) { place(PET_SPOTS.food, 'eat', 5, 9); s.face = 0; }
-  else if (r < 0.50) { place(PET_SPOTS.water, 'drink', 3, 6); s.face = 1; }
+  else if (r < 0.50) { place(PET_SPOTS.water, 'drink', 3, 6); s.face = PET_SPOTS.water.face || 1; }
   // otherwise: somewhere on the floor
 }
 

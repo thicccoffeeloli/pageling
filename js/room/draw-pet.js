@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════
-   DRAW PET — the little chinchilla, the sheep, and the pet's bowl and water bottle, in crayon.
+   DRAW PET — the little chinchilla (drawn here), and the hand-drawn sheep, bowl and water bottle.
    How she behaves is in pixel/pet.js. Depends on: room/crayon, pixel/pet, room/draw-worm (drawZs)
 ══════════════════════════════════════════════ */
 
@@ -48,33 +48,11 @@ function drawPetNow(party, t) {
   put(sticker('pet-' + pose, PET_BOX, () => drawPetPose(pose)), x, y - lift, { sx: s.face < 0 ? -1 : 1, sy: 1 - munch + Math.sin(t * 2.4) * 0.012 });
 }
 
-function drawBowl() {
-  [[18, -62, -0.5], [44, -80, -0.1], [72, -76, 0.2], [100, -64, 0.5]].forEach(([x, y, a], i) => {
-    const c = Math.cos(a), s = Math.sin(a);
-    shape(oval(0, 0, 15, 32).map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), i % 2 ? '#7cc455' : '#a0dc6c', { w: 5 });
-  });
-  shape(poly([[-6, -52], [126, -52], [106, 0], [14, 0]], 22), '#7ab8e8');
-  line([[6, -34], [60, -30], [114, -34]], '#d9f0ff', 6);
-}
-function drawBottle() {
-  shape(boxy(70, 212, 100, 20, 20), '#c98a50', { w: 7 }); shape(boxy(112, 10, 20, 206, 24), '#c98a50', { w: 7 });
-  shape(boxy(28, 0, 72, 126, 28), '#e4f6ff', { ink: '#5b8fb0', w: 7 });
-  colour(boxy(35, 52, 58, 68, 24), '#7cc8f4'); line([[36, 54], [64, 49], [92, 54]], '#4b9cce', 5);
-  [28, 92].forEach(y => line([[96, y], [118, y]], '#7a4a24', 11));
-  shape(poly([[46, 128], [84, 128], [78, 146], [30, 150], [28, 138], [46, 138]], 14), '#c4ccd4', { w: 6 });
-}
+// Her lettuce runs out when Pageling is starving, and the water when she's withering.
+const wellFed = min => isHibernating() || ['withering', 'starving', 'hungry', 'happy'].indexOf(S.mood) >= min;
+function drawBowl() { put(artLayer('pet-bowl')); if (wellFed(2)) put(artLayer('pet-lettuce')); }
+function drawBottle() { if (wellFed(1)) put(artLayer('pet-water')); put(artLayer('pet-bottle')); }
 
-function drawSheepSticker() {                                   // asleep on her shelf: tap her for hibernation
-  const wool = [[-52, 4], [-34, -34], [6, -46], [46, -32], [58, 6], [28, 24], [-14, 26]];
-  wool.forEach(([x, y]) => shape(oval(x, y, 33, 31), '#fffaf0', { ink: '#8a7a6c', w: 8 }));
-  colour(oval(4, -6, 62, 40), '#fffaf0');
-  [[-14, -22], [26, -16], [2, 8], [44, 6]].forEach(([x, y]) => line(oval(x, y, 11, 8, 0.05, 0.7), '#d9ccba', 5));
-  shape(oval(-88, 8, 34, 27), '#5a4a55', { ink: '#33262e', w: 7 });
-  shape(oval(-60, -16, 17, 9), '#5a4a55', { ink: '#33262e', w: 6 });
-  stroke([[-104, 6], [-96, 12], [-88, 7]], '#fffaf0', 5);
-}
-function drawSheep(t) {
-  const x = RL.ledge.x * 10 + 220, y = RL.ledge.y * 10 - 48;
-  put(sticker('sheep', [-135, -90, 240, 160], drawSheepSticker), x, y, { sy: 1 + Math.sin(t * 1.7) * 0.02 });
-  drawZs(x - 110, y - 40, 3, 50);
+function drawSheep(t) {                                          // asleep on her plank: tap her for hibernation
+  put(artLayer('sheep'), 5, 399 * (1 - (1 + Math.sin(t * 1.7) * 0.02)), { sy: 1 + Math.sin(t * 1.7) * 0.02 });
 }

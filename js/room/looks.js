@@ -6,17 +6,16 @@
 
 const ROOM_THEMES = {
   cottage: { name: 'Mushroom cottage', asDrawn: true,
-    cap: '#ee4f44', spot: '#fff8e6', wall: '#b0dce3', wallD: '#8cc3cd', label: '#7a4020', felt: '#a9cdb0',
-    sofa: '#ff5ad6', sofaL: '#f7b2ee',
-    curt: '#ff9d6c', curtD: '#d9683c', rug: '#f1d8d6' },
+    cap: '#e23a3a', wall: '#ffe3d7', label: '#43301f', felt: '#a9cdb0',
+    sofa: '#ff6a85', sofaL: '#ffc2cc', curt: '#f0706e', rug: '#e5b6b2' },
   attic: { name: 'Moonlit attic',
-    cap: '#7a62c4', spot: '#ffe79a', wall: '#dadcf8', wallD: '#a3a6dc', label: '#4b478c', felt: '#b9b3e6',
+    cap: '#7a62c4', wall: '#dadcf8', label: '#4b478c', felt: '#b9b3e6',
     sofa: '#ffb52e', sofaL: '#ffe08e',
-    curt: '#fff3c0', curtD: '#d8b660', rug: '#8fd0ff' },
+    curt: '#e8b93c', rug: '#8fd0ff' },
   parlour: { name: 'Rosy parlour',
-    cap: '#38a89c', spot: '#fff4e4', wall: '#ffdeda', wallD: '#eba49e', label: '#a04a58', felt: '#efb6b4',
+    cap: '#38a89c', wall: '#ffdeda', label: '#a04a58', felt: '#efb6b4',
     sofa: '#a070e0', sofaL: '#dcc4f6',
-    curt: '#fff6e2', curtD: '#dcb482', rug: '#8ce8cc' },
+    curt: '#5cc4b4', rug: '#8ce8cc' },
 };
 
 // asDrawn = the colours of the original drawing, left alone.
@@ -40,7 +39,7 @@ const ACCENTS = {
 };
 
 // (New names since the crayon look, so colours picked for the old pixel worm don't recolour the drawing.)
-const DEFAULT_LOOK = { room: 'cottage', worm: 'leaf', bowtie: 'red', frames: 'black', rug: 'apples' };
+const DEFAULT_LOOK = { room: 'cottage', worm: 'leaf', bowtie: 'red', frames: 'black', rug: 'plain' };
 const RUGS = { apples: 'Apples', plain: 'Plain' };
 function look() { return { ...DEFAULT_LOOK, ...(S.look || {}) }; }
 function theme() { return ROOM_THEMES[look().room] || ROOM_THEMES.cottage; }
