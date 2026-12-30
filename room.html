@@ -21,6 +21,7 @@
     <div class="speech living-only" id="speech" role="status"></div>
     <p class="gallery-empty hidden" id="gallery-empty">Nothing here yet. Tap Rooms to buy your first painting with petals.</p>
     <div class="handles" id="handles"></div>
+    <button class="help-button living-only" id="help-button" title="Show me around" aria-label="Show me around">?</button>
     <div class="gallery-buttons"><button class="btn" data-go="living">‹ Living room</button><button class="btn secondary" id="gallery-move">Move things</button></div>
   </div>
 
@@ -60,7 +61,7 @@
       </div>
     </section></div>
 
-    <nav class="board-notes" aria-label="Room things">
+    <nav class="board-notes" id="board-notes" aria-label="Room things">
       <button data-sheet="rooms"><img src="art/ui/door.webp" alt=""><span>Rooms</span><b class="petal-badge" id="petal-badge"></b></button>
       <button data-sheet="chest"><img src="art/ui/chest.webp" alt=""><span>On hold</span></button>
       <button data-sheet="paint"><img src="art/ui/palette.webp" alt=""><span>Paint</span></button>
@@ -69,8 +70,8 @@
 
     <!-- shown instead while moving furniture -->
     <section class="arrange-note pinned" id="arrange-note">
-      <h1>Move furniture</h1>
-      <p>Drag things where you want them.</p>
+      <h1>Move things</h1>
+      <p>Drag anything in the room. Drag a note onto another to swap them.</p>
       <div class="form-actions">
         <button class="btn" id="arrange-done">Done</button>
         <button class="btn secondary" id="arrange-undo">Undo</button>
@@ -176,7 +177,7 @@
 
 <dialog class="sheet" id="sheet-paint"><h2>Paint</h2>
   <h3>Room</h3><div class="choice-grid" id="room-choices" data-look="room"></div>
-  <button class="btn wide" id="arrange-start">Move furniture</button>
+  <button class="btn wide" id="arrange-start">Move things</button>
   <h3>Rug</h3><div class="type-toggle" id="rug-choices" data-look="rug"></div>
   <h3>Window view</h3>
   <div class="form-actions"><button class="btn secondary" id="view-pick">Use a picture</button><button class="btn secondary" id="view-clear">Take it away</button></div>

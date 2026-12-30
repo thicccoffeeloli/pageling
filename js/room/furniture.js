@@ -82,7 +82,7 @@ const PET_USES = { food: 'bowl', water: 'bottle', bed: 'bed', couch: 'sofa', cou
 function placePetSpots() {
   let moved = false;
   for (const [spot, id] of Object.entries(PET_USES)) {
-    const [dx, dy] = shiftOf(id), x = _petHome[spot].x + dx, y = Math.min(spot === 'couchIn' ? 197 : 999, _petHome[spot].y + dy);
+    const [dx, dy] = shiftOf(id), x = _petHome[spot].x + dx, y = Math.min(['couchIn', 'water'].includes(spot) ? 197 : 999, _petHome[spot].y + dy);
     if (PET_SPOTS[spot].x !== x || PET_SPOTS[spot].y !== y) moved = true;
     Object.assign(PET_SPOTS[spot], { x, y });
   }

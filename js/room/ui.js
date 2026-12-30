@@ -261,7 +261,7 @@ function renderRoomPanels() {
   $('room-choices').innerHTML = Object.entries(ROOM_THEMES).map(([id, r]) =>
     `<button class="choice" data-value="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="background:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
   $('rug-choices').innerHTML = Object.entries(RUGS).map(([id, name]) => `<button class="type-btn${id === L.rug ? ' selected' : ''}" data-value="${id}" aria-pressed="${id === L.rug}">${name}</button>`).join('');
-  renderDecor(); renderWormName();
+  renderDecor(); renderWormName(); renderNotes();
   document.querySelectorAll('.paint-row').forEach(row => {
     const key = row.dataset.look, set = key === 'worm' ? WORM_SKINS : ACCENTS;
     row.innerHTML = Object.entries(set).map(([id, c]) =>

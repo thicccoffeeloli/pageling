@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════
-   TUTORIAL — the worm shows you around. Opens by itself for someone new; later: tap the worm > Show me around.
+   TUTORIAL — the worm shows you around. Opens by itself for someone new; later: the ? in the room, or tap the worm > Show me around.
    The words, and what each step points at, are in TOUR (js/config/text.js).
    Depends on: room/ui.js ($, _spotButtons), room/decor.js (goTo), sync/* (isEmptyState, sync)
 ══════════════════════════════════════════════ */
@@ -48,7 +48,7 @@ function startTour() {
   $('tour-next').focus();
 }
 
-$('worm-tour').addEventListener('click', startTour);
+['help-button', 'worm-tour'].forEach(id => $(id).addEventListener('click', startTour));
 $('tour-skip').addEventListener('click', () => $('tour').close());
 $('tour-back').addEventListener('click', () => showTourStep(_tourStep - 1));
 $('tour-next').addEventListener('click', () => {

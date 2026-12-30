@@ -43,14 +43,14 @@ function petInit() {
   if (r < 0.15)      place(PET_SPOTS.bed, 'sleep', 8, 20);                                  // asleep in her bed
   else if (r < 0.35) { place(PET_SPOTS.couch, 'couch', 6, 16); s.nap = Math.random() < 0.5 ? 'sleep' : 'sit'; }   // on the sofa
   else if (r < 0.43) { place(PET_SPOTS.food, 'eat', 5, 9); s.face = 0; }
-  else if (r < 0.50) { place(PET_SPOTS.water, 'drink', 3, 6); s.face = PET_SPOTS.water.face || 1; }
+  else if (r < 0.50) { place(PET_SPOTS.water, 'drink', 5, 9); s.face = PET_SPOTS.water.face || 1; }
   // otherwise: somewhere on the floor
 }
 
 // Decide what to do next and set off.
 function petPickGoal() {
   const s = _pet, r = Math.random();
-  s.goal = r < 0.40 ? 'wander' : r < 0.54 ? 'food' : r < 0.64 ? 'water' : r < 0.78 ? 'bed' : 'couch';
+  s.goal = r < 0.34 ? 'wander' : r < 0.47 ? 'food' : r < 0.64 ? 'water' : r < 0.78 ? 'bed' : 'couch';
   let target;
   if (s.goal === 'wander') {
     do { target = { x: randBetween(PET_AREA.minX, PET_AREA.maxX), y: randBetween(PET_AREA.minY, PET_AREA.maxY) }; }
@@ -68,7 +68,7 @@ function petArrive() {
   const s = _pet;
   s.x = s.tx; s.y = s.ty;
   if (s.goal === 'food')       { s.mode = 'eat';   s.timer = randBetween(5, 9);   s.face = 0; }
-  else if (s.goal === 'water') { s.mode = 'drink'; s.timer = randBetween(3, 6);   s.face = 1; }
+  else if (s.goal === 'water') { s.mode = 'drink'; s.timer = randBetween(5, 9);   s.face = PET_SPOTS.water.face || 1; }
   else if (s.goal === 'bed')   { s.mode = 'sleep'; s.timer = randBetween(8, 20); }
   else if (s.goal === 'couch') petStartHop(PET_SPOTS.couchIn, PET_SPOTS.couch, 'hopUp');
   else                         { s.mode = 'wait';  s.timer = randBetween(1.5, 5); }
