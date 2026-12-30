@@ -60,7 +60,7 @@ function mergeFields(b, l, r) {
 function mergeLook(b, l, r) {
   if (!l || !r) return l || r;
   const out = mergeFields(b, l, r);
-  ['spots', 'hung'].forEach(k => { if (l[k] || r[k]) out[k] = mergeFields(b && (b[k] || {}), l[k] || {}, r[k] || {}); });
+  ['spots', 'hung', 'pins'].forEach(k => { if (l[k] || r[k]) out[k] = mergeFields(b && (b[k] || {}), l[k] || {}, r[k] || {}); });
   return out;
 }
 // Lists of things with ids. Something removed on one device stays removed, unless the other device changed it.

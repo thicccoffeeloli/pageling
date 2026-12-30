@@ -2,12 +2,7 @@
    DEADLINES — a month calendar of urgent-book deadlines, plus a list of each one's pace: whether your
    daily goal is realistic for the deadline, and how far behind your original goal you've fallen.
 
-   DISABLED FOR NOW: the user wants a pixel-art calendar drawn on the wall behind the worm instead of
-   this HTML panel. This file, its CSS (css/styles.css, "DEADLINES: month calendar + pace list") and the
-   panel markup (index.html, commented out) are all kept as-is for that later — this whole file just
-   isn't <script>-included right now, so none of it runs. To bring it back: uncomment its <script> tag
-   and the panel's HTML in index.html, uncomment the two cal-prev/cal-next listeners in events.js, and
-   uncomment the renderDeadlines() call in ui.js's render().
+   Shown in the Deadlines sheet (room.html, tap the DUE calendar).
 
    Depends on: state, books (bookColor, effectiveDailyGoal, daysUntilDeadline, pagesBehindSchedule,
                catchUpPace), ui (esc) — esc() is only called at render time, after every script has

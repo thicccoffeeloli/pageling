@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════
-   THEME — read the page's CSS colours from JS, so css/styles.css stays the ONLY place
+   THEME — read the page's CSS colours from JS, so css/room.css stays the ONLY place
    the UI colours are defined (canvas drawing can't use CSS variables directly).
-   Depends on: css/styles.css (:root variables)
+   Depends on: css/room.css (:root variables)
 ══════════════════════════════════════════════ */
 
 // cssVar('--forest')  ->  '#1a2e1a'

@@ -29,7 +29,7 @@ Object.values(DECOR).forEach(d => {
   const b = d.layers.map(n => ART_LAYERS[n]), x = Math.min(...b.map(a => a[0])), y = Math.min(...b.map(a => a[1]));
   d.box = [x, y, Math.max(...b.map(a => a[0] + a[2])) - x, Math.max(...b.map(a => a[1] + a[3])) - y];
 });
-// It's furniture, so "Move furniture" works on it. home = how far from its gallery place it starts in the living room.
+// It's furniture, so "Move things" works on it. home = how far from its gallery place it starts in the living room.
 Object.entries(DECOR).forEach(([id, d], i) => {
   const [x, y, w, h] = d.at;
   FURNITURE[decorId(id)] = { name: d.name, area: d.at, floor: !isPainting(d), decor: id,

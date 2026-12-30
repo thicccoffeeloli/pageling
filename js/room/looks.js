@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════
    LOOKS — everything you can choose in the "Rooms" and "Paint" sheets. Add a row, get a new choice.
-   The choice is saved in S.look (the classic page simply ignores it).
+   The choice is saved in S.look.
    Depends on: state (S)
 ══════════════════════════════════════════════ */
 

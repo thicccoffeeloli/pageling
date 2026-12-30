@@ -29,7 +29,7 @@ $lnk.TargetPath       = $browser
 $lnk.Arguments        = "--app=`"$url`" --window-size=740,980"
 $lnk.WorkingDirectory = $here
 $lnk.IconLocation     = "$icon,0"
-$lnk.Description      = 'Pageling - your reading companion'
+$lnk.Description      = 'Wormiculture'
 $lnk.Save()
 
 Write-Host "Created: $out"

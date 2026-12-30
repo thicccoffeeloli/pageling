@@ -9,7 +9,7 @@ window, like an app, using your default browser (Chrome/Edge) so your saved prog
 when you open the page normally. Right-click it to pin to the taskbar or Start, or copy it to the Desktop.
 If you move the project folder, run `make-shortcut.ps1` (right-click > Run with PowerShell) to remake it.
 
-Or just open `index.html` in a browser. No build step or server needed.
+Or just open `room.html` in a browser (`index.html` only sends you there). No build step or server needed.
 The original single-file version (`../bookworm_tamagotchi.html`) is untouched.
 
 ## Three rules this project follows
@@ -29,14 +29,10 @@ The original single-file version (`../bookworm_tamagotchi.html`) is untouched.
 | The tutorial: what she says and points at | `TOUR` in `js/config/text.js` (how it works: `js/room/tour.js`) |
 | Toast / speech-bubble duration, celebration length + confetti, save key | `js/config/settings.js` |
 | The sky colours across the day (sunrise, sunset…) | `js/config/sky.js` |
-| App colours, fonts, spacing, tooltip look | `css/styles.css` |
-| Where furniture / the worm / the finished-books shelf sit, draw order | `js/pixel/scene.js` |
 | The shape of the worm sprite or her book | `js/pixel/worm.js` |
-| Plants on the windowsill, picture frames (text-art you can edit) | `js/pixel/wall-decor.js` |
 | What colour each new book gets | `BOOK_COLORS` in `js/config/palette.js` |
 | The pet chinchilla: her look, her day (eat / drink / sleep / sofa), where she can walk | `js/pixel/pet.js` |
 | The pet's bed, food bowl and water bottle, and where they stand | `js/pixel/pet-things.js` |
-| The party hat, the cake | `js/pixel/worm.js`, `js/pixel/furniture.js` |
 | The page-turning animation (how often, how fast) | `js/pixel/page-flip.js` |
 | The wall calendar (colour thresholds, position, "DUE" label) | `js/pixel/calendar-wall.js` |
 | Deadline pace maths (`effectiveDailyGoal`, `pagesBehindSchedule`, `catchUpPace`) | `js/books.js` |
@@ -53,28 +49,29 @@ The original single-file version (`../bookworm_tamagotchi.html`) is untouched.
 | Fixing / deleting reading-log entries | `js/logs.js` |
 | Add / edit / finish / remove book, deadline pace maths | `js/books.js` |
 | The wall calendar ("DUE N" card, picks the soonest urgent book) | `js/pixel/calendar-wall.js` |
-| The HTML Deadlines panel (month grid + pace list) — **disabled**, see below | `js/calendar.js` |
+| The Deadlines sheet (month grid + pace list) | `js/calendar.js` |
 | Panels, lists, DOM updates (`render()`) | `js/ui.js` |
 | A button does nothing / wrong thing | `js/events.js` (find its id) |
 | Toast pop-up | `js/toast.js` |
 | Pixel drawing primitives, the main pixel font, glows | `js/pixel/engine.js` |
 | Sun / stars / window | `js/pixel/sky-window.js` |
 | The moon and its phase (real, from today's date; north/south flip) | `js/pixel/moon.js`, `MOON_HEMISPHERE` in `js/config/settings.js` |
-| Room shell, posters, both bookshelves (reading + finished), plants, lantern, candles | `js/pixel/room.js` |
-| Rug, sofa, coffee table, floor plant, dresser | `js/pixel/furniture.js` |
 | "Finished a book" celebration (confetti + banner) | `js/pixel/celebration.js` |
-| Book hover tooltip, worm speech bubble, click-the-worm | `js/interaction.js` |
 | What the book info box says (both pages) | `bookTipHtml` in `js/ui.js` (the new room's hovering is in `js/room/ui.js`) |
 | Start-up + animation loop | `js/main.js` |
 
-## Load order (in `index.html`)
+## Load order (in `room.html`)
 
 Plain `<script>` tags, not ES modules, so it still works from `file://`.
 Config first (no dependencies), then app logic, then the pixel scene (incl. celebration), then interaction,
 then `events.js` and `main.js`, which run code at load time and so come last.
 Each file's header comment lists what it depends on.
 
-## Differences from the original
+## History: from the original to the pencil look
+
+The app used to have a pixel-art page. It was removed on 31 December 2026 (it's still in git, last in commit `e6942c0`), so notes
+below about pixel drawings, `index.html` panels or files that no longer exist are only history. A few drawing helpers in
+`js/pixel/` are still used by the room.
 
 - **Fixed:** `toastTimer` was never declared, so every `toast()` call threw a ReferenceError.
 - **Finished-books shelf moved.** It used to sit behind the dresser, so finished books were
@@ -192,10 +189,9 @@ Each file's header comment lists what it depends on.
   stay at their last page; set how far you got and delete the log entry by hand.)
 - Everything else behaves the same as the original.
 
-## The new room (`room.html`)
+## The room (`room.html`)
 
-A second page with a new look, based on a hand-drawn sketch and made to fit a phone. It shares its save and all
-its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so you can switch between them freely.
+The app itself: hand-drawn, and made to fit both a phone and a laptop.
 
 | I want to change… | File |
 |---|---|
@@ -212,7 +208,9 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | The layout the room copies | `art/originals/reference.png` (positions: `js/room/layout.js`) |
 | How crayon shapes look (outlines, scribbles, specks) | `js/room/crayon.js` |
 | Where everything stands to begin with | `js/room/layout.js` (the pet's spots: `js/room/pet-room.js`) |
-| What can be moved, and how far ("Move furniture") | `js/room/furniture.js` (cushions and plants are the "small things", which can go anywhere); the dragging is in `js/room/arrange.js` |
+| Where the notes and feeding card can hang on the pinboard | `js/room/pins.js` |
+| Test mode (moods without touching the save; tap "Feeding card" 5 times) | `js/room/dev.js` |
+| What can be moved, and how far ("Move things") | `js/room/furniture.js` (cushions and plants are the "small things", which can go anywhere); the dragging is in `js/room/arrange.js` |
 | Awning, window, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
 | The worm, her faces, her book, the blanket and hats | `js/room/draw-worm.js` |
 | The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |
@@ -227,7 +225,6 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | How two devices' changes are combined | `js/sync/merge.js` |
 | When syncing happens, offline handling | `js/sync/sync.js` |
 | Talking to GitHub | `js/sync/github.js` |
-| What the website's plain address opens | `js/hosted.js` |
 | Name and icon on a phone's home screen | `manifest.webmanifest`, `art/icon-*.png` |
 | What each thing does when tapped, chest, badges, sheets | `js/room/ui.js` |
 | Order things are drawn in, the tea and cake, the party, animation speed | `js/room/scene.js` |
@@ -239,8 +236,8 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
   `S.owned` what was bought and its price; the balance is always worked out from the two. Pages entered as "read so far"
   while adding a book don't count (`catchUp`).
 - **On hold:** the chest keeps books you've put away, in `S.chest` (`putInChest` / `takeFromChest` in `js/books.js`).
-  They're out of `S.books`, so they set no goals and cause no hunger. The classic page doesn't show them.
+  They're out of `S.books`, so they set no goals and cause no hunger.
 - **Rooms:** the living room and the gallery (`goTo` in `js/room/decor.js`). Each thing you buy can be in either, or put away.
   Later, hibernating will send Pageling to sleep in a bedroom.
 - Tapping a thing in the drawing works through invisible buttons laid over it (`HOTSPOTS` in `js/room/ui.js`).
-- The Deadlines sheet uses `js/calendar.js`, which is still switched off on the classic page.
+- The Deadlines sheet uses `js/calendar.js`.

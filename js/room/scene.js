@@ -5,7 +5,7 @@
 ══════════════════════════════════════════════ */
 
 const FRAMES_PER_SECOND = 24;
-let _bookHitRegions = [];                     // (used by the classic page's shared code)
+let _bookHitRegions = [];                     // (the shared drawing code in js/pixel fills this in)
 let _roomVersion = 0, _lastFrame = 0;         // _roomVersion is bumped by render()
 const _still = {};                            // for each room: { layer: its still parts, key: what they were painted for }
 

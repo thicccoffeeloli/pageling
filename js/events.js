@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════
    EVENTS — every button / input in the page is wired to its function HERE.
-   (index.html has no onclick="" attributes.) To see what a button does, find its id below.
+   (room.html has no onclick="" attributes.) To see what a button does, find its id below.
    Depends on: reading, books, ui
 ══════════════════════════════════════════════ */
 

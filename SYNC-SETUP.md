@@ -24,4 +24,3 @@ The save lives in its own **private** repository, `pageling-data`, so your books
 - If you read on both devices, the pages are added together. If you change the same detail (such as a title) on
   both before they sync, one of the two versions is kept.
 - Every save is a commit in `pageling-data`, so older versions can be recovered from its history.
-- Only the new room (`room.html`) syncs. Changes made in the classic look sync the next time the new room is open.

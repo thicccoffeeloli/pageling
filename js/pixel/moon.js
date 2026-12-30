@@ -53,7 +53,7 @@ function drawMoon(cx, cy, phase) {
     if (isLit(dx, dy)) p(cx + dx, cy + dy, C.spotD);
   });
 
-  // hover the moon to see which phase it is (see interaction.js)
+  // hover the moon to see which phase it is
   _bookHitRegions.push({ x: cx - MOON_R, y: cy - MOON_R, w: MOON_R * 2 + 1, h: MOON_R * 2 + 1, type: 'moon',
                          title: moonPhaseName(phase), detail: Math.round(lit * 100) + '% lit' });
 }
