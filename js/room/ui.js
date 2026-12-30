@@ -189,10 +189,33 @@ const TREASURES = [
 ];
 
 /* ── LOOKS ── */
+// A picture for the window view. Made small first, because it travels with the save.
+$('view-pick').addEventListener('click', () => $('view-file').click());
+$('view-clear').addEventListener('click', () => setLook('view', ''));
+$('view-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const im = new Image(), url = URL.createObjectURL(file);
+  try {
+    im.src = url; await im.decode();
+    let data = '';
+    if (file.size < 110000 && im.naturalWidth <= 800 && /png|webp|jpeg/.test(file.type)) data = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(file); });      // small enough as it is
+    else for (let w = Math.min(800, im.naturalWidth); w > 150; w = Math.round(w * 0.75)) {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.max(1, Math.round(w * im.naturalHeight / im.naturalWidth));
+      const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, cv.width, cv.height);
+      data = cv.toDataURL('image/webp', 0.9);                                  // (browsers that can't make webp give a png)
+      if (data.length < 150000) break;
+    }
+    if (data.length >= 3e5) throw new Error('too big');
+    setLook('view', data); toast('Look outside!');
+  } catch (err) { toast("That picture didn't work. Try a PNG or JPG."); }
+  URL.revokeObjectURL(url);
+});
 document.querySelectorAll('[data-look]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('[data-value]'); if (b) setLook(row.dataset.look, b.dataset.value);
 }));
 function renderRoomPanels() {
+  $('view-clear').classList.toggle('hidden', !look().view);
   const L = look(), T = theme(), active = S.books.find(b => b.id === $('log-book-select').value && !b.done);
   $('book-progress').innerHTML = active
     ? `<span>Page ${active.pagesRead || 0} of ${active.totalPages}</span><span class="bar"><i style="width:${Math.min(100, (active.pagesRead || 0) / active.totalPages * 100)}%"></i></span>`

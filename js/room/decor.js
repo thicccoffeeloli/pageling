@@ -59,9 +59,17 @@ function placeDecor(id, room) {
 }
 
 /* ── DRAWING ── */
+// The drawn frame, any size: its corners stay the same and only its sides stretch.
+function drawFrame(x, y, w, h) {
+  const im = _art.frame, cut = 26, side = 40, W = im.naturalWidth, H = im.naturalHeight;
+  if (!W) return;
+  const from = n => [[0, cut], [cut, n - cut * 2], [n - cut, cut]], to = (at, n) => [[at, side], [at + side, n - side * 2], [at + n - side, side]];
+  _g.imageSmoothingQuality = 'high';
+  from(W).forEach(([sx, sw], i) => from(H).forEach(([sy, sh], k) => { if (i === 1 && k === 1) return; const [dx, dw] = to(x, w)[i], [dy, dh] = to(y, h)[k]; _g.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh); }));
+}
 function drawDecor(id, [x, y, w, h] = DECOR[id].at.map(v => v * 10)) {
-  const { paper, layers, box } = DECOR[id], edge = paper ? 38 : 0;
-  if (paper) { shape(boxy(x, y, w, h, 40), WOOD, { w: 9, angle: 0.1 }); shape(boxy(x + 26, y + 26, w - 52, h - 52, 40), paper, { ink: DARK, w: 6 }); }
+  const { paper, layers, box } = DECOR[id], edge = paper ? 42 : 0;
+  if (paper) { colour(boxy(x + 12, y + 12, w - 24, h - 24, 40), paper); drawFrame(x, y, w, h); }
   else shadow(x + w / 2, y + h - 6, w * 0.46, 14);
   const k = Math.min((w - edge * 2) / box[2], (h - edge * 2) / box[3]);
   _g.save(); _g.translate(x + w / 2, y + h / 2); _g.scale(k, k); _g.translate(-box[0] - box[2] / 2, -box[1] - box[3] / 2);
@@ -81,7 +89,7 @@ function goTo(room) {
 }
 function renderDecor() {
   const have = Math.max(0, petalBalance()), { goal, pages } = petalSums(), got = petalsToday();
-  $('petal-badge').textContent = $('petal-count').textContent = '🌸 ' + have.toLocaleString();
+  $('petal-badge').innerHTML = $('petal-count').innerHTML = PETAL + ' ' + have.toLocaleString();
   $('petal-badge').setAttribute('aria-label', petalWord(have));
   $('petal-today').textContent = !goal ? 'There is no reading goal today, so there are no petals to earn.'
     : got ? `Today: ${pages} pages, goal ${goal}. That's ${petalWord(got)}!`
@@ -92,7 +100,7 @@ function renderDecor() {
     const mine = ownsDecor(id), at = placeOfDecor(id) || '';
     return `<div class="decor"><canvas id="icon-art-${id}"></canvas><b>${d.name}</b>` + (mine
       ? `<span class="type-toggle">${[['gallery', 'Gallery'], ['living', 'Living room'], ['', 'Away']].map(([r, n]) => `<button class="type-btn${r === at ? ' selected' : ''}" data-decor="${id}" data-room="${r}" aria-pressed="${r === at}" aria-label="${d.name}: ${n}">${n}</button>`).join('')}</span>`
-      : `<button class="btn secondary" data-decor="${id}" data-buy aria-label="Buy ${d.name}, ${petalWord(decorPrice(id))}">🌸 ${decorPrice(id)}</button>`) + '</div>';
+      : `<button class="btn secondary" data-decor="${id}" data-buy aria-label="Buy ${d.name}, ${petalWord(decorPrice(id))}">${PETAL} ${decorPrice(id)}</button>`) + '</div>';
   }).join('');
   $('gallery-empty').classList.toggle('hidden', _here !== 'gallery' || decorHere().length > 0);
 }

@@ -23,7 +23,7 @@ function queuePageFlips(n) {
 // How far through a page turn we are right now (0..1), or null when no page is turning.
 function pageFlipProgress() {
   const now = Date.now();
-  if (_flipT0 !== null && now - _flipT0 >= _flipMs) {           // that turn is finished
+  if (_flipT0 !== null && (now - _flipT0 >= _flipMs || now < _flipT0)) {      // that turn is finished (or the clock was put back)
     _flipT0 = null;
     _nextIdleFlip = now + 5000 + Math.random() * 5000;          // next idle turn in 5-10 s
   }

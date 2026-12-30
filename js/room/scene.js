@@ -8,7 +8,7 @@ const FRAMES_PER_SECOND = 24;
 let _bookHitRegions = [];                     // (used by the classic page's shared code)
 let _stillLayer = null, _stillKey = '', _roomVersion = 0, _lastFrame = 0;     // _roomVersion is bumped by render()
 
-const STARS = [[70, -190], [140, -110], [-200, -40], [205, -40], [60, -80], [-40, -215], [-60, 45], [120, 50], [-160, 60], [190, 60]];
+const STARS = [[70, -190], [140, -110], [-200, -40], [205, -40], [60, -80], [-40, -215], [-60, 25], [120, 50], [-165, 25], [190, 60]];
 
 function renderScene() {
   const ms = performance.now();
@@ -80,10 +80,7 @@ function inFrontOfWindow(x, y) {
 function drawTea(t, party) {
   const x = RL.mug.x * 10, y = RL.mug.y * 10;
   if (party) {
-    put(sticker('cake', [-100, -200, 200, 215], () => {
-      shape(boxy(-78, -84, 156, 86, 30), '#ffd9a0'); shape(poly([[-82, -92], [82, -92], [82, -52], [50, -38], [24, -56], [-4, -36], [-34, -56], [-58, -38], [-82, -54]], 22), '#ff9ab4', { w: 7 });
-      line([[0, -94], [1, -140]], '#6cc4e8', 13); shape(oval(1, -162, 11, 19), '#ffb83e', { w: 5 });
-    }), x, y);
+    put(artLayer('cupcake'), x - 82, y - 192);
     return;
   }
   put(artLayer('mug'));
@@ -104,6 +101,6 @@ function drawParty() {
   });
   put(sticker('banner', [-560, -140, 1120, 290], () => {
     shape(boxy(-520, -100, 1040, 205, 60), '#fff3c4', { ink: '#c0392b', w: 13, gap: 24, strong: 0.5 });
-    write('Book done!', 0, -26, 98, '#e0403a'); writeFit(_celebration.title, 0, 58, 70, 940, '#3f7a34');
+    writeInside('Book done!', -480, -78, 960, 86, '#e0403a'); writeFit(_celebration.title, 0, 58, 66, 940, '#3f7a34');
   }, _celebration.title), 900, 400);
 }

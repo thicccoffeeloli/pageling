@@ -25,6 +25,7 @@ function petalBalance() {
   const earned = Object.entries(S.petalDays).reduce((n, [day, p]) => n + (day === today() ? 0 : p), petalsToday());
   return earned - Object.entries(S.owned).reduce((n, [k, p]) => n + (k.startsWith('decor:') ? p : 0), 0);
 }
+const PETAL = '<span class="petal">🌸</span>';                  // the new room shows the drawn petal instead (css/room.css)
 const petalWord = n => `${n} petal${n === 1 ? '' : 's'}`;
 
 // Called on every save: writes down today's petals, because tomorrow today's goals are no longer known.

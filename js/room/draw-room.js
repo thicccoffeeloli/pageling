@@ -59,6 +59,23 @@ function drawMoonDisc(x, y, r) {
   for (let a = 75; a >= -75; a -= 15) pts.push([x - side * Math.cos(a * Math.PI / 180) * bulge, y + Math.sin(a * Math.PI / 180) * r]);
   colour(pts, '#fff2b8', { gap: 9 }); line(pts, '#d9bf72', 5, true);
 }
+// Your own picture outside the window (Paint sheet), kept in the save (S.look.view), so it's private and syncs.
+// Its bottom edge sits at the bottom of the window; where it's see-through, the sky shows (and the drawn clouds stay away). false = no picture.
+let _view = null;
+function drawViewPicture(cx, cy, r, night) {
+  const src = look().view;
+  if (!src) return false;
+  if (!_view || _view.src !== src) { _view = new Image(); _view.onload = () => { _roomVersion++; }; _view.src = src; }
+  if (!_view.complete || !_view.naturalWidth) return _view.complete ? false : true;       // still loading: just sky for a moment
+  const w = r * 2 + 40, h = w * _view.naturalHeight / _view.naturalWidth;
+  _g.imageSmoothingQuality = 'high';
+  put(sticker('view', [0, 0, w, h], () => {
+    _g.imageSmoothingQuality = 'high'; _g.drawImage(_view, 0, 0, w, h);
+    _g.globalCompositeOperation = 'source-atop'; _g.globalAlpha = night * 1.2; _g.fillStyle = '#1c2a5a'; _g.fillRect(0, 0, w, h);      // darker in the evening
+    _g.globalAlpha = 1; _g.globalCompositeOperation = 'source-over';
+  }, night + src.length + src.slice(-40)), cx - w / 2, cy + r + 8 - h);
+  return true;
+}
 function drawBigWindow(T, sky) {
   const { x: cx, y: cy, r } = big(RL.win), glass = oval(cx, cy, r + 6, r + 6);
   _g.save(); _g.clip(toPath(glass));
@@ -70,11 +87,11 @@ function drawBigWindow(T, sky) {
     const sx = cx - 105, sy = sky.sunBig ? cy - 110 : cy + 40;
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; line([[sx + Math.cos(a) * 74, sy + Math.sin(a) * 74], [sx + Math.cos(a) * 102, sy + Math.sin(a) * 102]], '#f6b73c', 10); }
     shape(oval(sx, sy, 58, 58), '#ffd84e', { ink: '#e09a28' });
-    if (sky.sunBig) [[90, -70], [140, 50]].forEach(([dx, dy]) => [[-44, 8, 34, 24], [0, -8, 44, 34], [44, 8, 34, 24]].forEach(([a, b, w, h]) => colour(oval(cx + dx + a, cy + dy + b, w, h), '#ffffff')));
+    if (sky.sunBig && !look().view) [[90, -70], [140, 50]].forEach(([dx, dy]) => [[-44, 8, 34, 24], [0, -8, 44, 34], [44, 8, 34, 24]].forEach(([a, b, w, h]) => colour(oval(cx + dx + a, cy + dy + b, w, h), '#ffffff')));
   }
   if (sky.showMoon) drawMoonDisc(cx - 110, cy - 105, 58);
   const night = sky.showMoon ? 0.55 : sky.sunBig ? 0 : 0.25;
-  [['#a4d873', 130, 0], ['#79bd58', 185, 2.2]].forEach(([col, base, ph]) => {
+  if (!drawViewPicture(cx, cy, r, night)) [['#a4d873', 130, 0], ['#79bd58', 185, 2.2]].forEach(([col, base, ph]) => {
     const pts = [[cx + r + 40, cy + r + 40], [cx - r - 40, cy + r + 40]];
     for (let d = -r - 40; d <= r + 40; d += 40) pts.push([cx + d, cy + base + Math.sin(d / 75 + ph) * 28]);
     shape(pts, lerpCol(col, '#1c2a5a', night), { w: 7, angle: 0.2 });

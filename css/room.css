@@ -180,6 +180,7 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 .treasure.got { background: #ffe3a0; color: var(--ink); }
 
 /* ── rooms, shop and gallery ── */
+.petal { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; overflow: hidden; text-indent: 3em; white-space: nowrap; background: url('../art/ui/petal.webp') center / contain no-repeat; }
 #petal-count { font: 700 1rem 'DM Sans', sans-serif; margin-left: 6px; }
 .choice small { font: 400 .85rem 'DM Sans', sans-serif; color: var(--soft); } .choice:disabled { opacity: .7; cursor: default; }
 .decor-list { display: grid; gap: 8px; }

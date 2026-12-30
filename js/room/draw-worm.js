@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════
    DRAW WORM — Pageling, from the hand-drawn layers in art/layers/ (cut from art/originals/).
-   The app moves and recolours them; only the party hat and the turning page are drawn here.
+   The app moves and recolours them; only the turning page is drawn here.
    Depends on: room/crayon, room/art-layers, room/looks, page-flip
 ══════════════════════════════════════════════ */
 
@@ -55,28 +55,21 @@ function drawWorm(mood, t, { party }) {
   const blink = party || (mood === 'happy' && t % 4.3 < 0.2);
   put(artLayer('face-' + (blink ? 'blink' : ['hungry', 'starving'].includes(mood) ? mood : 'happy')));
   put(artLayer('glasses', L.frames !== 'black' ? [[frames.dark, 'source-atop', 0.8], ['#ffffff', 'soft-light', 0.2]] : []));
-  if (party) put(sticker('party-hat', [690, 860, 230, 220], drawPartyHat));
+  if (party) { _g.save(); _g.translate(850, 1092); _g.rotate(-0.26); put(artLayer('party-hat'), -92, -196); _g.restore(); }      // tilted, on the side of her head
   _g.restore();
 
   put(artLayer('bow', L.bowtie !== 'red' ? [[bow.light, 'color'], [bow.light, 'source-atop', 0.72]] : []), 0, low * 10);
   _g.restore();
 }
-// Hibernating: she's away, and a construction barrier stands in front of the sofa. It's built from the drawn plank
-// (legs and board) and her sleeping picture; only the warning stripes are drawn here.
+// Hibernating: she's away, and a sticky note is pinned to the back of the sofa, with her sleeping picture on it.
 function drawHibernatingSign() {
-  put(sticker('hibernating', [520, 1330, 660, 500], () => {
-    const plank = artLayer('plank'), yellow = artLayer('plank', [['#ffd23e', 'color'], ['#ffe07a', 'source-atop', 0.86]], 'plank-yellow');
-    [600, 1100].forEach(x => { _g.save(); _g.translate(x, 1590); _g.rotate(Math.PI / 2); fitLayer(plank, -230, -27, 460, 54); _g.restore(); });
-    _g.fillStyle = '#f3cd5c'; _g.fillRect(554, 1440, 592, 190);                // no gaps between the planks
-    [0, 1, 2].forEach(k => fitLayer(yellow, 540, 1446 + k * 58, 620, 68));
-    [1384, 1626].forEach(y => {                                             // striped rails above and below the board
-      const rail = boxy(540, y, 620, 54, 40), path = toPath(rail);
-      _g.save(); _g.clip(path); _g.fillStyle = '#ffd23e'; _g.fill(path); for (let x = 500; x < 1200; x += 92) line([[x, y + 64], [x + 58, y - 10]], DARK, 34); _g.restore(); line(rail, DARK, 8, true);
-    });
-    _g.save(); _g.translate(628, 1536); _g.scale(0.21, 0.21); _g.translate(-815, -1180);      // her picture, as tall as the word
+  put(sticker('hibernating', [640, 1160, 420, 420], () => {
+    fitLayer(artLayer('../ui/note', [['#ffe25e', 'multiply']]), 655, 1186, 390, 380);
+    fitLayer(artLayer('../ui/pin'), 820, 1164, 60, 63);
+    _g.save(); _g.translate(850, 1328); _g.scale(0.28, 0.28); _g.translate(-815, -1180);
     put(artLayer('worm-sleeping', skinDye())); put(artLayer('sleep-mouth')); put(artLayer('sleep-cap'));
     _g.restore();
-    writeInside('Hibernating', 710, 1466, 424, 140, DARK);
+    writeInside('Hibernating', 698, 1424, 296, 100, DARK);
   }, look().worm));
 }
 function drawWormWithered(t) {
@@ -100,12 +93,6 @@ function drawHeldBook(book, mood, t) {
   }
   put(cover);
   _g.restore();
-}
-
-function drawPartyHat() {
-  shape(poly([[718, 1070], [806, 890], [892, 1066], [806, 1080]], 34), '#ffd45e');
-  [[770, 1035, '#ff7a6e'], [835, 1030, '#6cc4e8'], [805, 965, '#8fd96a']].forEach(([x, y, c]) => shape(oval(x, y, 14, 14), c, { w: 4 }));
-  shape(oval(806, 890, 24, 22), '#ff7a6e', { w: 7 });
 }
 
 function drawZs(x, y, speed, size) {
