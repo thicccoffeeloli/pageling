@@ -62,7 +62,18 @@ function drawMoonDisc(x, y, r) {
 // Your own picture outside the window (Paint sheet), kept in the save (S.look.view), so it's private and syncs.
 // Its bottom edge sits at the bottom of the window; where it's see-through, the sky shows (and the drawn clouds stay away). false = no picture.
 let _view = null;
-function drawViewPicture(cx, cy, r, night) {
+// Leaves only the land in a picture with a see-through sky: going up from the bottom, everything until the first cloud or gap.
+function wipeClouds() {
+  const cv = _g.canvas, W = cv.width, H = cv.height, all = _g.getImageData(0, 0, W, H), d = all.data;
+  if (!d.some((v, i) => i % 4 === 3 && i < W * H && v < 20)) return;             // no see-through sky: an ordinary photo, leave it whole
+  for (let x = 0; x < W; x++) {
+    let y = H - 1;
+    for (; y >= 0; y--) { const i = (y * W + x) * 4; if (y < H - 3 && (d[i + 3] < 200 || Math.min(d[i], d[i + 1], d[i + 2]) > 165)) break; }
+    for (; y >= 0; y--) d[(y * W + x) * 4 + 3] = 0;
+  }
+  _g.putImageData(all, 0, 0);
+}
+function drawViewPicture(cx, cy, r, night, blue) {
   const src = look().view;
   if (!src) return false;
   if (!_view || _view.src !== src) { _view = new Image(); _view.onload = () => { _roomVersion++; }; _view.src = src; }
@@ -71,9 +82,10 @@ function drawViewPicture(cx, cy, r, night) {
   _g.imageSmoothingQuality = 'high';
   put(sticker('view', [0, 0, w, h], () => {
     _g.imageSmoothingQuality = 'high'; _g.drawImage(_view, 0, 0, w, h);
+    if (!blue) wipeClouds();                                       // its clouds only belong in a blue sky
     _g.globalCompositeOperation = 'source-atop'; _g.globalAlpha = night * 1.2; _g.fillStyle = '#1c2a5a'; _g.fillRect(0, 0, w, h);      // darker in the evening
     _g.globalAlpha = 1; _g.globalCompositeOperation = 'source-over';
-  }, night + src.length + src.slice(-40)), cx - w / 2, cy + r + 8 - h);
+  }, blue + '|' + night + src.length + src.slice(-40)), cx - w / 2, cy + r + 8 - h);
   return true;
 }
 function drawBigWindow(T, sky) {
@@ -90,8 +102,9 @@ function drawBigWindow(T, sky) {
     if (sky.sunBig && !look().view) [[90, -70], [140, 50]].forEach(([dx, dy]) => [[-44, 8, 34, 24], [0, -8, 44, 34], [44, 8, 34, 24]].forEach(([a, b, w, h]) => colour(oval(cx + dx + a, cy + dy + b, w, h), '#ffffff')));
   }
   if (sky.showMoon) drawMoonDisc(cx - 110, cy - 105, 58);
+  const [red, , blue] = sky.skyB.match(/\w\w/g).map(v => parseInt(v, 16)), isBlue = sky.showSun && blue - red > 90;      // a properly blue sky, not sunrise or sunset
   const night = sky.showMoon ? 0.55 : sky.sunBig ? 0 : 0.25;
-  if (!drawViewPicture(cx, cy, r, night)) [['#a4d873', 130, 0], ['#79bd58', 185, 2.2]].forEach(([col, base, ph]) => {
+  if (!drawViewPicture(cx, cy, r, night, isBlue)) [['#a4d873', 130, 0], ['#79bd58', 185, 2.2]].forEach(([col, base, ph]) => {
     const pts = [[cx + r + 40, cy + r + 40], [cx - r - 40, cy + r + 40]];
     for (let d = -r - 40; d <= r + 40; d += 40) pts.push([cx + d, cy + base + Math.sin(d / 75 + ph) * 28]);
     shape(pts, lerpCol(col, '#1c2a5a', night), { w: 7, angle: 0.2 });
