@@ -30,10 +30,19 @@ function skinDye(weak = 0) {
   return [...(skin.asDrawn ? [] : [[skin.body, 'color']]), ...(weak ? [['#a59a6a', 'color', weak * 0.75], ['#d8cfa8', 'multiply', weak * 0.6]] : [])];
 }
 
+// Her glasses and bow tie, in the colours picked in the Paint sheet.
+function drawGlasses(at) {
+  const { frames } = look(), c = ACCENTS[frames] || ACCENTS.black;
+  put(artLayer('glasses', frames !== 'black' ? [[c.dark, 'source-atop', 0.8], ['#ffffff', 'soft-light', 0.2]] : []), ...at);
+}
+function drawBow(at) {
+  const { bowtie } = look(), c = ACCENTS[bowtie] || ACCENTS.red;
+  put(artLayer('bow', bowtie !== 'red' ? [[c.light, 'color'], [c.light, 'source-atop', 0.72]] : []), ...at);
+}
+
 function drawWorm(mood, t, { party }) {
   if (mood === 'withering' && !party) return drawWormWithered(t);
-  const L = look(), low = mood === 'starving' && !party ? 0.4 : 0, tint = skinDye(low);
-  const bow = ACCENTS[L.bowtie] || ACCENTS.red, frames = ACCENTS[L.frames] || ACCENTS.black;
+  const low = mood === 'starving' && !party ? 0.4 : 0, tint = skinDye(low);
   _g.save(); _g.translate(0, WORM_UP + (party ? -Math.abs(Math.sin(t * 6)) * 45 : 0));
   const base = _g.getTransform();                               // where the sofa has been moved to
 
@@ -54,11 +63,11 @@ function drawWorm(mood, t, { party }) {
   put(artLayer('head', tint));
   const blink = party || (mood === 'happy' && t % 4.3 < 0.2);
   put(artLayer('face-' + (blink ? 'blink' : ['hungry', 'starving'].includes(mood) ? mood : 'happy')));
-  put(artLayer('glasses', L.frames !== 'black' ? [[frames.dark, 'source-atop', 0.8], ['#ffffff', 'soft-light', 0.2]] : []));
+  drawGlasses([]);
   if (party) { _g.save(); _g.translate(850, 1092); _g.rotate(-0.26); put(artLayer('party-hat'), -92, -196); _g.restore(); }      // tilted, on the side of her head
   _g.restore();
 
-  put(artLayer('bow', L.bowtie !== 'red' ? [[bow.light, 'color'], [bow.light, 'source-atop', 0.72]] : []), 0, low * 10);
+  drawBow([0, low * 10]);
   _g.restore();
 }
 // Hibernating: she's away, and a sticky note is pinned to the back of the sofa, with her sleeping picture on it.
@@ -77,10 +86,15 @@ function drawWormWithered(t) {
   const skin = WORM_SKINS[look().worm] || WORM_SKINS.leaf;
   _g.save(); _g.translate(860, 1656); _g.scale(1, 1 + Math.sin(t * 1.1) * 0.006); _g.translate(-860, -1656);
   put(artLayer('worm-withered', skin.asDrawn ? [] : [[lerpCol(skin.body, '#8a8a80', 0.55), 'color']]));
+  // her glasses and bow tie are drawn for sitting up, so tip them over to where her eyes and neck are now
+  const tipped = (from, to, turn, draw) => { _g.save(); _g.translate(...to); _g.rotate(turn); _g.translate(-from[0], -from[1]); draw([]); _g.restore(); };
+  tipped([787, 1372], [778, 1540], -1.2, drawBow);
+  tipped([813, 1169], [600, 1428], 0.13, drawGlasses);
   _g.restore();
 }
 
-// Her book. Its title is a real text element on top (room/ui.js, #cover-title).
+// Her book. While she holds it, its title is a real text element on top (room/ui.js, #cover-title).
+// On the floor it's painted on, so the chinchilla can walk in front of it.
 function drawHeldBook(book, mood, t) {
   const cover = artLayer('book-cover', [[lerpCol(bookColor(book), '#ffffff', 0.18), 'multiply']]), pages = artLayer('book-pages');
   _g.save();
@@ -94,7 +108,35 @@ function drawHeldBook(book, mood, t) {
     _g.fillStyle = '#fdf1e6'; _g.fill(toPath(leaf)); _g.strokeStyle = '#dcbfae'; _g.lineWidth = 7; _g.stroke(toPath(leaf));
   }
   put(cover);
+  if (mood === 'withering') put(sticker('dropped-title', [588, 1480, 146, 146], () => writeTitle(book.title, 592, 1484, 138, 138), book.title));
   _g.restore();
+}
+// A title on several lines, as big as fits the box. A word that's too long even when small is broken with a hyphen.
+function writeTitle(title, x, y, w, h) {
+  _g.textAlign = 'center'; _g.textBaseline = 'middle'; _g.fillStyle = '#fffaf0';
+  for (let size = 45; size >= 18; size -= 3) {
+    _g.font = `${size}px ${HAND_FONT}`;
+    const wide = s => _g.measureText(s).width, lines = [];
+    let line = '', broken = false;
+    title.split(/\s+/).filter(Boolean).forEach(word => {
+      if (line && wide(line + ' ' + word) <= w) { line += ' ' + word; return; }
+      if (line) lines.push(line);
+      while (wide(word) > w) {
+        broken = true;
+        let n = word.length - 1;
+        while (n > 1 && wide(word.slice(0, n) + '-') > w) n--;
+        lines.push(word.slice(0, n) + '-'); word = word.slice(n);
+      }
+      line = word;
+    });
+    if (line) lines.push(line);
+    const room = Math.max(1, Math.floor(h / (size * 1.05)));
+    if ((lines.length > room || (broken && size > 27)) && size > 18) continue;
+    const shown = lines.slice(0, room);
+    if (shown.length < lines.length) shown[room - 1] = shown[room - 1].slice(0, -2) + '…';
+    shown.forEach((l, i) => _g.fillText(l, x + w / 2, y + h / 2 + (i - (shown.length - 1) / 2) * size * 1.05));
+    return;
+  }
 }
 
 function drawZs(x, y, speed, size) {
