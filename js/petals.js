@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════
    PETALS — earned by reading past the day's goal, spent on paintings and things (room/decor.js).
    Saved: S.petalDays = petals earned on each day, S.owned = what was bought and for how much.
-   What you have to spend is always worked out from those two, so syncing can't lose or double any.
+   What you have to spend (START_PETALS included) is always worked out from those two, so syncing can't lose or double any.
    Depends on: state, quota, books (startOfDayTarget), — called only at runtime
 ══════════════════════════════════════════════ */
 
@@ -23,7 +23,7 @@ function petalsToday() {
 }
 function petalBalance() {
   const earned = Object.entries(S.petalDays).reduce((n, [day, p]) => n + (day === today() ? 0 : p), petalsToday());
-  return earned - Object.entries(S.owned).reduce((n, [k, p]) => n + (k.startsWith('decor:') ? p : 0), 0);
+  return START_PETALS + earned - Object.entries(S.owned).reduce((n, [k, p]) => n + (k.startsWith('decor:') ? p : 0), 0);
 }
 const PETAL = '<span class="petal">🌸</span>';                  // the new room shows the drawn petal instead (css/room.css)
 const petalWord = n => `${n} petal${n === 1 ? '' : 's'}`;

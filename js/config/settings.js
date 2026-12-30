@@ -30,6 +30,10 @@ const FIRST_DAY = '2026-09-20';
 // up ONE step per day.
 const HUNGER = { stepsPerMissedDay: 1 };
 
+// Hibernating with the button. A real break = the app wasn't opened for MORE than this many days in a row
+// while she slept: she wakes up happy. Anything shorter, and she wakes just as hungry as she fell asleep.
+const REAL_BREAK_DAYS = 3;
+
 // Which way round the moon looks. The real moon looks flipped between the two halves of the world:
 // 'south' (e.g. South Africa, Australia) or 'north' (e.g. Europe, the US).
 const MOON_HEMISPHERE = 'south';

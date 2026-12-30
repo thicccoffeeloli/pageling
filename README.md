@@ -201,6 +201,8 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | Room themes, worm, bow tie and glasses colours (add a row = a new choice) | `js/room/looks.js` |
 | What new things cost in petals | `js/config/shop.js` |
 | The gallery, and the paintings and things to buy (add a row = a new one) | `js/room/decor.js` |
+| Real break or fake hibernation (she only wakes happy after a real one) | `REAL_BREAK_DAYS` in `js/config/settings.js`; `wasRealBreak` in `js/mood.js` |
+| How many petals everyone starts with | `START_PETALS` in `js/config/shop.js` |
 | How petals are earned and counted | `js/petals.js` |
 | The "Hibernating" sign | `drawHibernatingSign` in `js/room/draw-worm.js` |
 | The hand-drawn art: originals, and the layers cut from them | `art/originals/`, `art/layers/` (positions: `js/room/art-layers.js`) |

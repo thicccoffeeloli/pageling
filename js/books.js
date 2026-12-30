@@ -243,11 +243,15 @@ function removeFromChest(bookId) {
 
 // Manual hibernation (e.g. for a trip). Hunger is settled first, so days already passed are judged
 // under the OLD setting and only the days from now on get skipped (or counted again) — see mood.js.
+// After a real break she wakes up happy; after a short one she's exactly as she was.
 function toggleHibernate() {
   checkHunger();
+  const rested = S.hibernating && wasRealBreak();
   S.hibernating = !S.hibernating;
+  S.hibernateDays = S.hibernating ? [today()] : [];
+  if (rested) { S.mood = 'happy'; if (S.feedUndo) S.feedUndo.mood = 'happy'; }
   save(); render();
-  toast(`${wormName()} is ${S.hibernating ? 'hibernating 💤 — safe travels!' : 'awake again 📖'}`);
+  toast(`${wormName()} is ${S.hibernating ? 'hibernating 💤 — safe travels!' : rested ? 'back from a real break, rested and happy 💚' : 'awake again 📖'}`);
 }
 function saveLeisureQuota() {
   const v = parseInt(document.getElementById('leisure-quota').value);

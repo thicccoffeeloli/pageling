@@ -33,6 +33,7 @@ function cleanState(raw) {
   ['streak', 'bestStreak', 'leisureQuota'].forEach(k => { s[k] = num(s[k]); });
   ['lastFedDate', 'firstDay', 'lastMoodDay'].forEach(k => { s[k] = date(s[k]); });
   const tidy = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => ok.test(k)).map(([k, v]) => [k, num(v)]));
+  s.hibernateDays = s.hibernating && Array.isArray(s.hibernateDays) ? [...new Set(s.hibernateDays.filter(date))].sort() : [];
   s.petalDays = tidy(s.petalDays, /^\d{4}-\d\d-\d\d$/);
   s.owned = tidy(s.owned, /^\w+:\w+$/);
   if (s.look && s.look.name && !(typeof s.look.name === 'string' && s.look.name.length <= 20)) s.look.name = '';
@@ -86,6 +87,11 @@ function mergeStates(base, local, remote) {
   new Set([...Object.keys(local), ...Object.keys(remote)]).forEach(k => {
     if (!special.has(k)) out[k] = mergeValue(!!base, base && base[k], local[k], remote[k]);
   });
+
+  // both devices were opened during the same hibernation: keep the days of both
+  const hd = [base || {}, local, remote].map(s => s.hibernateDays || []);
+  if (!out.hibernating) out.hibernateDays = [];
+  else if (local.hibernating && remote.hibernating && !same(hd[1], hd[0]) && !same(hd[2], hd[0])) out.hibernateDays = [...new Set([...hd[1], ...hd[2]])].sort();
 
   const lk = mergeLook(base && base.look, local.look, remote.look);
   if (lk) out.look = lk;

@@ -48,3 +48,17 @@ function checkHunger() {
   S.lastMoodDay = d > yesterday ? yesterday : d;
   return before !== S.mood + '|' + S.streak + '|' + S.lastMoodDay + '|' + S.firstDay;
 }
+
+/* ── REAL BREAK, OR JUST SAVING THE STREAK? ── */
+// While she hibernates by hand, note each day the app is opened. (Not when it's only open in the background.)
+// Returns true if today was new, so the caller can save.
+function noteHibernateVisit() {
+  if (!S.hibernating || document.hidden || S.hibernateDays.includes(today())) return false;
+  S.hibernateDays = [...S.hibernateDays, today()].sort();
+  return true;
+}
+// Was the app left alone for more than REAL_BREAK_DAYS in a row during this hibernation?
+function wasRealBreak() {
+  const days = [...S.hibernateDays, today()];
+  return days.some((d, i) => i > 0 && daysBetween(days[i - 1], d) > REAL_BREAK_DAYS);
+}

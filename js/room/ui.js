@@ -250,7 +250,7 @@ function renderRoomPanels() {
   $('book-progress').innerHTML = active
     ? `<span>Page ${active.pagesRead || 0} of ${active.totalPages}</span><span class="bar"><i style="width:${Math.min(100, (active.pagesRead || 0) / active.totalPages * 100)}%"></i></span>`
     : 'Tap the + by the Reading shelf to add a book.';
-  $('rest-line').textContent = isHibernating() && !S.hibernating ? `${wormName()} is hibernating because there's nothing to read for right now. ${startCase(pronouns().they)}'ll be back as soon as you add a book or set a daily goal.` : `Going away? ${wormName()} can sleep until you're back. ${startCase(pronouns().they)} won't get hungrier, and your streak waits for you.`;
+  $('rest-line').textContent = isHibernating() && !S.hibernating ? `${wormName()} is hibernating because there's nothing to read for right now. ${startCase(pronouns().they)}'ll be back as soon as you add a book or set a daily goal.` : `Going away? ${wormName()} can sleep until you're back. ${startCase(pronouns().they)} won't get hungrier, and your streak waits for you. If you stay away for more than ${REAL_BREAK_DAYS} days, ${pronouns().they}'ll wake up happy. After a shorter nap, ${pronouns().they}'ll be just as ${pronouns().they} ${pronouns() === GENDERS.they ? 'were' : 'was'}.`;
   $('hibernate-btn').classList.toggle('hidden', isHibernating() && !S.hibernating);
   $('fed-line').textContent = streakMessage().replace(/^\d+ day streak[.,] /, '').replace(/^./, c => c.toUpperCase());
 

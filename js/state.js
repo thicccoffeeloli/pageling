@@ -12,6 +12,7 @@ function defaultState() {
     firstDay: null,         // the FIRST_DAY the hunger count was started from (see mood.js)
     lastMoodDay: null,      // the last day whose hunger has already been counted (see mood.js)
     hibernating: false,     // manual hibernation toggle (e.g. travelling) — see quota.js isHibernating
+    hibernateDays: [],      // while hibernating by hand: the day it began, and every day the app was opened since (see mood.js)
     leisureQuota: 10,
     logMode: 'delta',       // 'delta' = "pages read" (this session), 'page' = "up to page" (absolute) — see reading.js
     books: [],
