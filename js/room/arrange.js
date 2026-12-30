@@ -28,7 +28,7 @@ Object.entries(FURNITURE).sort((a, b) => grabOrder(b) - grabOrder(a)).forEach(([
   });
   h.addEventListener('pointermove', e => {
     if (!from) return;
-    const scale = PW / $('stage').clientWidth, dx = (e.clientX - from.x) * scale, dy = (e.clientY - from.y) * scale;
+    const scale = PW / h.parentElement.clientWidth, dx = (e.clientX - from.x) * scale, dy = (e.clientY - from.y) * scale;
     if (Math.hypot(dx, dy) > 1) from.moved = true;
     if (from.moved) { _drag.at = keepInRoom(id, [from.at[0] + dx, from.at[1] + dy]); placeOverlays(); }
   });
@@ -63,4 +63,4 @@ function setArranging(on) {
 $('arrange-start').addEventListener('click', () => setArranging(true));
 $('arrange-done').addEventListener('click', () => setArranging(false));
 $('arrange-undo').addEventListener('click', () => { const last = _arrangeUndo.pop(); if (last) setLook('spots', last); });
-$('arrange-reset').addEventListener('click', () => { _arrangeUndo.push(look().spots || {}); setLook('spots', Object.fromEntries(Object.entries(look().spots || {}).filter(([id]) => FURNITURE[id] && !inRoom(id)))); });      // only in this room
+$('arrange-reset').addEventListener('click', () => { _arrangeUndo.push(look().spots || {}); setLook('spots', Object.fromEntries(Object.entries(look().spots || {}).filter(([id]) => FURNITURE[id] && !inRoom(id) && !bothRooms()))); });      // only what's on screen

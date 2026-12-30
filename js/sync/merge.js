@@ -35,6 +35,7 @@ function cleanState(raw) {
   const tidy = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => ok.test(k)).map(([k, v]) => [k, num(v)]));
   s.petalDays = tidy(s.petalDays, /^\d{4}-\d\d-\d\d$/);
   s.owned = tidy(s.owned, /^\w+:\w+$/);
+  if (s.look && s.look.name && !(typeof s.look.name === 'string' && s.look.name.length <= 20)) s.look.name = '';
   if (s.look && s.look.view && !(typeof s.look.view === 'string' && s.look.view.length < 3e5 && /^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(s.look.view))) s.look.view = '';
   return s;
 }

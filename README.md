@@ -215,6 +215,8 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |
 | Door, chest, palette, cloud, petal, the pin and the two papers on the pinboard | the pictures in `art/ui/`, placed by `room.html` and `css/room.css` (pin colours: `--dye`) |
 | Books on the shelves | `art/layers/spine.webp` (dyed each book's colour) and `spine-bands.webp`, placed by `drawBookcase` in `js/room/draw-room.js` |
+| The worm's name and pronouns | `WORM_NAME` and `GENDERS` in `js/config/text.js`; chosen by clicking the worm (`openWormSheet` in `js/room/ui.js`), saved in `S.look.name` and `S.look.gender` |
+| Laptop: the gallery on the pinboard | `fitRoom` in `js/room/ui.js` decides when (class `both`); `paintGalleryPicture` in `js/room/scene.js`; the layout is in `css/room.css` |
 | Your own picture outside the window | `drawViewPicture` in `js/room/draw-room.js`; picked in the Paint sheet, kept in the save (`S.look.view`), never in this public folder |
 | Little pictures in the shop | `js/room/icons.js` |
 | Sync and backup sheet | `js/room/sync-ui.js` |

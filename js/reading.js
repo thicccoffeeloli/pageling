@@ -60,5 +60,5 @@ function logReading() {
   save();
   render();
   const earned = petalsToday() - petalsBefore;
-  toast(`Pageling munched ${pages} pages 📖` + (earned > 0 ? ` You earned ${petalWord(earned)} 🌸` : ''));
+  toast(`${wormName()} munched ${pages} pages 📖` + (earned > 0 ? ` You earned ${petalWord(earned)} 🌸` : ''));
 }

@@ -20,6 +20,8 @@ const DECOR = {
 const ROOM_NAMES = { living: 'Living room', gallery: 'Gallery' };
 
 let _here = 'living';                         // the room on screen (each device looks around by itself)
+const bothRooms = () => document.documentElement.classList.contains('both');      // a laptop shows the living room and the gallery at once
+function inThatRoom(room, draw) { const was = _here; _here = room; try { return draw(); } finally { _here = was; } }
 const decorId = id => 'art_' + id;            // its name among the furniture
 const isPainting = d => !!d.paper;
 // The box around all of its drawings.
@@ -83,8 +85,8 @@ const hangingDecor = () => Object.fromEntries(decorHere().filter(id => !FURNITUR
 
 /* ── THE ROOMS SHEET ── go to a room, buy things, choose where they are */
 function goTo(room) {
-  _here = room;
-  document.body.classList.toggle('in-gallery', room === 'gallery');
+  _here = bothRooms() ? 'living' : room;                      // (the gallery is already on the pinboard)
+  document.body.classList.toggle('in-gallery', _here === 'gallery');
   closeSheets(); render();
 }
 function renderDecor() {
@@ -103,11 +105,12 @@ function renderDecor() {
       : `<button class="btn secondary" data-decor="${id}" data-buy aria-label="Buy ${d.name}, ${petalWord(decorPrice(id))}">${PETAL} ${decorPrice(id)}</button>`) + '</div>';
   }).join('');
   $('gallery-empty').classList.toggle('hidden', _here !== 'gallery' || decorHere().length > 0);
+  $('gallery-empty-2').classList.toggle('hidden', inThatRoom('gallery', decorHere).length > 0);
 }
 $('decor-list').addEventListener('click', e => {
   const b = e.target.closest('[data-decor]');
   if (b) 'buy' in b.dataset ? buyDecor(b.dataset.decor) : placeDecor(b.dataset.decor, b.dataset.room);
 });
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goTo(b.dataset.go)));
-$('gallery-move').addEventListener('click', () => setArranging(true));
+['gallery-move', 'rooms-move'].forEach(id => $(id).addEventListener('click', () => setArranging(true)));
 addEventListener('load', () => drawRoomIcons());              // the drawings are in: the little previews can be made

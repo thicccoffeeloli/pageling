@@ -247,7 +247,7 @@ function toggleHibernate() {
   checkHunger();
   S.hibernating = !S.hibernating;
   save(); render();
-  toast(S.hibernating ? 'Pageling is hibernating 💤 — safe travels!' : 'Pageling is awake again 📖');
+  toast(`${wormName()} is ${S.hibernating ? 'hibernating 💤 — safe travels!' : 'awake again 📖'}`);
 }
 function saveLeisureQuota() {
   const v = parseInt(document.getElementById('leisure-quota').value);

@@ -26,6 +26,14 @@
 
   <!-- THE FELT PINBOARD -->
   <div class="board">
+    <!-- THE GALLERY (only on a laptop; on a phone it takes the living room's place) -->
+    <div class="gallery-spot"><div class="stage gallery-picture">
+      <canvas id="gallery-scene" aria-hidden="true"></canvas>
+      <button class="hotspot" data-sheet="rooms" title="Gallery" aria-label="Gallery: buy things and choose where they go"></button>
+      <p class="gallery-empty hidden" id="gallery-empty-2">Nothing here yet. Click to buy your first painting with petals.</p>
+      <div class="handles" id="gallery-handles"></div>
+    </div></div>
+
     <!-- FEEDING CARD -->
     <div class="card-shadow pinned"><section class="feed-card">
       <h1>Feeding card</h1>
@@ -74,7 +82,7 @@
 
 <!-- SHEETS: each opens over the room. Contents are filled in by js/ui.js, js/calendar.js and js/room/ui.js -->
 <dialog class="sheet" id="sheet-reading"><h2>Reading</h2>
-  <p class="sheet-note">Tap a book to put it in Pageling's hands.</p>
+  <p class="sheet-note">Tap a book to put it in <span data-worm-name>Pageling</span>'s hands.</p>
   <div class="book-list" id="reading-list"></div>
   <button class="btn wide" id="add-book-btn">+ Add book</button>
 </dialog>
@@ -129,7 +137,14 @@
   <div class="deadline-list" id="deadline-list"></div>
 </dialog>
 
-<dialog class="sheet" id="sheet-mood"><h2>How she's doing</h2>
+<dialog class="sheet" id="sheet-worm"><h2 data-worm-name>Pageling</h2>
+  <p class="worm-line" id="worm-line"></p>
+  <div class="form-row"><label for="worm-name">Name</label><input type="text" id="worm-name" maxlength="20" autocomplete="off" enterkeyhint="done"></div>
+  <div class="form-row"><span>Gender</span><div class="type-toggle" id="gender-choices" data-look="gender" role="group" aria-label="Gender"></div></div>
+  <button class="btn secondary wide" id="worm-rest">Hibernation</button>
+</dialog>
+
+<dialog class="sheet" id="sheet-mood"><h2>How <span data-worm-name>Pageling</span> is doing</h2>
   <p class="big-line" id="mood-label">happy</p>
   <p class="big-line"><span id="streak-count">0</span> day streak</p>
   <p class="sheet-note" id="fed-line"></p>
@@ -147,6 +162,7 @@
     <button class="choice" data-go="gallery">Gallery</button>
     <button class="choice" disabled>Bedroom <small>under construction 🚧</small></button>
   </div>
+  <button class="btn wide both-only" id="rooms-move">Move things</button>
   <h3>Shop <span id="petal-count"></span></h3>
   <p class="sheet-note" id="petal-today"></p>
   <div class="decor-list" id="decor-list"></div>
@@ -164,7 +180,7 @@
   <h3>Window view</h3>
   <div class="form-actions"><button class="btn secondary" id="view-pick">Use a picture</button><button class="btn secondary" id="view-clear">Take it away</button></div>
   <input type="file" id="view-file" accept="image/*" class="hidden" aria-label="Picture for the window view">
-  <h3>Pageling</h3><div class="paint-row" data-look="worm"></div>
+  <h3 data-worm-name>Pageling</h3><div class="paint-row" data-look="worm"></div>
   <h3>Bow tie</h3><div class="paint-row" data-look="bowtie"></div>
   <h3>Glasses</h3><div class="paint-row" data-look="frames"></div>
   <a class="plain-link" href="index.html?classic">Go back to the classic pixel look</a>

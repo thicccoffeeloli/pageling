@@ -49,7 +49,7 @@ const HOTSPOTS = [                       // back to front, like the drawing, so 
   ['Deadlines',          around(RL.due, 1), () => openSheet('due'), 'due'],
   ['Streak',             around(RL.flame, 1), () => toast(streakMessage()), 'flame'],
   ['Mood and daily goal', [RL.gauge.x - 18, RL.gauge.y - 19, 36, 22], () => openSheet('mood'), 'gauge'],
-  ['Talk to Pageling',   [63, 96, 57, 86], () => { if (isCelebrating()) stopCelebration(); else if (isHibernating()) openSheet('rest'); else wormSpeech(S.mood); }, 'sofa'],
+  ['Talk to Pageling',   [63, 96, 57, 86], () => { if (isCelebrating()) stopCelebration(); else openWormSheet(); }, 'sofa'],
 ];
 const placeOver = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / PW * 100 + '%', top: y / PH * 100 + '%', width: w / PW * 100 + '%', height: h / PH * 100 + '%' });
 const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {
@@ -74,7 +74,9 @@ function placeOverlays() {
   _spotButtons.forEach(({ b, area: [x, y, w, h], id }) => { const [dx, dy] = shiftOf(id); placeOver(b, [x + dx, y + dy, w, h]); });
   if (typeof _handles !== 'undefined') Object.entries(_handles).forEach(([id, el]) => {
     const [x, y, w, h] = areaOf(id), px = Math.max(0, 14 - w) / 2, py = Math.max(0, 14 - h) / 2;     // small things get a finger-sized handle
-    el.hidden = !inRoom(id);
+    const box = $(bothRooms() && roomOf(id) === 'gallery' ? 'gallery-handles' : 'handles');
+    if (el.parentElement !== box) box.appendChild(el);
+    el.hidden = bothRooms() ? !roomOf(id) : !inRoom(id);
     placeOver(el, [x - px, y - py, w + px * 2, h + py * 2]);
   });
   const [dx, dy] = shiftOf('sofa'), [x, y, w, h] = COVER;
@@ -123,8 +125,9 @@ function windowMessage() {
   return h >= 6 && h < 19 ? 'A lovely day to read by the window' : `${moonPhaseName(phase)}, ${Math.round(moonLit(phase) * 100)}% lit`;
 }
 function streakMessage() {
-  if (S.lastFedDate === today()) return `${S.streak} day streak. She's fed for today!`;
-  return isHibernating() ? `${S.streak} day streak, safe while she sleeps` : `${S.streak} day streak. Feed her today to keep it going`;
+  if (S.lastFedDate === today()) return `${S.streak} day streak. ${startCase(pronouns().theyre)} fed for today!`;
+  const { they, them, does } = pronouns();
+  return isHibernating() ? `${S.streak} day streak, safe while ${they} ${does('sleep')}` : `${S.streak} day streak. Feed ${them} today to keep it going`;
 }
 
 /* ── WHAT SHE SAYS ── (main.js expects _speechBubble + drawSpeechBubble; here the bubble is a page element) */
@@ -136,6 +139,33 @@ function wormSpeech(mood) {
   $('speech').classList.add('show');
   clearTimeout(_speechTimer);
   _speechTimer = setTimeout(() => $('speech').classList.remove('show'), SPEECH_MS);
+}
+
+/* ── NAME AND GENDER ── click the worm */
+function openWormSheet() {
+  const asleep = isHibernating();
+  if (!asleep) wormSpeech(S.mood);
+  $('worm-line').textContent = asleep ? 'Zzz... zzz...' : $('speech').textContent;
+  $('worm-rest').classList.toggle('hidden', !asleep);
+  openSheet('worm');
+}
+function saveWormName() {
+  const name = $('worm-name').value.trim().replace(/\s+/g, ' ').slice(0, 20);
+  if ((name || WORM_NAME) === wormName()) return;
+  setLook('name', name);
+  toast(`Hello, ${wormName()}!`);
+}
+$('worm-name').addEventListener('change', saveWormName);
+$('worm-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('sheet-worm').addEventListener('close', saveWormName);
+$('worm-rest').addEventListener('click', () => { closeSheets(); openSheet('rest'); });
+function renderWormName() {
+  const name = wormName(), talk = _spotButtons.find(s => s.id === 'sofa').b;
+  document.querySelectorAll('[data-worm-name]').forEach(el => { el.textContent = name; });
+  $('sheet-worm').setAttribute('aria-label', name);
+  talk.title = `Talk to ${name}`; talk.setAttribute('aria-label', talk.title);
+  if (document.activeElement !== $('worm-name')) $('worm-name').value = name;
+  $('gender-choices').innerHTML = Object.entries(GENDERS).map(([id, g]) => `<button class="type-btn${g === pronouns() ? ' selected' : ''}" data-value="${id}" aria-pressed="${g === pronouns()}">${g.button}</button>`).join('');
 }
 
 /* ── FEEDING CARD + LISTS ── */
@@ -220,7 +250,7 @@ function renderRoomPanels() {
   $('book-progress').innerHTML = active
     ? `<span>Page ${active.pagesRead || 0} of ${active.totalPages}</span><span class="bar"><i style="width:${Math.min(100, (active.pagesRead || 0) / active.totalPages * 100)}%"></i></span>`
     : 'Tap the + by the Reading shelf to add a book.';
-  $('rest-line').textContent = isHibernating() && !S.hibernating ? 'She\'s hibernating because there\'s nothing to read for right now. She\'ll be back as soon as you add a book or set a daily goal.' : 'Going away? Pageling can sleep until you\'re back. She won\'t get hungrier, and your streak waits for you.';
+  $('rest-line').textContent = isHibernating() && !S.hibernating ? `${wormName()} is hibernating because there's nothing to read for right now. ${startCase(pronouns().they)}'ll be back as soon as you add a book or set a daily goal.` : `Going away? ${wormName()} can sleep until you're back. ${startCase(pronouns().they)} won't get hungrier, and your streak waits for you.`;
   $('hibernate-btn').classList.toggle('hidden', isHibernating() && !S.hibernating);
   $('fed-line').textContent = streakMessage().replace(/^\d+ day streak[.,] /, '').replace(/^./, c => c.toUpperCase());
 
@@ -231,7 +261,7 @@ function renderRoomPanels() {
   $('room-choices').innerHTML = Object.entries(ROOM_THEMES).map(([id, r]) =>
     `<button class="choice" data-value="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="background:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
   $('rug-choices').innerHTML = Object.entries(RUGS).map(([id, name]) => `<button class="type-btn${id === L.rug ? ' selected' : ''}" data-value="${id}" aria-pressed="${id === L.rug}">${name}</button>`).join('');
-  renderDecor();
+  renderDecor(); renderWormName();
   document.querySelectorAll('.paint-row').forEach(row => {
     const key = row.dataset.look, set = key === 'worm' ? WORM_SKINS : ACCENTS;
     row.innerHTML = Object.entries(set).map(([id, c]) =>
@@ -262,14 +292,20 @@ render = function () {
 };
 
 /* ── SIZE ── */
+let _wasBoth = null;
 function fitRoom() {
   const page = document.documentElement, H = innerHeight;
   const wide = innerWidth >= 820 && H >= 480 && innerWidth > H * 1.15, W = wide ? innerWidth : page.clientWidth;           // a laptop: room on the left, pinboard on the right
-  const width = wide ? Math.min(H * PW / PH, W - 380) : Math.min(W, 640, Math.max(320, (H - 250) * PW / PH));
+  const both = wide && W >= 1000 && H >= 560;                                      // room for the gallery on the pinboard too
+  const width = both ? Math.min(H * PW / PH, W - Math.max(470, W * 0.46)) : wide ? Math.min(H * PW / PH, W - 380) : Math.min(W, 640, Math.max(320, (H - 250) * PW / PH));
   page.classList.toggle('wide', wide);
+  page.classList.toggle('both', both);
   page.style.setProperty('--room-w', width + 'px');
   // the card and notes grow with the board, so it doesn't look empty
-  page.style.setProperty('--board-zoom', wide ? Math.max(1, Math.min(1.8, (W - width) / 500, H / 440)).toFixed(2) : 1);
+  page.style.setProperty('--board-zoom', both ? Math.max(1, Math.min(1.7, (W - width) / 540, H / 600)).toFixed(2) : wide ? Math.max(1, Math.min(1.8, (W - width) / 500, H / 440)).toFixed(2) : 1);
+  const changed = _wasBoth !== null && both !== _wasBoth;                          // (when the page opens, render() does the rest)
+  _wasBoth = both;
+  if (changed) goTo(both ? 'living' : _here);
 }
 let _fitWidth = 0;
 addEventListener('resize', () => {                           // ignore height-only changes on phones (the keyboard opening)

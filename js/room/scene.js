@@ -6,9 +6,41 @@
 
 const FRAMES_PER_SECOND = 24;
 let _bookHitRegions = [];                     // (used by the classic page's shared code)
-let _stillLayer = null, _stillKey = '', _roomVersion = 0, _lastFrame = 0;     // _roomVersion is bumped by render()
+let _roomVersion = 0, _lastFrame = 0;         // _roomVersion is bumped by render()
+const _still = {};                            // for each room: { layer: its still parts, key: what they were painted for }
 
 const STARS = [[70, -190], [140, -110], [-200, -40], [205, -40], [60, -80], [-40, -215], [-60, 25], [120, 50], [-165, 25], [190, 60]];
+
+// The still parts of the room we're in, repainted only when something changed. Returns what they were painted for.
+function paintStillParts(ctx, width) {
+  const still = stillThings(), held = !_drag ? [] : Object.keys(still).filter(id => id === _drag.id || (FURNITURE[id].on === _drag.id && !savedShift(id)));     // being dragged: painted on top instead
+  const now = new Date(), key = [_roomVersion, held, localDate(now), now.getHours(), Math.floor(now.getMinutes() / 5), width].join();
+  const s = _still[_here] = _still[_here] || { layer: document.createElement('canvas') };
+  if (key !== s.key) {
+    s.layer.width = width; s.layer.height = Math.round(width * 1.1);
+    drawOn(s.layer.getContext('2d'), _artScale);
+    drawStillRoom(held);
+    s.key = key;
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(s.layer, 0, 0);
+  drawOn(ctx, _artScale);
+  held.forEach(id => atFurniture(id, () => put(sticker('held-' + id, [0, 0, 1800, 1980], () => drawStillThing(id), _roomVersion))));
+  return key;
+}
+function paintStandingDecor() {
+  standingDecor().map(o => ({ ...o, feet: o.feet + shiftOf(o.id)[1] })).sort((a, b) => a.feet - b.feet).forEach(o => atFurniture(o.id, o.draw));
+}
+// Laptop: the gallery hangs on the pinboard. Nothing in it moves by itself, so it's only repainted after a change.
+// (It's painted at the living room's size and shrunk by the page, so both rooms share the same stickers.)
+let _galleryShows = '';
+function paintGalleryPicture(width) {
+  const canvas = $('gallery-scene'), now = new Date(), shows = [_roomVersion, localDate(now), width].join();
+  if (shows === _galleryShows && !_drag) return;
+  if (canvas.width !== width) { canvas.width = width; canvas.height = Math.round(width * 1.1); }
+  paintStillParts(canvas.getContext('2d'), width);
+  paintStandingDecor();
+  _galleryShows = _drag ? '' : shows;
+}
 
 function renderScene() {
   const ms = performance.now();
@@ -18,19 +50,9 @@ function renderScene() {
   if (!width) return;
   if (canvas.width !== width) { canvas.width = width; canvas.height = Math.round(width * 1.1); _artScale = width / 1800; }
   if (!artReady()) { _lastFrame = 0; return; }
-  const still = stillThings(), held = !_drag ? [] : Object.keys(still).filter(id => id === _drag.id || (FURNITURE[id].on === _drag.id && !savedShift(id)));     // being dragged: painted on top instead
-  const now = new Date(), key = [_roomVersion, held, localDate(now), now.getHours(), Math.floor(now.getMinutes() / 5), width].join();
-  if (key !== _stillKey) {
-    _stillLayer = _stillLayer || document.createElement('canvas');
-    _stillLayer.width = width; _stillLayer.height = canvas.height;
-    drawOn(_stillLayer.getContext('2d'), _artScale);
-    drawStillRoom(held);
-    _stillKey = key;
-  }
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_stillLayer, 0, 0);
-  drawOn(ctx, _artScale);
-  held.forEach(id => atFurniture(id, () => put(sticker('held-' + id, [0, 0, 1800, 1980], () => drawStillThing(id), _roomVersion))));
+  if (bothRooms()) inThatRoom('gallery', () => paintGalleryPicture(width));
+  const now = new Date(), ctx = canvas.getContext('2d');
+  paintStillParts(ctx, width);
 
   const t = Date.now() / 1000 % 1e5, party = isCelebrating(), asleep = !party && isHibernating(), mood = party ? 'happy' : S.mood;
   const active = S.books.find(b => b.id === S.activeBookId && !b.done);
@@ -39,7 +61,7 @@ function renderScene() {
     if (inFrontOfWindow(x / 10, y / 10)) return;
     stroke([[x - r, y], [x + r, y]], '#fff6c8', 4.5); stroke([[x, y - r], [x, y + r]], '#fff6c8', 4.5);
   });
-  if (_here === 'gallery') { standingDecor().map(o => ({ ...o, feet: o.feet + shiftOf(o.id)[1] })).sort((a, b) => a.feet - b.feet).forEach(o => atFurniture(o.id, o.draw)); return; }
+  if (_here === 'gallery') { paintStandingDecor(); return; }
   atFurniture('ledge', () => drawSheep(t)); atFurniture('gauge', () => drawNeedle(mood, t));
 
   updatePet();

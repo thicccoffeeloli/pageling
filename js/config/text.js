@@ -22,3 +22,14 @@ const WORM_SPEECH = {
 const PARTY_TEXT = {
   headline: 'BOOK DONE!',
 };
+
+// The worm's name and pronouns. You choose them by clicking the worm; they're saved in S.look (name, gender).
+const WORM_NAME = 'Pageling';                 // until you give another
+const GENDERS = {
+  she:  { button: 'She',  they: 'she',  them: 'her',  theyre: "she's",   does: verb => verb + 's' },
+  he:   { button: 'He',   they: 'he',   them: 'him',  theyre: "he's",    does: verb => verb + 's' },
+  they: { button: 'They', they: 'they', them: 'them', theyre: "they're", does: verb => verb },
+};
+function wormName() { return (S.look && S.look.name) || WORM_NAME; }
+function pronouns() { return GENDERS[S.look && S.look.gender] || GENDERS.she; }
+const startCase = s => s.charAt(0).toUpperCase() + s.slice(1);

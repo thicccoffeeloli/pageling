@@ -71,6 +71,7 @@ function drawHibernatingSign() {
     _g.restore();
     writeInside('Hibernating', 698, 1424, 296, 100, DARK);
   }, look().worm));
+  drawZs(902, 1330, 3.2, 84); drawZs(952, 1352, 4.1, 64); drawZs(690, 1350, 3.7, 58);        // lots of z's, floating up inside the note
 }
 function drawWormWithered(t) {
   const skin = WORM_SKINS[look().worm] || WORM_SKINS.leaf;
@@ -85,8 +86,9 @@ function drawHeldBook(book, mood, t) {
   _g.save();
   if (mood === 'withering') { _g.translate(650, 1815); _g.rotate(-0.16); _g.scale(0.85, 0.85); _g.translate(-614, -1510); }       // dropped on the rug
   put(pages);
-  const f = mood === 'withering' ? null : pageFlipProgress();
-  if (f !== null) {                                                                                     // a page turning over
+  const turned = mood === 'withering' ? null : pageFlipProgress();
+  if (turned !== null) {                                       // a page turning over: left to right for us, because we see the book from behind
+    const f = 1 - turned;
     const x = 735 - 250 * f, y = 1440 - 60 * f - Math.sin(Math.PI * f) * 95;
     const leaf = [[563, 1458], [(563 + x) / 2, y - 14], [x, y], [x + 4 - 8 * f, y + 60], [(563 + x) / 2, y + 60], [566, 1480]];
     _g.fillStyle = '#fdf1e6'; _g.fill(toPath(leaf)); _g.strokeStyle = '#dcbfae'; _g.lineWidth = 7; _g.stroke(toPath(leaf));
