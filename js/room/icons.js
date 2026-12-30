@@ -1,4 +1,5 @@
-/* ROOM ICONS — the door, treasure chest, palette and cloud beside the feeding card (each its own little canvas, 260 x 260). */
+/* LITTLE PREVIEWS — the paintings and things in the Rooms sheet (each its own little canvas, 260 x 260).
+   The door, chest, palette and cloud on the pinboard are pictures: art/ui/. */
 function drawIcon(id, draw) {
   const cv = document.getElementById(id), px = Math.round(56 * Math.min(3.4, (window.devicePixelRatio || 1) * 1.7)), keep = _g;
   cv.width = cv.height = px;
@@ -7,24 +8,6 @@ function drawIcon(id, draw) {
   _g = keep;
 }
 function drawRoomIcons() {
-  const T = theme(), L = look(), bold = { w: 11, wob: 3 };
-  drawIcon('icon-door', () => {
-    shape(boxy(42, 8, 176, 246, 40), WOOD, bold); shape(boxy(66, 32, 128, 222, 40), T.sofa, { w: 9 });
-    [[84, 50], [84, 160]].forEach(([x, y]) => shape(boxy(x, y, 92, 76, 30), T.sofaL, { w: 6 })); shape(oval(172, 146, 12, 12), '#ffd45e', { w: 6 });
-  });
-  drawIcon('icon-chest', () => {
-    shape(boxy(22, 120, 216, 126, 36), WOOD, bold); shape(poly([[22, 126], [26, 72], [62, 40], [198, 40], [234, 72], [238, 126]], 34), WOOD_L, bold);
-    [62, 198].forEach(x => shape(boxy(x - 13, 42, 26, 202, 26), '#ffd45e', { w: 7 })); shape(boxy(102, 104, 56, 60, 24), '#ffd45e', { w: 8 }); shape(oval(130, 136, 8, 11), DARK, { w: 0 });
-  });
-  // little previews in the Rooms sheet (they need the drawings to have loaded)
-  if (artReady()) Object.entries(DECOR).forEach(([id, { at: [, , w, h] }]) => { const k = 240 / Math.max(w, h); drawIcon('icon-art-' + id, () => { _g.translate(130 - w * k / 2, 130 - h * k / 2); _g.scale(k / 10, k / 10); drawDecor(id, [0, 0, w * 10, h * 10]); }); });
-  drawIcon('icon-sync', () => {
-    shape(poly([[48, 206], [18, 160], [48, 112], [78, 104], [96, 56], [150, 44], [186, 88], [232, 104], [246, 160], [210, 206]], 34), '#f2faff', { ...bold, ink: '#5b8fb0' });
-    [[104, 1], [156, -1]].forEach(([x, s]) => { line([[x, 132 - s * 38], [x + 1, 132 + s * 38]], '#3f8fd0', 15); line([[x - 21, 132 - s * 16], [x, 132 - s * 42], [x + 21, 132 - s * 16]], '#3f8fd0', 15); });
-  });
-  drawIcon('icon-paint', () => {
-    shape(poly([[20, 150], [40, 84], [110, 50], [196, 70], [226, 130], [200, 172], [160, 176], [156, 216], [104, 232], [44, 206]], 38), WOOD_L, bold);
-    [[70, 112, (WORM_SKINS[L.worm] || WORM_SKINS.leaf).body], [122, 88, (ACCENTS[L.bowtie] || ACCENTS.red).light], [174, 112, (ACCENTS[L.frames] || ACCENTS.black).dark], [66, 168, '#ffd23e'], [112, 188, '#6cc4e8']].forEach(([x, y, c]) => shape(oval(x, y, 21, 18), c, { w: 6 }));
-    line([[154, 156], [226, 42]], '#7a4a24', 21); line([[154, 156], [226, 42]], '#ffb05e', 11); shape(oval(232, 30, 15, 22), '#f0524a', { w: 6 });
-  });
+  if (!artReady()) return;
+  Object.entries(DECOR).forEach(([id, { at: [, , w, h] }]) => { const k = 240 / Math.max(w, h); drawIcon('icon-art-' + id, () => { _g.translate(130 - w * k / 2, 130 - h * k / 2); _g.scale(k / 10, k / 10); drawDecor(id, [0, 0, w * 10, h * 10]); }); });
 }

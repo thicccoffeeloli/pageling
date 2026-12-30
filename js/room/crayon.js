@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════
-   CRAYON — draws shapes that look coloured in by hand: wobbly double outlines, scribbled shading, paper specks.
+   CRAYON — draws shapes with straight, even outlines and crayon-like shading: scribbles and paper specks.
    All positions are in drawing units (the room is 1800 x 1980, the same as art/template.png).
    Depends on: pixel/engine (lerpCol)
 ══════════════════════════════════════════════ */
@@ -7,7 +7,7 @@
 const HAND_FONT = '"Our Hand", "Patrick Hand", "Comic Sans MS", sans-serif';
 let _g = null, _rand = Math.random;
 
-// Same seed = same wobble, so a thing doesn't change shape each time it's redrawn.
+// Same seed = same scribbles, so a thing doesn't change its shading each time it's redrawn.
 function seed(n) { let a = n * 7919 + 13; _rand = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const jit = a => (_rand() - 0.5) * 2 * a;
 function drawOn(ctx, scale, dx = 0, dy = 0) { _g = ctx; ctx.setTransform(scale, 0, 0, scale, dx * scale, dy * scale); ctx.lineCap = ctx.lineJoin = 'round'; }
@@ -28,7 +28,6 @@ function poly(corners, step = 26, closed = true) {
   return out;
 }
 const boxy = (x, y, w, h, step) => poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], step);
-const wobbly = (pts, a) => pts.map(([x, y]) => [x + jit(a), y + jit(a)]);
 function toPath(pts, closed = true) {
   const path = new Path2D(), n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   if (closed) { path.moveTo(...mid(pts[n - 1], pts[0])); pts.forEach((pt, i) => path.quadraticCurveTo(...pt, ...mid(pt, pts[(i + 1) % n]))); path.closePath(); }
@@ -64,15 +63,13 @@ function colour(pts, col, opt = {}) {
   _g.save(); _g.fillStyle = col; _g.fill(path); _g.clip(path); scribble(pts, col, opt); _g.restore();
 }
 function line(pts, col, w = 9, closed = false) {
-  _g.strokeStyle = col; _g.lineWidth = w; _g.stroke(toPath(wobbly(pts, w * 0.16), closed));
-  _g.lineWidth = w * 0.55; _g.globalAlpha = 0.75; _g.stroke(toPath(wobbly(pts, w * 0.45), closed)); _g.globalAlpha = 1;
+  _g.strokeStyle = col; _g.lineWidth = w; _g.stroke(toPath(pts, closed));
 }
 const darker = col => lerpCol(col, '#3a1408', 0.52);
 // A coloured-in shape with an outline: what nearly everything is made of.
-function shape(pts, col, { ink = darker(col), w = 9, wob = 2.5, ...opt } = {}) {
-  const pt = wobbly(pts, wob);
-  colour(pt, col, opt);
-  if (w) line(pt, ink, w, true);
+function shape(pts, col, { ink = darker(col), w = 9, ...opt } = {}) {
+  colour(pts, col, opt);
+  if (w) line(pts, ink, w, true);
 }
 function shadow(cx, cy, rx, ry) { _g.fillStyle = 'rgba(90,40,15,0.2)'; _g.fill(toPath(oval(cx, cy, rx, ry))); }
 function write(str, x, y, size, col, align = 'center') { _g.font = `${size}px ${HAND_FONT}`; _g.textAlign = align; _g.textBaseline = 'middle'; _g.fillStyle = col; _g.fillText(str, x, y); }

@@ -50,5 +50,7 @@ const ART_LAYERS = {
   "plant-aloe": [570, 930, 96, 162],
   "plant-cactus": [751, 924, 87, 175],
   "plant-vase": [960, 917, 83, 184],
-  "plant-trough": [1077, 1003, 118, 96]
+  "plant-trough": [1077, 1003, 118, 96],
+  "spine": [0, 0, 84, 254],
+  "spine-bands": [0, 0, 84, 254]
 };

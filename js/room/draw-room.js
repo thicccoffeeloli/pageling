@@ -41,8 +41,7 @@ function drawBookcase(id, c, books, minW, maxW) {
     if (x + w > right) { row++; x = left; }
     if (row >= rows.length) break;
     const h = high - 16 - wob * 12, y = c.y + rows[row] * k + high - h, col = lerpCol(bookColor(book), '#ffffff', 0.18);
-    shape(boxy(x + 2, y, w - 5, h, 24), col, { w: 5, wob: 1.6, angle: 1.4, gap: 9 });
-    [0.2, 0.78].forEach(f => line([[x + 7, y + h * f], [x + w - 9, y + h * f]], '#fff3d6', 5));
+    fitLayer(artLayer('spine', [[col, 'multiply']], 'spine-' + bookColorIdx(book)), x, y, w - 1, h); fitLayer(artLayer('spine-bands'), x, y, w - 1, h);
     _shelfBooks[id].push({ book, area: [x / 10, y / 10, w / 10, h / 10] });
     x += w; shown++;
   }
@@ -137,7 +136,7 @@ function stillThings() {
 }
 function drawStillThing(id) {
   const things = stillThings();
-  seed(Object.keys(things).indexOf(id) + 20);                 // each thing keeps its own wobble
+  seed(Object.keys(things).indexOf(id) + 20);                 // each thing keeps its own shading
   things[id]();
 }
 function drawStillRoom(except) {

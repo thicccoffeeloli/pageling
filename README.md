@@ -213,7 +213,9 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | Awning, window, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
 | The worm, her faces, her book, the blanket and hats | `js/room/draw-worm.js` |
 | The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |
-| Door, chest, palette and cloud icons | `js/room/icons.js` |
+| Door, chest, palette, cloud, the pin and the two papers on the pinboard | the pictures in `art/ui/`, placed by `room.html` and `css/room.css` (pin colours: `--dye`) |
+| Books on the shelves | `art/layers/spine.webp` (dyed each book's colour) and `spine-bands.webp`, placed by `drawBookcase` in `js/room/draw-room.js` |
+| Little pictures in the shop | `js/room/icons.js` |
 | Sync and backup sheet | `js/room/sync-ui.js` |
 | Which GitHub repository keeps the save | `js/sync/config.js` (steps: `SYNC-SETUP.md`) |
 | How two devices' changes are combined | `js/sync/merge.js` |
