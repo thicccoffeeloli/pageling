@@ -4,6 +4,7 @@ const SYNC_TEXT = {
   off: 'Syncing isn\'t set up yet. Your progress is saved in this browser only.',
   connecting: 'Connecting...',
   'signed-out': 'Connect each device to GitHub to share your books and your worm between them.',
+  visitor: 'Your books are saved in this browser, on this device. Syncing is only for the owner of this Wormiculture, who has a token for it. Anyone else can keep a copy with a backup file.',
   syncing: 'Syncing...',
   ok: 'Everything is synced.',
   offline: 'No connection. Your changes are saved here and will sync when you\'re back online.',
@@ -12,13 +13,15 @@ const SYNC_TEXT = {
 let _toldNotSyncing = false;
 function renderSync() {
   const time = sync.lastAt ? ` Last synced at ${sync.lastAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` : '';
-  $('sync-status').textContent = SYNC_TEXT[sync.status] + (sync.error ? ' ' + sync.error : '') + (sync.user ? time : '');
+  const visitor = sync.status === 'signed-out' && !_base;        // never synced here: a friend trying it out, or a brand new device
+  $('sync-status').textContent = SYNC_TEXT[visitor ? 'visitor' : sync.status] + (sync.error ? ' ' + sync.error : '') + (sync.user ? time : '');
   $('sync-user').textContent = sync.user ? 'Saving to ' + sync.user.name + ' on GitHub.' : '';
   $('sync-signin').classList.toggle('hidden', sync.status !== 'signed-out');
   $('sync-account').classList.toggle('hidden', !sync.user);
   $('sync-button').dataset.status = sync.status;
-  $('sync-button').querySelector('span').textContent = { 'signed-out': 'Connect', error: 'Fix sync' }[sync.status] || 'Sync';
-  if (['signed-out', 'error'].includes(sync.status) && !_toldNotSyncing && !document.querySelector('dialog[open]') && !isEmptyState(S)) {
+  $('sync-button').classList.toggle('visitor', visitor);
+  $('sync-button').querySelector('span').textContent = { 'signed-out': visitor ? 'Backup' : 'Connect', error: 'Fix sync' }[sync.status] || 'Sync';
+  if (!visitor && ['signed-out', 'error'].includes(sync.status) && !_toldNotSyncing && !document.querySelector('dialog[open]') && !isEmptyState(S)) {
     _toldNotSyncing = true;                                    // once each time the app is opened
     toast('This device isn\'t syncing. Tap the cloud to fix it');
   }

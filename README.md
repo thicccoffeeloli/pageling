@@ -26,6 +26,7 @@ The original single-file version (`../bookworm_tamagotchi.html`) is untouched.
 | Worm colours (any mood), bow, glasses, cheeks, party hat, hibernation blanket | `js/config/worm-look.js` |
 | Room colours (sofa, walls, rug, plants, tea cup…) | `js/config/palette.js` |
 | What the worm says, mood labels, the "BOOK DONE!" banner text | `js/config/text.js` |
+| The tutorial: what she says and points at | `TOUR` in `js/config/text.js` (how it works: `js/room/tour.js`) |
 | Toast / speech-bubble duration, celebration length + confetti, save key | `js/config/settings.js` |
 | The sky colours across the day (sunrise, sunset…) | `js/config/sky.js` |
 | App colours, fonts, spacing, tooltip look | `css/styles.css` |

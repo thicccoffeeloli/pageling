@@ -6,7 +6,7 @@
 
 /* ── SHEETS ── */
 function openSheet(name) { const d = $('sheet-' + name); if (!d.open) d.showModal(); }
-function closeSheets() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); }
+function closeSheets() { document.querySelectorAll('dialog.sheet[open]').forEach(d => d.close()); }
 
 document.querySelectorAll('dialog.sheet').forEach(d => {
   const x = document.createElement('button');

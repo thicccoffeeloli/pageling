@@ -142,6 +142,7 @@
   <div class="form-row"><label for="worm-name">Name</label><input type="text" id="worm-name" maxlength="20" autocomplete="off" enterkeyhint="done"></div>
   <div class="form-row"><span>Gender</span><div class="type-toggle" id="gender-choices" data-look="gender" role="group" aria-label="Gender"></div></div>
   <button class="btn secondary wide" id="worm-rest">Hibernation</button>
+  <button class="btn secondary wide" id="worm-tour">Show me around</button>
 </dialog>
 
 <dialog class="sheet" id="sheet-mood"><h2>How <span data-worm-name>Pageling</span> is doing</h2>
@@ -203,6 +204,21 @@
   <input type="file" id="backup-file" accept=".json,application/json" class="hidden">
 </dialog>
 
+<!-- THE TUTORIAL (js/room/tour.js; its words are in js/config/text.js) -->
+<dialog id="tour" aria-labelledby="tour-title">
+  <div class="tour-ring" id="tour-ring"></div>
+  <div class="tour-note" id="tour-note">
+    <img src="art/icon-180.png?v=2" alt="">
+    <div aria-live="polite"><h2 id="tour-title"></h2><p id="tour-text"></p></div>
+    <div class="tour-buttons">
+      <button class="plain-link" id="tour-skip">Skip</button>
+      <span id="tour-count"></span>
+      <button class="btn secondary" id="tour-back">Back</button>
+      <button class="btn" id="tour-next">Next</button>
+    </div>
+  </div>
+</dialog>
+
 <div id="toast" role="status" popover="manual"></div>
 
 <!-- Same rules as index.html: plain scripts, ORDER MATTERS. The logic files are shared with the classic page. -->
@@ -255,6 +271,7 @@
 <script src="js/sync/github.js"></script>
 <script src="js/sync/sync.js"></script>
 <script src="js/room/sync-ui.js"></script>
+<script src="js/room/tour.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

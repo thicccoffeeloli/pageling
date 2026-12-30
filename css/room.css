@@ -228,4 +228,15 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 #sync-button[data-status=ok] span::before, #sync-button[data-status=syncing] span::before { background: #6fcf5f; }
 #sync-button[data-status=offline] span::before, #sync-button[data-status=signed-out] span::before { background: var(--amber); }
 #sync-button[data-status=error] span::before { background: #e0453a; }
-#sync-button[data-status=off] span::before { display: none; }
+#sync-button:is([data-status=off], .visitor) span::before { display: none; }
+
+/* ── tutorial: everything goes dark except the thing she's talking about ── */
+#tour { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; background: none; color: var(--ink); overflow: hidden; }
+#tour::backdrop { background: none; }
+.tour-ring { position: fixed; border: 3px solid var(--amber); border-radius: 14px; box-shadow: 0 0 0 200vmax #1d0f08a6; transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-note { position: fixed; width: min(380px, calc(100vw - 24px)); display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px 12px; padding: 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; }
+.tour-note img { width: 56px; height: 56px; border-radius: var(--round); }
+.tour-note h2 { font: 400 1.5rem/1.2 var(--hand); margin-bottom: 5px; overflow-wrap: anywhere; }
+.tour-buttons { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.tour-buttons .plain-link { margin: 0; min-height: 40px; padding-right: 8px; background: none; border: 0; text-decoration: underline; }
+#tour-count { margin-right: auto; font-size: .85rem; color: var(--soft); }
