@@ -53,7 +53,7 @@ function renderScene() {
     { id: 'sofa', feet: 180.04, draw: () => {
       const book = active && !isHibernating(), dropped = mood === 'withering';
       if (book && !dropped) drawHeldBook(active, mood, t);
-      if (asleep) drawHibernatingSign(t); else drawWorm(mood, t, { party });
+      if (asleep) drawHibernatingSign(); else drawWorm(mood, t, { party });
       if (book && dropped) drawHeldBook(active, mood, t);
     } },
     { id: 'bowl', feet: bowl.baseY, draw: drawBowl },

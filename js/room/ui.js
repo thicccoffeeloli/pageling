@@ -49,7 +49,7 @@ const HOTSPOTS = [                       // back to front, like the drawing, so 
   ['Deadlines',          around(RL.due, 1), () => openSheet('due'), 'due'],
   ['Streak',             around(RL.flame, 1), () => toast(streakMessage()), 'flame'],
   ['Mood and daily goal', [RL.gauge.x - 18, RL.gauge.y - 19, 36, 22], () => openSheet('mood'), 'gauge'],
-  ['Talk to Pageling',   [63, 96, 57, 64], () => { if (isCelebrating()) stopCelebration(); else if (isHibernating()) openSheet('rest'); else wormSpeech(S.mood); }, 'sofa'],
+  ['Talk to Pageling',   [63, 96, 57, 86], () => { if (isCelebrating()) stopCelebration(); else if (isHibernating()) openSheet('rest'); else wormSpeech(S.mood); }, 'sofa'],
 ];
 const placeOver = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / PW * 100 + '%', top: y / PH * 100 + '%', width: w / PW * 100 + '%', height: h / PH * 100 + '%' });
 const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {

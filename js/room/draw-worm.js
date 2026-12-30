@@ -61,17 +61,23 @@ function drawWorm(mood, t, { party }) {
   put(artLayer('bow', L.bowtie !== 'red' ? [[bow.light, 'color'], [bow.light, 'source-atop', 0.72]] : []), 0, low * 10);
   _g.restore();
 }
-// Hibernating: she's away, and a little wooden sign hangs on the sofa, "gone fishing" style.
-function drawHibernatingSign(t) {
-  put(sticker('hibernating', [-360, -30, 720, 270], () => {                  // (0, 0) is the nail
-    line([[-268, 92], [0, 0], [268, 92]], '#8a6238', 9); shape(oval(0, 0, 13, 13), '#d9d4cc', { w: 5 });
-    shape(poly([[-335, 82], [338, 76], [326, 146], [340, 220], [-330, 226], [-342, 150]], 44), WOOD, { w: 11, angle: 0.05 });
-    _g.save(); _g.translate(-252, 148); _g.scale(0.19, 0.19); _g.translate(-815, -1180);      // her picture, as tall as the word
+// Hibernating: she's away, and a construction barrier stands in front of the sofa. It's built from the drawn plank
+// (legs and board) and her sleeping picture; only the warning stripes are drawn here.
+function drawHibernatingSign() {
+  put(sticker('hibernating', [520, 1330, 660, 500], () => {
+    const plank = artLayer('plank'), yellow = artLayer('plank', [['#ffd23e', 'color'], ['#ffe07a', 'source-atop', 0.86]], 'plank-yellow');
+    [600, 1100].forEach(x => { _g.save(); _g.translate(x, 1590); _g.rotate(Math.PI / 2); fitLayer(plank, -230, -27, 460, 54); _g.restore(); });
+    _g.fillStyle = '#f3cd5c'; _g.fillRect(554, 1440, 592, 190);                // no gaps between the planks
+    [0, 1, 2].forEach(k => fitLayer(yellow, 540, 1446 + k * 58, 620, 68));
+    [1384, 1626].forEach(y => {                                             // striped rails above and below the board
+      const rail = boxy(540, y, 620, 54, 40), path = toPath(rail);
+      _g.save(); _g.clip(path); _g.fillStyle = '#ffd23e'; _g.fill(path); for (let x = 500; x < 1200; x += 92) line([[x, y + 64], [x + 58, y - 10]], DARK, 34); _g.restore(); line(rail, DARK, 8, true);
+    });
+    _g.save(); _g.translate(628, 1536); _g.scale(0.21, 0.21); _g.translate(-815, -1180);      // her picture, as tall as the word
     put(artLayer('worm-sleeping', skinDye())); put(artLayer('sleep-mouth')); put(artLayer('sleep-cap'));
     _g.restore();
-    _g.font = `100px ${HAND_FONT}`;                                          // as big as fits, whatever the font
-    write('Hibernating', 68, 140, Math.min(112, 45000 / _g.measureText('Hibernating').width), '#fff6e0');
-  }, look().worm), 850, 1178, { turn: -0.03 + Math.sin(t * 1.1) * 0.012 });
+    writeInside('Hibernating', 710, 1466, 424, 140, DARK);
+  }, look().worm));
 }
 function drawWormWithered(t) {
   const skin = WORM_SKINS[look().worm] || WORM_SKINS.leaf;

@@ -76,6 +76,12 @@ function shape(pts, col, { ink = darker(col), w = 9, wob = 2.5, ...opt } = {}) {
 }
 function shadow(cx, cy, rx, ry) { _g.fillStyle = 'rgba(90,40,15,0.2)'; _g.fill(toPath(oval(cx, cy, rx, ry))); }
 function write(str, x, y, size, col, align = 'center') { _g.font = `${size}px ${HAND_FONT}`; _g.textAlign = align; _g.textBaseline = 'middle'; _g.fillStyle = col; _g.fillText(str, x, y); }
+// As big as fits in a box, and centred by the ink itself, so tall letters and tails stay inside whatever the font.
+function writeInside(str, x, y, w, h, col) {
+  _g.font = `100px ${HAND_FONT}`; _g.textAlign = 'center'; _g.textBaseline = 'middle';
+  const m = _g.measureText(str), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent, k = Math.min(w / m.width, h / (up + down));
+  write(str, x + w / 2, y + h / 2 + (up - down) / 2 * k, 100 * k, col);
+}
 function writeFit(str, x, y, size, maxW, col) {
   _g.font = `${size}px ${HAND_FONT}`;
   let s = str;
