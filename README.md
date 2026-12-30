@@ -199,6 +199,10 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | I want to change… | File |
 |---|---|
 | Room themes, worm, bow tie and glasses colours (add a row = a new choice) | `js/room/looks.js` |
+| What new things cost in petals | `js/config/shop.js` |
+| The gallery, and the paintings and things to buy (add a row = a new one) | `js/room/decor.js` |
+| How petals are earned and counted | `js/petals.js` |
+| The "Hibernating" sign | `drawHibernatingSign` in `js/room/draw-worm.js` |
 | The hand-drawn art: originals, and the layers cut from them | `art/originals/`, `art/layers/` (positions: `js/room/art-layers.js`) |
 | Laptop layout (room left, pinboard right) | `fitRoom` in `js/room/ui.js`, `.wide` in `css/room.css` |
 | Lettuce and water running out | `wellFed` in `js/room/draw-pet.js` (no lettuce when starving, no water when withering) |
@@ -219,11 +223,16 @@ its logic (`state`, `books`, `quota`, `reading`...) with the classic page, so yo
 | Name and icon on a phone's home screen | `manifest.webmanifest`, `art/icon-*.png` |
 | What each thing does when tapped, chest, badges, sheets | `js/room/ui.js` |
 | Order things are drawn in, the tea and cake, the party, animation speed | `js/room/scene.js` |
-| Card, sheets, fonts, spacing | `css/room.css` |
+| Card, sheets, spacing | `css/room.css` |
+| The handwriting font | `fonts/handwriting.woff` (our own handwriting, enlarged by a quarter and set a little closer); used through `--hand` in `css/room.css` and `HAND_FONT` in `js/room/crayon.js` |
 
 - The look is saved in `S.look`. Badges (in Stats) are worked out from the reading log and streak; nothing extra is saved.
+- **Petals:** once every goal for today is met, each page past them is a petal. `S.petalDays` keeps the petals of each day and
+  `S.owned` what was bought and its price; the balance is always worked out from the two. Pages entered as "read so far"
+  while adding a book don't count (`catchUp`).
 - **On hold:** the chest keeps books you've put away, in `S.chest` (`putInChest` / `takeFromChest` in `js/books.js`).
   They're out of `S.books`, so they set no goals and cause no hunger. The classic page doesn't show them.
-- **Rooms** is a placeholder: later, hibernating will send Pageling to sleep in a bedroom behind that door.
+- **Rooms:** the living room and the gallery (`goTo` in `js/room/decor.js`). Each thing you buy can be in either, or put away.
+  Later, hibernating will send Pageling to sleep in a bedroom.
 - Tapping a thing in the drawing works through invisible buttons laid over it (`HOTSPOTS` in `js/room/ui.js`).
 - The Deadlines sheet uses `js/calendar.js`, which is still switched off on the classic page.

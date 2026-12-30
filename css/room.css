@@ -1,9 +1,11 @@
 /* ══════════════ THE NEW ROOM (room.html) ══════════════ */
+/* Our own handwriting. Patrick Hand fills in the few characters it doesn't have. */
+@font-face { font-family: 'Our Hand'; src: url('../fonts/handwriting.woff') format('woff'); font-display: swap; }
 :root {
   --ink: #5a3420;  --paper: #fffaec;  --paper-2: #f6e6c2;  --soft: #85593a;
   --amber: #ffc94a; --green: #3f7d32; --red: #c02a22;
   --wood: #c98a50; --felt: #a9cdb0; --awning: #ee4f44;
-  --hand: 'Patrick Hand', 'Comic Sans MS', sans-serif;
+  --hand: 'Our Hand', 'Patrick Hand', 'Comic Sans MS', sans-serif;
   --wonky: 18px 9px 15px 8px / 9px 16px 8px 18px;      /* slightly uneven corners, as if drawn by hand */
     /* names the shared drawing code may look up */
   --parch: #f5edd8; --sage: #4a7c59; --forest: #1a2e1a;
@@ -24,7 +26,7 @@ button { cursor: pointer; }
 .handles { display: none; }
 @media (hover: hover) { .hotspot:hover { background: #fff8; mix-blend-mode: soft-light; } }
 
-.cover-title { position: absolute; display: grid; place-items: center; text-align: center; color: #fffaf0; font: 400 2.5cqw/1.05 var(--hand); overflow: hidden; overflow-wrap: anywhere; hyphens: auto; pointer-events: none; text-shadow: 0 1px 0 #0008; }
+.cover-title { position: absolute; display: grid; place-items: center; text-align: center; color: #fffaf0; font: 400 calc(var(--fit, 1) * 2.5cqw)/1.05 var(--hand); overflow: hidden; overflow-wrap: anywhere; hyphens: auto; pointer-events: none; text-shadow: 0 1px 0 #0008; }
 .speech { position: absolute; left: 42%; transform: translateX(-50%); max-width: 62%; width: max-content; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--wonky); padding: 6px 12px; font-size: clamp(.8rem, 3.6cqw, 1rem); text-align: center; opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; z-index: 2; }
 .speech.show { opacity: 1; visibility: visible; }
 .speech::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: var(--paper); border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
@@ -49,7 +51,8 @@ button { cursor: pointer; }
   border-radius: 20px 0 18px 12px / 12px 0 14px 22px;
   /* a nibble out of the top right corner */
   clip-path: polygon(0 0, calc(100% - 50.8px) 0.1px, calc(100% - 49.9px) 3.0px, calc(100% - 48.4px) 5.5px, calc(100% - 46.2px) 7.6px, calc(100% - 43.6px) 9.1px, calc(100% - 40.7px) 9.9px, calc(100% - 37.7px) 9.9px, calc(100% - 34.8px) 9.2px, calc(100% - 32.1px) 7.8px, calc(100% - 30.7px) 12.9px, calc(100% - 29.2px) 14.9px, calc(100% - 27.4px) 16.7px, calc(100% - 25.4px) 18.1px, calc(100% - 23.1px) 19.1px, calc(100% - 20.7px) 19.7px, calc(100% - 18.3px) 20.0px, calc(100% - 15.8px) 19.8px, calc(100% - 13.4px) 19.3px, calc(100% - 12.3px) 19.7px, calc(100% - 13.3px) 22.6px, calc(100% - 13.5px) 25.5px, calc(100% - 13.0px) 28.5px, calc(100% - 11.8px) 31.3px, calc(100% - 10.0px) 33.6px, calc(100% - 7.7px) 35.5px, calc(100% - 5.0px) 36.8px, calc(100% - 2.1px) 37.5px, 100% 100%, 0 100%); }
-.feed-card h1, .sheet h2 { font: 400 1.6rem/1.1 var(--hand); }
+.feed-card h1, .sheet h2 { font: 400 1.6rem/1.3 var(--hand); }
+.feed-card { container-type: inline-size; } .feed-card h1 { font-size: min(1.6rem, 13cqw); white-space: nowrap; }
 .feed-line { display: flex; align-items: center; gap: 8px; }
 .feed-line > label { font-weight: 500; font-size: .9rem; }
 .feed-controls { flex-wrap: wrap; }
@@ -70,8 +73,12 @@ button { cursor: pointer; }
 .board-notes button::before { content: ''; position: absolute; left: 50%; top: -8px; width: 13px; height: 13px; margin-left: -7px; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle at 35% 30%, #fff 0 16%, #0000 18%), var(--pin); }
 .board-notes button:nth-child(1) { transform: rotate(-2deg); --pin: #ffc94a; } .board-notes button:nth-child(2) { transform: rotate(1.5deg); --pin: #6cbcf6; }
 .board-notes button:nth-child(3) { transform: rotate(1.5deg); --pin: #ff8cb0; } .board-notes button:nth-child(4) { transform: rotate(-1.5deg); --pin: #92d66e; }
-.board-notes canvas { width: 50px; height: 50px; display: block; margin: 0 auto 2px; }
+.board-notes canvas { width: 50px; height: 50px; display: block; margin: 0 auto 4px; }
 @media (hover: hover) { .board-notes button:hover canvas { transform: translateY(-2px); } }
+
+/* petals to spend: a little tag on the side of the Rooms note */
+.board-notes button:first-child { z-index: 1; }
+.petal-badge { position: absolute; right: -11px; top: 11px; transform: rotate(5deg); padding: 1px 6px; background: #ffe0ea; border: 2px solid var(--ink); border-radius: 10px; font: 700 .68rem/1.2 'DM Sans', sans-serif; white-space: nowrap; }
 
 /* very small phones: the four notes go in a row under the card */
 @media (max-width: 370px) { .board { grid-template-columns: minmax(0, 1fr); } .board-notes { grid-template-columns: repeat(4, 1fr); } }
@@ -82,6 +89,7 @@ button { cursor: pointer; }
 .wide .board { height: 100%; overflow-y: auto; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; padding: 24px; }
 .wide .board > * { zoom: var(--board-zoom); width: 100%; max-width: 450px; }
 .wide .board-notes { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 30px; }
+.wide .feed-card h1 { line-height: 1.1; } .wide .feed-card { gap: 7px; }
 .wide .board-notes canvas { width: 62px; height: 62px; }
 
 /* ── moving furniture ── */
@@ -108,11 +116,13 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 .type-btn:first-child { border-radius: 16px 0 0 9px; } .type-btn + .type-btn { border-left: 0; border-radius: 0 10px 15px 0; }
 .type-btn.selected { background: var(--ink); color: var(--paper); }
 
+.btn, .board-notes button { -webkit-text-stroke: .3px; }      /* thin handwriting, small letters */
+
 /* ── sheets ── */
 .sheet { margin: auto; width: min(460px, calc(100vw - 24px)); max-height: min(80dvh, 700px); overflow-y: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 22px 14px 20px 12px / 14px 20px 13px 22px; padding: 16px; box-shadow: inset 0 6px 0 var(--awning); }
 .sheet::backdrop { background: #1d0f08a6; }
 .sheet h2 { margin: 6px 48px 12px 0; }
-.sheet h3 { font: 400 1.2rem/1.2 var(--hand); margin: 14px 0 6px; }
+.sheet h3 { font: 400 1.2rem/1.2 var(--hand); margin: 14px 0 10px; }
 .sheet-close { position: absolute; top: 14px; right: 12px; width: 40px; height: 40px; background: none; border: 0; font-size: 1.1rem; }
 .sheet-note { color: var(--soft); font-size: .9rem; margin-bottom: 10px; }
 .big-line { font-size: 1.15rem; font-weight: 700; }
@@ -168,6 +178,18 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 .treasure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .treasure { border-radius: var(--wonky); background: var(--paper-2); padding: 10px; font-size: .85rem; color: var(--soft); } .treasure b { display: block; font: 400 1.2rem/1.3 var(--hand); }
 .treasure.got { background: #ffe3a0; color: var(--ink); }
+
+/* ── rooms, shop and gallery ── */
+#petal-count { font: 700 1rem 'DM Sans', sans-serif; margin-left: 6px; }
+.choice small { font: 400 .85rem 'DM Sans', sans-serif; color: var(--soft); } .choice:disabled { opacity: .7; cursor: default; }
+.decor-list { display: grid; gap: 8px; }
+.decor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px; background: #fff; border: 2px solid var(--paper-2); border-radius: var(--wonky); }
+.decor canvas { width: 46px; height: 46px; } .decor b { flex: 1 1 120px; font: 400 1.15rem/1.1 var(--hand); } .decor .btn { font: 700 .9rem 'DM Sans', sans-serif; }
+.decor .type-btn:nth-child(2) { border-radius: 0; } .decor .type-toggle { margin-left: auto; }
+.in-gallery .living-only { display: none; }
+.gallery-buttons, .arranging .gallery-buttons { display: none; }
+.in-gallery:not(.arranging) .gallery-buttons { position: absolute; left: 0; right: 0; bottom: 3%; display: flex; justify-content: center; gap: 10px; }
+.gallery-empty { position: absolute; left: 15%; right: 15%; top: 40%; text-align: center; font: 400 1.4rem/1.3 var(--hand); }
 
 #toast { position: fixed; inset: auto auto calc(20px + env(safe-area-inset-bottom)) 50%; transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 32px); background: var(--ink); color: var(--paper); border: 0; border-radius: var(--wonky); padding: 10px 18px; font-weight: 500; text-align: center; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }

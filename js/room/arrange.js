@@ -10,7 +10,7 @@ function moveFurniture(id, at) {
   const spots = { ...(look().spots || {}) }, [dx, dy] = keepInRoom(id, at), was = shiftOf(id), { on } = FURNITURE[id];
   _arrangeUndo.push(look().spots || {});
   ridersOf(id).forEach(k => { const s = savedShift(k); spots[k] = keepInRoom(k, [s[0] + dx - was[0], s[1] + dy - was[1]]); });
-  if (dx || dy || on) spots[id] = [dx, dy]; else delete spots[id];
+  if (dx || dy || on || FURNITURE[id].home) spots[id] = [dx, dy]; else delete spots[id];
   setLook('spots', spots);
 }
 
@@ -63,4 +63,4 @@ function setArranging(on) {
 $('arrange-start').addEventListener('click', () => setArranging(true));
 $('arrange-done').addEventListener('click', () => setArranging(false));
 $('arrange-undo').addEventListener('click', () => { const last = _arrangeUndo.pop(); if (last) setLook('spots', last); });
-$('arrange-reset').addEventListener('click', () => { _arrangeUndo.push(look().spots || {}); setLook('spots', {}); });
+$('arrange-reset').addEventListener('click', () => { _arrangeUndo.push(look().spots || {}); setLook('spots', Object.fromEntries(Object.entries(look().spots || {}).filter(([id]) => FURNITURE[id] && !inRoom(id)))); });      // only in this room

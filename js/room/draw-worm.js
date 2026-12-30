@@ -21,7 +21,7 @@ function artLayer(name, tints = [], as = name) {
 }
 
 const NECK = [790, 1362];
-const WORM_UP = -85, SLEEP_DOWN = 70;                           // where she sits on the sofa, compared with the drawings
+const WORM_UP = -85;                                             // where she sits on the sofa, compared with the drawing
 const stroke = (pts, col, w) => { _g.strokeStyle = col; _g.lineWidth = w; _g.stroke(toPath(pts, false)); };
 
 // A dye for the worm's skin. weak = how pale she has gone (0 to 1).
@@ -30,8 +30,7 @@ function skinDye(weak = 0) {
   return [...(skin.asDrawn ? [] : [[skin.body, 'color']]), ...(weak ? [['#a59a6a', 'color', weak * 0.75], ['#d8cfa8', 'multiply', weak * 0.6]] : [])];
 }
 
-function drawWorm(mood, t, { party, asleep }) {
-  if (asleep) return drawWormAsleep(t);
+function drawWorm(mood, t, { party }) {
   if (mood === 'withering' && !party) return drawWormWithered(t);
   const L = look(), low = mood === 'starving' && !party ? 0.4 : 0, tint = skinDye(low);
   const bow = ACCENTS[L.bowtie] || ACCENTS.red, frames = ACCENTS[L.frames] || ACCENTS.black;
@@ -62,11 +61,17 @@ function drawWorm(mood, t, { party, asleep }) {
   put(artLayer('bow', L.bowtie !== 'red' ? [[bow.light, 'color'], [bow.light, 'source-atop', 0.72]] : []), 0, low * 10);
   _g.restore();
 }
-function drawWormAsleep(t) {                                     // hibernating: curled up in her cap
-  _g.save(); _g.translate(850, 1515 + SLEEP_DOWN); _g.scale(1, 1 + Math.sin(t * 1.4) * 0.012); _g.translate(-850, -1515);
-  put(artLayer('worm-sleeping', skinDye())); put(artLayer('sleep-mouth')); put(artLayer('sleep-cap'));
-  _g.restore();
-  drawZs(1010, 1010 + SLEEP_DOWN, 2.8, 66);
+// Hibernating: she's away, and a little wooden sign hangs on the sofa, "gone fishing" style.
+function drawHibernatingSign(t) {
+  put(sticker('hibernating', [-360, -30, 720, 270], () => {                  // (0, 0) is the nail
+    line([[-268, 92], [0, 0], [268, 92]], '#8a6238', 9); shape(oval(0, 0, 13, 13), '#d9d4cc', { w: 5 });
+    shape(poly([[-335, 82], [338, 76], [326, 146], [340, 220], [-330, 226], [-342, 150]], 44), WOOD, { w: 11, angle: 0.05 });
+    _g.save(); _g.translate(-252, 148); _g.scale(0.19, 0.19); _g.translate(-815, -1180);      // her picture, as tall as the word
+    put(artLayer('worm-sleeping', skinDye())); put(artLayer('sleep-mouth')); put(artLayer('sleep-cap'));
+    _g.restore();
+    _g.font = `100px ${HAND_FONT}`;                                          // as big as fits, whatever the font
+    write('Hibernating', 68, 140, Math.min(112, 45000 / _g.measureText('Hibernating').width), '#fff6e0');
+  }, look().worm), 850, 1178, { turn: -0.03 + Math.sin(t * 1.1) * 0.012 });
 }
 function drawWormWithered(t) {
   const skin = WORM_SKINS[look().worm] || WORM_SKINS.leaf;

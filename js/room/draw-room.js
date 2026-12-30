@@ -93,13 +93,13 @@ function drawDueCalendar() {
   const { x, y, w } = big(RL.due), book = nearestUrgentBook(), left = book ? daysUntilDeadline(book) : null;
   put(artLayer('due'));
   const col = left === null ? '#b08c78' : left <= 1 ? '#c81e2c' : left <= 3 ? '#d8741a' : '#3f8a3a';
-  write(left === null ? '– –' : left < 0 ? '!' : String(Math.min(99, left)), x + w / 2, y + 228, 168, col);
+  write(left === null ? '– –' : left < 0 ? '!' : String(Math.min(99, left)), x + w / 2, y + 218, 200, col);
 }
 // Burning = fed today. Faded = today's goal is still waiting.
 function drawFlame() {
   const { x, y, w } = big(RL.flame), lit = S.lastFedDate === today();
   put(artLayer('flame', lit ? [] : [['#8a8078', 'color'], ['#ffffff', 'source-atop', 0.3]]));
-  write(String(S.streak), x + w * 0.46, y + 144, S.streak > 99 ? 44 : 62, DARK);
+  write(String(S.streak), x + w * 0.46, y + 137, S.streak > 99 ? 46 : 68, DARK);
 }
 // Mood dial: withering | starving | hungry | happy. It was drawn pointing just above "right".
 function drawNeedle(mood, t) {
@@ -122,6 +122,7 @@ function drawSideTable() { shadow(214, 1808, 150, 14); put(artLayer('table')); }
 
 // The things that keep still, back to front. (Sofa, table and pet things are in scene.js: they can stand in front of each other.)
 function stillThings() {
+  if (_here === 'gallery') return hangingDecor();
   const T = theme(), now = new Date(), done = big(RL.done), reading = big(RL.reading);
   const inHand = isHibernating() ? null : S.books.find(b => b.id === S.activeBookId && !b.done);     // asleep: her book waits on the shelf
   return {
@@ -131,6 +132,7 @@ function stillThings() {
     add: () => put(artLayer('add-book')),
     ledge: drawLedge, log: () => put(artLayer('log')), stats: () => put(artLayer('stats')), due: drawDueCalendar, flame: drawFlame, gauge: () => put(artLayer('mood-board')),
     rug: () => drawRug(T),
+    ...hangingDecor(),
   };
 }
 function drawStillThing(id) {
@@ -140,5 +142,6 @@ function drawStillThing(id) {
 }
 function drawStillRoom(except) {
   seed(1); drawShell(theme());
+  if (_here === 'gallery') { drawRug(theme()); write('GALLERY', 900, 245, 108, theme().label); }
   Object.keys(stillThings()).forEach(id => { if (!except.includes(id)) atFurniture(id, () => drawStillThing(id)); });
 }

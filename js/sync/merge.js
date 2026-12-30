@@ -32,6 +32,9 @@ function cleanState(raw) {
   if (!['happy', 'hungry', 'starving', 'withering'].includes(s.mood)) s.mood = 'happy';
   ['streak', 'bestStreak', 'leisureQuota'].forEach(k => { s[k] = num(s[k]); });
   ['lastFedDate', 'firstDay', 'lastMoodDay'].forEach(k => { s[k] = date(s[k]); });
+  const tidy = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => ok.test(k)).map(([k, v]) => [k, num(v)]));
+  s.petalDays = tidy(s.petalDays, /^\d{4}-\d\d-\d\d$/);
+  s.owned = tidy(s.owned, /^\w+:\w+$/);
   return s;
 }
 
@@ -54,7 +57,7 @@ function mergeFields(b, l, r) {
 function mergeLook(b, l, r) {
   if (!l || !r) return l || r;
   const out = mergeFields(b, l, r);
-  if (l.spots || r.spots) out.spots = mergeFields(b && (b.spots || {}), l.spots || {}, r.spots || {});
+  ['spots', 'hung'].forEach(k => { if (l[k] || r[k]) out[k] = mergeFields(b && (b[k] || {}), l[k] || {}, r[k] || {}); });
   return out;
 }
 // Lists of things with ids. Something removed on one device stays removed, unless the other device changed it.
@@ -77,13 +80,22 @@ function mergeStates(base, local, remote) {
   const out = {};
 
   // settings: hibernation, goal, colours...
-  const special = new Set([...FEEDING, 'books', 'chest', 'logs', 'look']);
+  const special = new Set([...FEEDING, 'books', 'chest', 'logs', 'look', 'petalDays', 'owned']);
   new Set([...Object.keys(local), ...Object.keys(remote)]).forEach(k => {
     if (!special.has(k)) out[k] = mergeValue(!!base, base && base[k], local[k], remote[k]);
   });
 
   const lk = mergeLook(base && base.look, local.look, remote.look);
   if (lk) out.look = lk;
+
+  // petals: day by day (both changed the same day: the bigger one; today's is counted again afterwards). Bought on either = owned
+  const b0 = base || {}, days = mergeFields(b0.petalDays || {}, local.petalDays || {}, remote.petalDays || {});
+  Object.keys(days).forEach(d => {
+    const [b, l, r] = [b0, local, remote].map(s => (s.petalDays || {})[d]);
+    if (l !== b && r !== b && l !== undefined && r !== undefined) days[d] = Math.max(l, r);
+  });
+  out.petalDays = days;
+  out.owned = { ...remote.owned, ...local.owned };
 
   // mood + streak belong together, so take them from one device: the one that fed her most recently
   const feeding = s => Object.fromEntries(FEEDING.map(k => [k, s[k]]));

@@ -17,9 +17,11 @@
   <!-- THE ROOM. The buttons over it (shelves, calendar, sheep...) are added by js/room/ui.js -->
   <div class="stage" id="stage">
     <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="cover-title" id="cover-title" aria-hidden="true"></div>
-    <div class="speech" id="speech" role="status"></div>
+    <div class="cover-title living-only" id="cover-title" aria-hidden="true"></div>
+    <div class="speech living-only" id="speech" role="status"></div>
+    <p class="gallery-empty hidden" id="gallery-empty">Nothing here yet. Tap Rooms to buy your first painting with petals.</p>
     <div class="handles" id="handles"></div>
+    <div class="gallery-buttons"><button class="btn" data-go="living">‹ Living room</button><button class="btn secondary" id="gallery-move">Move things</button></div>
   </div>
 
   <!-- THE FELT PINBOARD -->
@@ -51,7 +53,7 @@
     </section></div>
 
     <nav class="board-notes" aria-label="Room things">
-      <button data-sheet="rooms"><canvas id="icon-door"></canvas><span>Rooms</span></button>
+      <button data-sheet="rooms"><canvas id="icon-door"></canvas><span>Rooms</span><b class="petal-badge" id="petal-badge"></b></button>
       <button data-sheet="chest"><canvas id="icon-chest"></canvas><span>On hold</span></button>
       <button data-sheet="paint"><canvas id="icon-paint"></canvas><span>Paint</span></button>
       <button data-sheet="sync" id="sync-button"><canvas id="icon-sync"></canvas><span>Sync</span></button>
@@ -135,12 +137,19 @@
 </dialog>
 
 <dialog class="sheet" id="sheet-rest"><h2>Hibernation</h2>
-  <p>Going away? Pageling can sleep until you're back. She won't get hungrier, and your streak waits for you.</p>
+  <p id="rest-line"></p>
   <button class="btn wide" id="hibernate-btn">Hibernate</button>
 </dialog>
 
-<dialog class="sheet" id="sheet-rooms"><h2>Under construction</h2>
-  <p>Pageling's bedroom is being built behind this door. One day she'll go in here to sleep when she hibernates.</p>
+<dialog class="sheet" id="sheet-rooms"><h2>Rooms</h2>
+  <div class="choice-grid">
+    <button class="choice" data-go="living">Living room</button>
+    <button class="choice" data-go="gallery">Gallery</button>
+    <button class="choice" disabled>Bedroom <small>under construction 🚧</small></button>
+  </div>
+  <h3>Shop <span id="petal-count"></span></h3>
+  <p class="sheet-note" id="petal-today"></p>
+  <div class="decor-list" id="decor-list"></div>
 </dialog>
 
 <dialog class="sheet" id="sheet-chest"><h2>On hold</h2>
@@ -149,9 +158,9 @@
 </dialog>
 
 <dialog class="sheet" id="sheet-paint"><h2>Paint</h2>
-  <h3>Room</h3><div class="choice-grid" id="room-choices"></div>
+  <h3>Room</h3><div class="choice-grid" id="room-choices" data-look="room"></div>
   <button class="btn wide" id="arrange-start">Move furniture</button>
-  <h3>Rug</h3><div class="type-toggle" id="rug-choices"></div>
+  <h3>Rug</h3><div class="type-toggle" id="rug-choices" data-look="rug"></div>
   <h3>Pageling</h3><div class="paint-row" data-look="worm"></div>
   <h3>Bow tie</h3><div class="paint-row" data-look="bowtie"></div>
   <h3>Glasses</h3><div class="paint-row" data-look="frames"></div>
@@ -185,12 +194,14 @@
 <script src="js/config/text.js"></script>
 <script src="js/config/sky.js"></script>
 <script src="js/config/theme.js"></script>
+<script src="js/config/shop.js"></script>
 <script src="js/state.js"></script>
 <script src="js/mood.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/toast.js"></script>
 <script src="js/books.js"></script>
 <script src="js/quota.js"></script>
+<script src="js/petals.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/reading.js"></script>
 <script src="js/logs.js"></script>
@@ -218,6 +229,7 @@
 <script src="js/room/scene.js"></script>
 <script src="js/events.js"></script>
 <script src="js/room/ui.js"></script>
+<script src="js/room/decor.js"></script>
 <script src="js/room/arrange.js"></script>
 <script src="js/sync/config.js"></script>
 <script src="js/sync/merge.js"></script>

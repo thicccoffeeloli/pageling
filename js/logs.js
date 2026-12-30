@@ -28,6 +28,7 @@ function saveLogEdit(id) {
   const pages = parseInt(input ? input.value : '');
   if (!pages || pages < 1) { toast('Enter a page count of 1 or more'); return; }
   adjustBookPages(log.bookId, pages - log.pages);
+  fixPetals(log.date, pages - log.pages);
   log.pages = pages;
   editingLogId = null;
   afterLogChange(log);
@@ -39,6 +40,7 @@ function deleteLog(id) {
   if (!log) return;
   S.logs = S.logs.filter(l => l.id !== id);
   adjustBookPages(log.bookId, -log.pages);
+  fixPetals(log.date, -log.pages);
   editingLogId = null;
   afterLogChange(log);
   toast('Log entry deleted');

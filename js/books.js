@@ -121,7 +121,7 @@ function saveBook() {
     book.colorIdx = newBookColor;
     S.logs.forEach(l => { if (l.bookId === book.id) l.bookTitle = title; });   // keep the reading log in step
   } else {
-    book = { id: Date.now().toString(), title, author, totalPages, pagesRead, type: newBookType, done: false, colorIdx: newBookColor };
+    book = { id: uniqueId(), title, author, totalPages, pagesRead, type: newBookType, done: false, colorIdx: newBookColor };
     S.books.push(book);
     S.activeBookId = book.id;
   }
@@ -139,7 +139,7 @@ function saveBook() {
   if (!wasDone && !book.done) {
     const delta = book.pagesRead - prevPagesRead;
     if (delta > 0) {
-      S.logs.push({ id: Date.now().toString(), date: today(), bookId: book.id, bookTitle: title, pages: delta });
+      S.logs.push({ id: uniqueId(), date: today(), bookId: book.id, bookTitle: title, pages: delta, ...(editingBookId ? {} : { catchUp: true }) });
       queuePageFlips(Math.min(6, Math.max(1, Math.ceil(delta / 10))));
       feedIfQuotaMet();
     }
@@ -183,7 +183,7 @@ function finishBook(bookId) {
   const delta = book.totalPages - (book.pagesRead || 0);
   book.pagesBeforeFinish = book.pagesRead || 0;      // so "Mark unfinished" can put it back
   if (delta > 0) {
-    book.finishLogId = Date.now().toString();
+    book.finishLogId = uniqueId();
     S.logs.push({ id: book.finishLogId, date: today(), bookId: book.id, bookTitle: book.title, pages: delta });
     queuePageFlips(Math.min(6, Math.max(1, Math.ceil(delta / 10))));
   }
@@ -298,8 +298,8 @@ function pagesReadBeforeToday(book) {
 // whatever you'd already logged — the SAME live number that makes effectiveDailyGoal() correctly
 // responsive elsewhere becomes a moving target here, trivially easy to "meet". effectiveDailyGoal() is
 // the number to show the user; this one is only for the met-or-not check.
-function feedTargetToday(book) {
-  if (book.type !== 'urgent' || book.done) return 0;
+function feedTargetToday(book) { return book.type !== 'urgent' || book.done ? 0 : startOfDayTarget(book); }
+function startOfDayTarget(book) {
   if (!book.deadline) return book.dailyGoal || 0;
   return Math.max(book.dailyGoal || 0, paceFor(book.totalPages - pagesReadBeforeToday(book), daysUntilDeadline(book)));
 }

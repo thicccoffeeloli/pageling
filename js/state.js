@@ -16,7 +16,9 @@ function defaultState() {
     logMode: 'delta',       // 'delta' = "pages read" (this session), 'page' = "up to page" (absolute) — see reading.js
     books: [],
     chest: [],              // books put on hold (see putInChest in books.js). Out of S.books, so no goals or hunger from them
-    logs: [],        // {id, date, bookId, bookTitle, pages}
+    logs: [],        // {id, date, bookId, bookTitle, pages, catchUp?}   catchUp = pages read before the book was added
+    petalDays: {},   // petals earned per day (see petals.js)
+    owned: {},       // what was bought with them, and for how much (see room/decor.js)
     activeBookId: null,
   };
 }
@@ -29,11 +31,13 @@ let S = (() => {
   return defaultState();
 })();
 
-function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }
+function save() { countPetals(); localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }
 // Dates are 'YYYY-MM-DD' strings in YOUR local time zone (not UTC).
 function localDate(d = new Date()) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+// The time, plus three random digits, so two devices logging at the very same moment don't get the same id.
+function uniqueId() { return Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }
 function today() { return localDate(); }
 function thisMonth() { return today().slice(0, 7); }
 function addDays(dateStr, n) {                                   // '2026-09-21', -1  ->  '2026-09-20'

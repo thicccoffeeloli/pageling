@@ -48,7 +48,8 @@ function logReading() {
   const pages = upTo - current;
   if (pages <= 0) { toast(`You're already at page ${current} of "${book.title}"`); return; }
 
-  S.logs.push({ id: Date.now().toString(), date: today(), bookId, bookTitle: book.title, pages });
+  const petalsBefore = petalsToday();
+  S.logs.push({ id: uniqueId(), date: today(), bookId, bookTitle: book.title, pages });
   book.pagesRead = (book.pagesRead || 0) + pages;
   S.activeBookId = bookId;
   queuePageFlips(Math.min(6, Math.max(1, Math.ceil(pages / 10))));   // she flips through what you just read
@@ -58,5 +59,6 @@ function logReading() {
   document.getElementById('log-pages').value = '';
   save();
   render();
-  toast(`Pageling munched ${pages} pages 📖`);
+  const earned = petalsToday() - petalsBefore;
+  toast(`Pageling munched ${pages} pages 📖` + (earned > 0 ? ` You earned ${petalWord(earned)} 🌸` : ''));
 }

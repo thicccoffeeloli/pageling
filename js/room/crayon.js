@@ -4,7 +4,7 @@
    Depends on: pixel/engine (lerpCol)
 ══════════════════════════════════════════════ */
 
-const HAND_FONT = '"Patrick Hand", "Comic Sans MS", sans-serif';
+const HAND_FONT = '"Our Hand", "Patrick Hand", "Comic Sans MS", sans-serif';
 let _g = null, _rand = Math.random;
 
 // Same seed = same wobble, so a thing doesn't change shape each time it's redrawn.

@@ -51,7 +51,8 @@ function savedShift(id) {
 }
 function shiftOf(id) {
   if (_drag && _drag.id === id) return _drag.at;
-  const own = savedShift(id), { on } = FURNITURE[id];
+  const own = savedShift(id), { on, home } = FURNITURE[id];
+  if (!own && home && roomOf(id) === 'living') return keepInRoom(id, home);
   if (!own) return on ? keepInRoom(id, shiftOf(on)) : [0, 0];               // never moved: stays with what it started on
   if (_drag && _drag.riders.includes(id)) return keepInRoom(id, [0, 1].map(k => own[k] + _drag.at[k] - _drag.from[k]));
   return own;

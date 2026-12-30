@@ -18,7 +18,7 @@ function writeLocal() {
   if (_base) localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(_base)); else localStorage.removeItem(SYNC_BASE_KEY);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
 }
-save = function () { writeLocal(); queueSync(); };
+save = function () { countPetals(); writeLocal(); queueSync(); };
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -35,6 +35,7 @@ function adoptState(next) {
   S = { ...defaultState(), ...copyState(next) };
   checkHunger();
   if (!isHibernating() && S.logs.some(l => l.date === today())) feedIfQuotaMet();   // both devices' pages together may meet today's goal
+  countPetals();
   writeLocal();
   render();
 }

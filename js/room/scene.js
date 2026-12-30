@@ -34,11 +34,12 @@ function renderScene() {
 
   const t = Date.now() / 1000 % 1e5, party = isCelebrating(), asleep = !party && isHibernating(), mood = party ? 'happy' : S.mood;
   const active = S.books.find(b => b.id === S.activeBookId && !b.done);
-  if (getSkyForHour(now.getHours() + now.getMinutes() / 60).showStars) STARS.forEach(([dx, dy], i) => {
+  if (_here === 'living' && getSkyForHour(now.getHours() + now.getMinutes() / 60).showStars) STARS.forEach(([dx, dy], i) => {
     const r = 9 + Math.sin(t * 2 + i * 1.9) * 4, [sx, sy] = shiftOf('window'), x = (RL.win.x + sx) * 10 + dx, y = (RL.win.y + sy) * 10 + dy;
     if (inFrontOfWindow(x / 10, y / 10)) return;
     stroke([[x - r, y], [x + r, y]], '#fff6c8', 4.5); stroke([[x, y - r], [x, y + r]], '#fff6c8', 4.5);
   });
+  if (_here === 'gallery') { standingDecor().map(o => ({ ...o, feet: o.feet + shiftOf(o.id)[1] })).sort((a, b) => a.feet - b.feet).forEach(o => atFurniture(o.id, o.draw)); return; }
   atFurniture('ledge', () => drawSheep(t)); atFurniture('gauge', () => drawNeedle(mood, t));
 
   updatePet();
@@ -52,11 +53,12 @@ function renderScene() {
     { id: 'sofa', feet: 180.04, draw: () => {
       const book = active && !isHibernating(), dropped = mood === 'withering';
       if (book && !dropped) drawHeldBook(active, mood, t);
-      drawWorm(mood, t, { party, asleep });
+      if (asleep) drawHibernatingSign(t); else drawWorm(mood, t, { party });
       if (book && dropped) drawHeldBook(active, mood, t);
     } },
     { id: 'bowl', feet: bowl.baseY, draw: drawBowl },
     { id: 'bottle', feet: 187, draw: drawBottle },
+    ...standingDecor(),
     { feet: petOnSofa ? 180 + shiftOf('sofa')[1] + 0.05 : _pet.y, draw: () => drawPetNow(party, t) },
   ].map(o => ({ ...o, feet: o.feet + (o.id ? shiftOf(o.id)[1] : 0) })).concat(smallThings()).sort((a, b) => a.feet - b.feet)
     .forEach(o => { if (o.id) atFurniture(o.id, o.draw); else o.draw(); });
@@ -73,7 +75,7 @@ function smallThings() {
 
 // Is something hanging over this bit of the window?
 function inFrontOfWindow(x, y) {
-  return Object.keys(FURNITURE).some(id => { if (id === 'window' || FURNITURE[id].floor || FURNITURE[id].loose) return false; const [ax, ay, w, h] = areaOf(id); return x > ax && x < ax + w && y > ay && y < ay + h; });
+  return Object.keys(FURNITURE).some(id => { if (id === 'window' || !inRoom(id) || FURNITURE[id].floor || FURNITURE[id].loose) return false; const [ax, ay, w, h] = areaOf(id); return x > ax && x < ax + w && y > ay && y < ay + h; });
 }
 
 function drawTea(t, party) {
@@ -103,6 +105,6 @@ function drawParty() {
   });
   put(sticker('banner', [-560, -140, 1120, 290], () => {
     shape(poly([[-520, -92], [520, -108], [528, 100], [-512, 110]], 60), '#fff3c4', { ink: '#c0392b', w: 13, gap: 24, strong: 0.5 });
-    write('Book done!', 0, -38, 120, '#e0403a'); writeFit(_celebration.title, 0, 56, 78, 940, '#3f7a34');
+    write('Book done!', 0, -26, 98, '#e0403a'); writeFit(_celebration.title, 0, 58, 70, 940, '#3f7a34');
   }, _celebration.title), 900, 400, { turn: Math.sin(Date.now() / 500) * 0.015 });
 }

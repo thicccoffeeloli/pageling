@@ -49,12 +49,12 @@ const HOTSPOTS = [                       // back to front, like the drawing, so 
   ['Deadlines',          around(RL.due, 1), () => openSheet('due'), 'due'],
   ['Streak',             around(RL.flame, 1), () => toast(streakMessage()), 'flame'],
   ['Mood and daily goal', [RL.gauge.x - 18, RL.gauge.y - 19, 36, 22], () => openSheet('mood'), 'gauge'],
-  ['Talk to Pageling',   [63, 96, 57, 64], () => { if (isCelebrating()) stopCelebration(); else wormSpeech(isHibernating() ? 'asleep' : S.mood); }, 'sofa'],
+  ['Talk to Pageling',   [63, 96, 57, 64], () => { if (isCelebrating()) stopCelebration(); else if (isHibernating()) openSheet('rest'); else wormSpeech(S.mood); }, 'sofa'],
 ];
 const placeOver = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / PW * 100 + '%', top: y / PH * 100 + '%', width: w / PW * 100 + '%', height: h / PH * 100 + '%' });
 const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {
   const b = document.createElement('button');
-  b.className = 'hotspot'; b.title = label; b.setAttribute('aria-label', label);
+  b.className = 'hotspot living-only'; b.title = label; b.setAttribute('aria-label', label);
   b.addEventListener('click', act);
   $('stage').insertBefore(b, $('handles'));
   return { b, area, id };
@@ -62,10 +62,19 @@ const _spotButtons = HOTSPOTS.map(([label, area, act, id]) => {
 
 // Everything laid over the drawing follows the furniture.
 const COVER = [58.8, 148.5, 14.4, 14];                        // the front cover of her book
+// Long titles get smaller letters, so they stay on the cover.
+function fitCoverTitle() {
+  const el = $('cover-title');
+  for (let fit = 1; fit > 0.45; fit -= 0.08) {
+    el.style.setProperty('--fit', fit);
+    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) break;
+  }
+}
 function placeOverlays() {
   _spotButtons.forEach(({ b, area: [x, y, w, h], id }) => { const [dx, dy] = shiftOf(id); placeOver(b, [x + dx, y + dy, w, h]); });
   if (typeof _handles !== 'undefined') Object.entries(_handles).forEach(([id, el]) => {
     const [x, y, w, h] = areaOf(id), px = Math.max(0, 14 - w) / 2, py = Math.max(0, 14 - h) / 2;     // small things get a finger-sized handle
+    el.hidden = !inRoom(id);
     placeOver(el, [x - px, y - py, w + px * 2, h + py * 2]);
   });
   const [dx, dy] = shiftOf('sofa'), [x, y, w, h] = COVER;
@@ -78,6 +87,7 @@ function placeOverlays() {
     return ay + ah > 181 + dy && ax < x + dx + w && ax + aw > x + dx && ay < y + dy + h && ay + ah > y + dy;
   });
   $('cover-title').classList.toggle('behind', inFront);
+  fitCoverTitle();
 }
 
 /* ── HOVER INFO ── mouse only: on a phone, tapping a shelf lists the same details */
@@ -87,6 +97,7 @@ bookTip.className = 'book-tip';
 document.body.appendChild(bookTip);
 
 function bookUnder(e) {
+  if (_here !== 'living') return null;
   const r = $('stage').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH;
   const inside = ([ax, ay, w, h], id) => { const [dx, dy] = shiftOf(id); return x >= ax + dx && x < ax + dx + w && y >= ay + dy && y < ay + dy + h; };
   const held = S.books.find(b => b.id === S.activeBookId && !b.done);
@@ -120,7 +131,7 @@ function streakMessage() {
 let _speechBubble = null, _speechTimer;
 function drawSpeechBubble() {}
 function wormSpeech(mood) {
-  const lines = mood === 'asleep' ? ['Zzz... just five more pages...', 'Zzz... chapter ten...'] : WORM_SPEECH[mood] || WORM_SPEECH.happy;
+  const lines = WORM_SPEECH[mood] || WORM_SPEECH.happy;
   $('speech').textContent = lines[Math.floor(Math.random() * lines.length)];
   $('speech').classList.add('show');
   clearTimeout(_speechTimer);
@@ -144,7 +155,7 @@ document.addEventListener('click', e => {                    // removing a book 
   if (book && !confirm(`Remove "${book.title}"? This can't be undone.`)) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 const _startCelebration = startCelebration;                  // let her party be seen
-startCelebration = title => { closeSheets(); _startCelebration(title); };
+startCelebration = title => { goTo('living'); _startCelebration(title); };
 
 /* ── THE CHEST ── books on hold (the logic is in books.js) */
 BOOK_ACTIONS.shelve = putInChest;                            // the "Put away" button added to each reading book below
@@ -178,17 +189,16 @@ const TREASURES = [
 ];
 
 /* ── LOOKS ── */
-$('room-choices').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) setLook('room', b.dataset.room); });
-$('rug-choices').addEventListener('click', e => { const b = e.target.closest('[data-rug]'); if (b) setLook('rug', b.dataset.rug); });
-document.querySelectorAll('.paint-row').forEach(row => row.addEventListener('click', e => {
+document.querySelectorAll('[data-look]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('[data-value]'); if (b) setLook(row.dataset.look, b.dataset.value);
 }));
-
 function renderRoomPanels() {
   const L = look(), T = theme(), active = S.books.find(b => b.id === $('log-book-select').value && !b.done);
   $('book-progress').innerHTML = active
     ? `<span>Page ${active.pagesRead || 0} of ${active.totalPages}</span><span class="bar"><i style="width:${Math.min(100, (active.pagesRead || 0) / active.totalPages * 100)}%"></i></span>`
     : 'Tap the + by the Reading shelf to add a book.';
+  $('rest-line').textContent = isHibernating() && !S.hibernating ? 'She\'s hibernating because there\'s nothing to read for right now. She\'ll be back as soon as you add a book or set a daily goal.' : 'Going away? Pageling can sleep until you\'re back. She won\'t get hungrier, and your streak waits for you.';
+  $('hibernate-btn').classList.toggle('hidden', isHibernating() && !S.hibernating);
   $('fed-line').textContent = streakMessage().replace(/^\d+ day streak[.,] /, '').replace(/^./, c => c.toUpperCase());
 
   const held = S.books.find(b => b.id === S.activeBookId && !b.done);
@@ -196,8 +206,9 @@ function renderRoomPanels() {
   $('cover-title').classList.toggle('hidden', !held || isHibernating() || S.mood === 'withering');
 
   $('room-choices').innerHTML = Object.entries(ROOM_THEMES).map(([id, r]) =>
-    `<button class="choice" data-room="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="background:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
-  $('rug-choices').innerHTML = Object.entries(RUGS).map(([id, name]) => `<button class="type-btn${id === L.rug ? ' selected' : ''}" data-rug="${id}" aria-pressed="${id === L.rug}">${name}</button>`).join('');
+    `<button class="choice" data-value="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="background:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
+  $('rug-choices').innerHTML = Object.entries(RUGS).map(([id, name]) => `<button class="type-btn${id === L.rug ? ' selected' : ''}" data-value="${id}" aria-pressed="${id === L.rug}">${name}</button>`).join('');
+  renderDecor();
   document.querySelectorAll('.paint-row').forEach(row => {
     const key = row.dataset.look, set = key === 'worm' ? WORM_SKINS : ACCENTS;
     row.innerHTML = Object.entries(set).map(([id, c]) =>
@@ -216,8 +227,8 @@ function renderRoomPanels() {
 // Add the room's own parts to the shared render(), keeping keyboard focus on the choice just pressed.
 const _baseRender = render;
 render = function () {
-  const f = document.activeElement, keep = f && f.closest('.paint-row, #room-choices, #rug-choices');
-  const sel = keep && (f.dataset.room ? `[data-room="${f.dataset.room}"]` : f.dataset.rug ? `[data-rug="${f.dataset.rug}"]` : `[data-value="${f.dataset.value}"]`);
+  const f = document.activeElement, keep = f && f.closest('[data-look], #decor-list');
+  const sel = keep && (f.dataset.decor ? `[data-decor="${f.dataset.decor}"]` + (f.dataset.room === undefined ? '' : `[data-room="${f.dataset.room}"]`) : `[data-value="${f.dataset.value}"]`);
   _roomVersion++;
   _baseRender();
   renderDeadlines();
@@ -245,7 +256,7 @@ addEventListener('resize', () => {                           // ignore height-on
 _fitWidth = innerWidth; fitRoom();
 
 // The signs in the room are written in the handwriting font, so repaint once it has loaded.
-document.fonts?.load('60px "Patrick Hand"').then(() => { _stickers.clear(); _roomVersion++; });
+if (document.fonts) Promise.allSettled(['Our Hand', 'Patrick Hand'].map(f => document.fonts.load(`60px "${f}"`))).then(() => { _stickers.clear(); _roomVersion++; fitCoverTitle(); });
 
 // Felt for the pinboard: lots of tiny fibres, see-through, so the colour comes from the room (--felt).
 (function () {
