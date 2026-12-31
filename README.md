@@ -116,6 +116,7 @@ The app itself: hand-drawn, and made to fit both a phone and a laptop.
 | Order things are drawn in, the tea and cake, the party, animation speed | `js/room/scene.js` |
 | Card, sheets, spacing | `css/room.css` |
 | The handwriting font | `fonts/handwriting.woff` (our own handwriting, enlarged by a quarter and set a little closer); used through `--hand` in `css/room.css` and `HAND_FONT` in `js/room/crayon.js` |
+| The neater font for small text | `fonts/print.woff` and `print-bold.woff` (traced from our own letter sheet); used through `--print` in `css/room.css` |
 
 - The look is saved in `S.look`. Badges (in Stats) are worked out from the reading log and streak; nothing extra is saved.
 - **Petals:** once every goal for today is met, each page past them is a petal. `S.petalDays` keeps the petals of each day and

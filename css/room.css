@@ -1,16 +1,20 @@
 /* ══════════════ THE NEW ROOM (room.html) ══════════════ */
 /* Our own handwriting. Patrick Hand fills in the few characters it doesn't have. */
 @font-face { font-family: 'Our Hand'; src: url('../fonts/handwriting.woff') format('woff'); font-display: swap; }
+/* Our neater writing, for everything that has to be easy to read. */
+@font-face { font-family: 'Our Print'; src: url('../fonts/print.woff') format('woff'); size-adjust: 107%; font-display: swap; }
+@font-face { font-family: 'Our Print'; font-weight: 700; src: url('../fonts/print-bold.woff') format('woff'); size-adjust: 107%; font-display: swap; }
 :root {
   --ink: #5a3420;  --paper: #fffaec;  --paper-2: #f6e6c2;  --soft: #85593a;
   --amber: #ffc94a; --green: #3f7d32; --red: #c02a22;
   --wood: #c98a50; --felt: #a9cdb0;
   --hand: 'Our Hand', 'Patrick Hand', 'Comic Sans MS', sans-serif;
+  --print: 'Our Print', 'Patrick Hand', 'Comic Sans MS', sans-serif;
   --round: 10px;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: #f3d3a4; }
-body { font: 400 16px/1.45 'DM Sans', sans-serif; color: var(--ink); min-height: 100dvh; display: flex; justify-content: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body { font: 400 16px/1.45 var(--print); color: var(--ink); min-height: 100dvh; display: flex; justify-content: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .hidden { display: none !important; }
@@ -78,7 +82,7 @@ button { cursor: pointer; }
 
 /* petals to spend: a little tag on the side of the Rooms note */
 .board-notes [data-sheet=rooms] { z-index: 1; }
-.petal-badge { position: absolute; right: -11px; top: 11px; padding: 1px 6px; background: #ffe0ea; border: 2px solid var(--ink); border-radius: 10px; font: 700 .68rem/1.2 'DM Sans', sans-serif; white-space: nowrap; }
+.petal-badge { position: absolute; right: -11px; top: 11px; padding: 1px 6px; background: #ffe0ea; border: 2px solid var(--ink); border-radius: 10px; font: 700 .68rem/1.2 var(--print); white-space: nowrap; }
 
 /* very small phones: the notes go in a row under the card */
 @media (max-width: 370px) { .board { grid-template-columns: minmax(0, 1fr); } .board-notes { grid-template-columns: repeat(3, 72px); justify-content: center; gap: 12px 18px; } }
@@ -217,7 +221,7 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 
 .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat-box { border-radius: var(--round); background: #fff; padding: 10px 4px; text-align: center; }
-.stat-num { font: 700 1.5rem/1.2 'DM Sans', sans-serif; color: var(--red); } .stat-label { font-size: .78rem; color: var(--soft); }
+.stat-num { font: 700 1.5rem/1.2 var(--print); color: var(--red); } .stat-label { font-size: .78rem; color: var(--soft); }
 
 .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: .85rem; }
@@ -239,11 +243,11 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 
 /* ── rooms, shop and gallery ── */
 .petal { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; overflow: hidden; text-indent: 3em; white-space: nowrap; background: url('../art/ui/petal.webp') center / contain no-repeat; }
-#petal-count { font: 700 1rem 'DM Sans', sans-serif; margin-left: 6px; }
-.choice small { font: 400 .85rem 'DM Sans', sans-serif; color: var(--soft); } .choice:disabled { opacity: .7; cursor: default; }
+#petal-count { font: 700 1rem var(--print); margin-left: 6px; }
+.choice small { font: 400 .85rem var(--print); color: var(--soft); } .choice:disabled { opacity: .7; cursor: default; }
 .decor-list { display: grid; gap: 8px; }
 .decor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px; background: #fff; border: 2px solid var(--paper-2); border-radius: var(--round); }
-.decor canvas { width: 46px; height: 46px; } .decor b { flex: 1 1 120px; font: 400 1.15rem/1.1 var(--hand); } .decor .btn { font: 700 .9rem 'DM Sans', sans-serif; }
+.decor canvas { width: 46px; height: 46px; } .decor b { flex: 1 1 120px; font: 400 1.15rem/1.1 var(--hand); } .decor .btn { font: 700 .9rem var(--print); }
 :is(.decor, #gender-choices) .type-btn:nth-child(2) { border-radius: 0; } .decor .type-toggle { margin-left: auto; }
 .in-gallery .living-only { display: none; }
 .gallery-buttons, .arranging .gallery-buttons { display: none; }
@@ -259,7 +263,7 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 #reading-list .book-badge { position: absolute; top: 8px; right: 8px; }
 #reading-list .book-title { padding-right: 64px; }
 #reading-list .book-actions .btn { padding-inline: 10px; }
-#treasure-count { font: 700 .95rem 'DM Sans', sans-serif; }
+#treasure-count { font: 700 .95rem var(--print); }
 
 /* ── sync ── */
 .sync-form { display: grid; gap: 10px; margin-top: 12px; }
