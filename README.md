@@ -30,6 +30,7 @@ Or just open `room.html` in a browser (`index.html` only sends you there). No bu
 | The sky colours across the day (sunrise, sunset…) | `js/config/sky.js` |
 | Which colour a book gets (palette, or its own) | `bookColor`, `pickBookColor` in `js/books.js` |
 | The chinchilla: her day (eat / drink / sleep / sofa), where she can walk and where she stands | `js/room/pet.js` |
+| When the chinchilla is away (while the worm hibernates) | `_pet = null` in `js/room/scene.js` |
 | The page-turning animation (how often, how fast) | `js/room/page-flip.js` |
 | Deadline pace maths (`effectiveDailyGoal`, `pagesBehindSchedule`, `catchUpPace`) | `js/books.js` |
 

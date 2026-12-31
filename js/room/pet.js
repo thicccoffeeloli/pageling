@@ -2,6 +2,7 @@
    PET — the little chinchilla. She has a day of her own: wandering the floor, eating her greens,
    having a drink, sleeping in her bed, and hopping up onto the sofa to sit or nap.
    Every time you open the app she starts somewhere random (maybe fast asleep).
+   While the worm hibernates she's away, with someone who can look after her (room/scene.js).
    How she looks is in room/draw-pet.js. When her things are moved, room/furniture.js moves her spots along.
 ══════════════════════════════════════════════ */
 

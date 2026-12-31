@@ -110,6 +110,7 @@ Almost everything else you can press works the same way: find the button in `eve
 - **Hungry** = a whole day went by without being fed. Each missed day is one step: happy, hungry, starving, withering.
   Feeding her brings her back one step a day.
 - **Asleep** = you pressed Hibernate, or there is nothing to read. Asleep, she doesn't get hungrier.
+  The chinchilla stays with someone else until she wakes up.
   After a break of 3 days or more without opening the app she wakes up happy; after less, she wakes up as she was.
 - **Petals** = pages past today's goal. Your balance is never saved as a number. It's worked out each time from what you
   earned and what you bought, so it can't get out of step.

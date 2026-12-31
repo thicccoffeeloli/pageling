@@ -68,8 +68,9 @@ function renderScene() {
   if (_here === 'gallery') { paintStandingDecor(); return; }
   atFurniture('ledge', () => drawSheep()); atFurniture('gauge', () => drawNeedle(mood, t));
 
-  updatePet();
-  const petOnSofa = ['couch', 'hopUp', 'hopDown'].includes(_pet.mode);
+  // While the worm hibernates nobody can look after the chinchilla, so she stays with someone else. She comes back when the worm wakes up.
+  if (asleep) _pet = null; else updatePet();
+  const petOnSofa = _pet && ['couch', 'hopUp', 'hopDown'].includes(_pet.mode);
   const T = theme(), room = look().room;
   // everything standing on the floor, furthest back first. feet = the row it stands on.
   [
@@ -84,7 +85,7 @@ function renderScene() {
     { id: 'bowl', feet: 187.4, draw: drawBowl },
     { id: 'bottle', feet: 187, draw: drawBottle },
     ...standingDecor(),
-    { feet: petOnSofa ? 180 + shiftOf('sofa')[1] + 0.05 : _pet.y, draw: () => drawPetNow(party, t) },
+    ...(_pet ? [{ feet: petOnSofa ? 180 + shiftOf('sofa')[1] + 0.05 : _pet.y, draw: () => drawPetNow(party, t) }] : []),
   ].map(o => ({ ...o, feet: o.feet + (o.id ? shiftOf(o.id)[1] : 0) })).concat(smallThings()).sort((a, b) => a.feet - b.feet)
     .forEach(o => { if (o.id) atFurniture(o.id, o.draw); else o.draw(); });
   if (asleep) dimTheRoom();
