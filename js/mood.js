@@ -57,8 +57,8 @@ function noteHibernateVisit() {
   S.hibernateDays = [...S.hibernateDays, today()].sort();
   return true;
 }
-// Was the app left alone for more than REAL_BREAK_DAYS in a row during this hibernation?
+// Was the app left alone for REAL_BREAK_DAYS or more in a row during this hibernation?
 function wasRealBreak() {
   const days = [...S.hibernateDays, today()];
-  return days.some((d, i) => i > 0 && daysBetween(days[i - 1], d) > REAL_BREAK_DAYS);
+  return days.some((d, i) => i > 0 && daysBetween(days[i - 1], d) >= REAL_BREAK_DAYS);
 }

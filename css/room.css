@@ -320,7 +320,7 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 
 /* ── DRAWN SHAPES ── their line, circle, arrows, dashes, books and wood in place of plain ones. Also last, for the same reason.
    Lines that need a colour are a coloured box cut out with their line (--line-across and --line-down, in css/shapes.css). */
-:root { --shading: url('../art/ui/shading.webp') center / cover; --ring: url('../art/ui/ring.webp') center / 100% 100% no-repeat border-box; --dashes: url('../art/ui/dashes.webp') 8 / 8px; }
+:root { --shading: url('../art/ui/shading.webp') center / cover; --ring: url('../art/ui/ring.webp') center / 100% 100% no-repeat border-box; --dashes: url('../art/ui/dashes.webp') 8 / 4px; }
 /* the coloured bar beside a book */
 .book-swatch { width: 11px; min-height: 40px; -webkit-mask: var(--line-down) center / 100% 100% no-repeat; mask: var(--line-down) center / 100% 100% no-repeat; }
 /* how far you've read */
@@ -362,9 +362,17 @@ input[type=date]::-webkit-calendar-picker-indicator { width: 22px; height: 22px;
 .gallery-picture::after { content: ''; position: absolute; inset: -12px; pointer-events: none; border: 0 solid #0000; border-image: url('../art/ui/wood.webp') 44 / 14px stretch; }
 /* moving things: dashes round what can be moved, yellow round what's being moved */
 .handle { border: 0 solid #0000; border-image: var(--dashes) round; outline: 0; } .handle.held { border-image: url('../art/ui/frame-amber-long.webp') 24 / 11px stretch; }
-.arranging :is(.board-notes button, .card-shadow) { outline: 0; border: 0 solid #0000; border-image: var(--dashes) / 7px round; }
+.arranging :is(.board-notes button, .card-shadow) { outline: 0; border: 0 solid #0000; border-image: var(--dashes) / 5px round; }
 .arranging :is(.board-notes button, .card-shadow).held { outline: 0; border-image: url('../art/ui/frame-amber-long.webp') 24 / 11px / 7px stretch; }
 .tour-ring { border-color: #0000; border-image: url('../art/ui/frame-amber-long.webp') 24 / 13px stretch; }
 /* the bar for scrolling a long list */
 ::-webkit-scrollbar { width: 14px; } ::-webkit-scrollbar-track { background: none; } ::-webkit-scrollbar-button { display: none; }
 ::-webkit-scrollbar-thumb { background: url('../art/ui/line-down.webp') center / 11px 100% no-repeat; }
+
+/* ── the hibernation card: a small question that opens to say more ── */
+#rest-line, #rest-how { white-space: pre-line; }
+#rest-more { margin-top: 10px; font-size: .85rem; color: var(--soft); }
+#rest-more summary { display: flex; align-items: center; gap: 7px; width: fit-content; min-height: 36px; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+#rest-more summary::-webkit-details-marker { display: none; }
+#rest-more summary::after { content: ''; width: 15px; height: 10px; background: url('../art/ui/down.webp') center / contain no-repeat; }
+#rest-more[open] summary::after { transform: scaleY(-1); }

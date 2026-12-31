@@ -5,7 +5,7 @@
 ══════════════════════════════════════════════ */
 
 /* ── SHEETS ── */
-function openSheet(name) { const d = $('sheet-' + name); if (!d.open) d.showModal(); }
+function openSheet(name) { if (name === 'rest') $('rest-more').open = false; const d = $('sheet-' + name); if (!d.open) d.showModal(); }
 function closeSheets() { document.querySelectorAll('dialog.sheet[open]').forEach(d => d.close()); }
 
 document.querySelectorAll('dialog.sheet').forEach(d => {
@@ -249,7 +249,11 @@ function renderRoomPanels() {
   $('book-progress').innerHTML = active
     ? `<span>Page ${active.pagesRead || 0} of ${active.totalPages}</span><span class="bar"><i style="width:${Math.min(100, (active.pagesRead || 0) / active.totalPages * 100)}%"></i></span>`
     : 'Tap the + by the Reading shelf to add a book.';
-  $('rest-line').textContent = isHibernating() && !S.hibernating ? `${wormName()} is hibernating because there's nothing to read for right now. ${startCase(pronouns().they)}'ll be back as soon as you add a book or set a daily goal.` : `Going away? ${wormName()} can sleep until you're back. ${startCase(pronouns().they)} won't get hungrier, and your streak waits for you. If you stay away for more than ${REAL_BREAK_DAYS} days, ${pronouns().they}'ll wake up happy. After a shorter nap, ${pronouns().they}'ll be just as ${pronouns().they} ${pronouns() === GENDERS.they ? 'were' : 'was'}.`;
+  const { they } = pronouns(), They = startCase(they), idle = isHibernating() && !S.hibernating;          // idle: asleep because there's nothing to read for
+  $('rest-line').textContent = idle ? `${wormName()} is hibernating because there's nothing to read for right now. ${They}'ll be back as soon as you add a book or set a daily goal.`
+    : `Travelling or have a major event?\n${wormName()} can sleep until you're back.\nThis means ${they} won't get hungrier and you won't lose your streak.`;
+  $('rest-how').textContent = `If you stay away for ${REAL_BREAK_DAYS}+ days, ${they}'ll wake up happy.\nOtherwise, ${they} will remain the same after a shorter nap.`;
+  $('rest-more').classList.toggle('hidden', idle);
   $('hibernate-btn').classList.toggle('hidden', isHibernating() && !S.hibernating);
   $('fed-line').textContent = streakMessage().replace(/^\d+ day streak[.,] /, '').replace(/^./, c => c.toUpperCase());
 
