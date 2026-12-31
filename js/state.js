@@ -41,6 +41,7 @@ function localDate(d = new Date()) {
 // The time, plus three random digits, so two devices logging at the very same moment don't get the same id.
 function uniqueId() { return Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }
 function today() { return localDate(); }
+function logsToday() { const day = today(); return S.logs.filter(l => l.date === day); }
 function thisMonth() { return today().slice(0, 7); }
 function addDays(dateStr, n) {                                   // '2026-09-21', -1  ->  '2026-09-20'
   const d = new Date(dateStr + 'T00:00:00Z');

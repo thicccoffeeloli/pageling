@@ -76,7 +76,7 @@ function renderCalendarGrid() {
       if (dateStr < today()) cell.classList.add('overdue');
       cell.title = due.map(b => b.title).join(', ');                    // native tooltip — good enough here
     }
-    cell.innerHTML = `<span class="cal-day-num">${d}</span>` + (due.length ? '<span class="cal-dot"></span>' : '');
+    cell.innerHTML = `<span class="cal-day-num">${d}</span>`;
     grid.appendChild(cell);
   }
 }

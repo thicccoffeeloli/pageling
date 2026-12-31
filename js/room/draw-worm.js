@@ -30,12 +30,14 @@ function drawWorm(mood, t, { party }) {
   _g.save(); _g.translate(0, WORM_UP + (party ? -Math.abs(Math.sin(t * 6)) * 45 : 0));
   const base = _g.getTransform();                               // where the sofa has been moved to
 
-  // body in thin upright strips, so the tail end can wag
+  // body: the front in one piece, then the tail end in thin upright strips, so it can wag
   const body = artLayer('body', tint), step = 4, W = body.cv.width, wag = low ? 3 : party ? 26 : 12;
-  for (let i = 0; i < W; i += step) {
+  const front = Math.floor(W * 0.55 / step) * step, left = Math.round(body.x * _artScale + base.e);
+  _g.setTransform(1, 0, 0, 1, 0, 0); _g.drawImage(body.cv, 0, 0, front, body.cv.height, left, body.y * _artScale + base.f, front, body.cv.height);
+  for (let i = front; i < W; i += step) {
     const u = Math.max(0, (i / W - 0.55) / 0.45);
-    const x = Math.round(body.x * _artScale + base.e) + i, y = (body.y + u * u * (Math.sin(t * (party ? 9 : 2.2)) * wag + low * 30)) * _artScale + base.f;
-    _g.setTransform(1, 0, 0, 1, 0, 0); _g.drawImage(body.cv, i, 0, step, body.cv.height, x, y, step, body.cv.height);
+    const x = left + i, y = (body.y + u * u * (Math.sin(t * (party ? 9 : 2.2)) * wag + low * 30)) * _artScale + base.f;
+    _g.drawImage(body.cv, i, 0, step, body.cv.height, x, y, step, body.cv.height);
   }
   _g.setTransform(base);
 

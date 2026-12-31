@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════
    TEST MODE — for trying out moods and such without touching the real save.
-   Hidden: tap the words "Feeding card" 5 times quickly and a small spanner appears in the room (5 more hides it).
+   Hidden: tap the words "Feeding card" 5 times quickly and a small cog appears in the room (5 more hides it).
    While testing, NOTHING is saved or synced: "Back to normal", or closing the page, brings the real save back.
    Depends on: everything in room.html, so it loads just before main.js
 ══════════════════════════════════════════════ */

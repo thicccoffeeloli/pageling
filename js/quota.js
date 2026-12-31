@@ -4,10 +4,10 @@
 ══════════════════════════════════════════════ */
 
 function todayPagesForBook(bookId) {
-  return S.logs.filter(l => l.date === today() && l.bookId === bookId).reduce((s,l) => s+l.pages, 0);
+  return logsToday().filter(l => l.bookId === bookId).reduce((s,l) => s+l.pages, 0);
 }
 function todayLeisurePages() {
-  return S.logs.filter(l => l.date === today()).reduce((acc, l) => {
+  return logsToday().reduce((acc, l) => {
     const b = S.books.find(b => b.id === l.bookId) || S.chest.find(b => b.id === l.bookId);   // pages still count if you then put the book away
     return (b && b.type === 'leisure') ? acc + l.pages : acc;
   }, 0);

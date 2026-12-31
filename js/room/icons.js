@@ -10,6 +10,6 @@ function drawIcon(id, draw) {
   _g = keep;
 }
 function drawRoomIcons() {
-  if (!_opened) return;
+  if (!_opened) return;                                      // the drawings aren't in yet: scene.js calls this again when they are
   Object.entries(DECOR).forEach(([id, { at: [, , w, h] }]) => { const k = 240 / Math.max(w, h); drawIcon('icon-art-' + id, () => { _g.translate(130 - w * k / 2, 130 - h * k / 2); _g.scale(k / 10, k / 10); drawDecor(id, [0, 0, w * 10, h * 10]); }); });
 }

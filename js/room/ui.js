@@ -292,7 +292,6 @@ render = function () {
   renderDeadlines();
   renderChest();
   renderRoomPanels();
-  drawRoomIcons();
   if (sel) keep.querySelector(sel)?.focus();
 };
 
@@ -320,7 +319,11 @@ addEventListener('resize', () => {                           // ignore height-on
 _fitWidth = innerWidth; fitRoom();
 
 // The signs in the room are written in the handwriting font, so repaint once it has loaded.
-if (document.fonts) Promise.allSettled(['Our Hand', 'Patrick Hand'].map(f => document.fonts.load(`60px "${f}"`))).then(() => { repaintEverything(); fitCoverTitle(); });
+// Patrick Hand has the few characters ours don't. It's asked for here, not in room.html, so the room never waits for the internet.
+const _spareFont = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap' });
+_spareFont.onload = () => document.fonts.load('60px "Patrick Hand"').then(repaintEverything);
+document.head.append(_spareFont);
+if (document.fonts) Promise.allSettled(['60px "Our Hand"', '16px "Our Print"', '700 16px "Our Print"'].map(f => document.fonts.load(f))).then(() => { repaintEverything(); fitCoverTitle(); });
 
 // Felt for the pinboard: lots of tiny fibres, see-through, so the colour comes from the room (--felt).
 (function () {

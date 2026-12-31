@@ -89,6 +89,7 @@ function goTo(room) {
   document.body.classList.toggle('in-gallery', _here === 'gallery');
   closeSheets(); render();
 }
+let _shopShows = '';
 function renderDecor() {
   const have = Math.max(0, petalBalance()), { goal, pages } = petalSums(), got = petalsToday();
   $('petal-badge').innerHTML = $('petal-count').innerHTML = PETAL + ' ' + have.toLocaleString();
@@ -98,12 +99,13 @@ function renderDecor() {
     : pages < goal ? `Today: ${pages} of ${goal} pages. Every page after that is a petal.`
     : quotaMet() ? 'Goal reached! Every page from here is a petal.' : 'Finish the goal for each book first. Then your extra pages become petals.';
   document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === _here));
-  $('decor-list').innerHTML = Object.entries(DECOR).map(([id, d]) => {
+  const list = Object.entries(DECOR).map(([id, d]) => {
     const mine = ownsDecor(id), at = placeOfDecor(id) || '';
     return `<div class="decor"><canvas id="icon-art-${id}"></canvas><b>${d.name}</b>` + (mine
       ? `<span class="type-toggle">${[['gallery', 'Gallery'], ['living', 'Living room'], ['', 'Away']].map(([r, n]) => `<button class="type-btn${r === at ? ' selected' : ''}" data-decor="${id}" data-room="${r}" aria-pressed="${r === at}" aria-label="${d.name}: ${n}">${n}</button>`).join('')}</span>`
       : `<button class="btn secondary" data-decor="${id}" data-buy aria-label="Buy ${d.name}, ${petalWord(decorPrice(id))}">${PETAL} ${decorPrice(id)}</button>`) + '</div>';
   }).join('');
+  if (list !== _shopShows) { $('decor-list').innerHTML = _shopShows = list; drawRoomIcons(); }      // only when something in it changed: the little pictures take a while
   $('gallery-empty').classList.toggle('hidden', _here !== 'gallery' || decorHere().length > 0);
   $('gallery-empty-2').classList.toggle('hidden', inThatRoom('gallery', decorHere).length > 0);
 }
@@ -113,4 +115,3 @@ $('decor-list').addEventListener('click', e => {
 });
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goTo(b.dataset.go)));
 ['gallery-move', 'rooms-move'].forEach(id => $(id).addEventListener('click', () => setArranging(true)));
-addEventListener('load', () => drawRoomIcons());              // the drawings are in: the little previews can be made
