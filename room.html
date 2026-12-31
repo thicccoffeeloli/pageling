@@ -67,6 +67,7 @@
       <button data-sheet="paint"><img src="art/ui/palette.webp" alt=""><span>Paint</span></button>
       <button data-sheet="sync" id="sync-button"><img src="art/ui/cloud.webp" alt=""><span>Sync</span></button>
       <button data-sheet="notes"><img src="art/ui/notepad.webp" alt=""><span>Notes</span></button>
+      <button data-sheet="settings"><img src="art/ui/cog.webp" alt=""><span>Settings</span></button>
     </nav>
   </div>
 </main>
@@ -101,7 +102,8 @@
       <div class="form-row"><label for="new-daily">Pages a day</label><input type="number" inputmode="numeric" id="new-daily" min="1" placeholder="e.g. 20"></div>
       <div class="form-row"><label for="new-deadline">Deadline</label><input type="date" id="new-deadline"></div>
     </div>
-    <div class="form-row"><span class="row-label">Colour</span><div class="color-picker" id="color-picker"></div></div>
+    <div class="form-row color-row"><span class="row-label">Colour</span><div class="color-choices"><div class="color-picker" id="color-picker"></div>
+      <label class="own-color" id="own-color"><input type="color" id="own-color-input"><i></i>Your own colour</label></div></div>
     <div class="form-actions">
       <button class="btn" id="confirm-add-btn">Add</button>
       <button class="btn secondary" id="cancel-add-btn">Cancel</button>
@@ -176,10 +178,19 @@
   <textarea id="notepad-text" maxlength="10000" placeholder="Reminders, books to find, anything..."></textarea>
 </dialog>
 
+<dialog class="sheet" id="sheet-settings"><h2>Settings</h2>
+  <button class="btn secondary wide" data-sheet="worm">Name and gender</button>
+  <button class="btn secondary wide" data-sheet="mood">Daily goal</button>
+  <button class="btn secondary wide" data-sheet="sync">Sync and backup</button>
+  <button class="btn secondary wide" id="settings-tour">Show me around</button>
+</dialog>
+
 <dialog class="sheet" id="sheet-paint"><h2>Paint</h2>
   <h3>Room</h3><div class="choice-grid" id="room-choices" data-look="room"></div>
   <button class="btn wide" id="arrange-start">Move things</button>
   <h3>Rug</h3><div class="type-toggle" id="rug-choices" data-look="rug"></div>
+  <h3>Books</h3><div class="choice-grid book-choices" id="book-choices" data-look="books"></div>
+  <p class="sheet-note">This recolours all your books, except ones you gave their own colour. To do that, edit the book.</p>
   <h3>Window view</h3>
   <div class="form-actions"><button class="btn secondary" id="view-pick">Use a picture</button><button class="btn secondary" id="view-clear">Back to the hills</button></div>
   <input type="file" id="view-file" accept="image/*" class="hidden" aria-label="Picture for the window view">

@@ -22,12 +22,12 @@ The original single-file version (`../bookworm_tamagotchi.html`) is untouched.
 
 | I want to change… | File |
 |---|---|
-| Colours given to new books | `js/config/palette.js` |
+| Book colours: the palettes (12 colours each), or add another | `BOOK_PALETTES` in `js/config/palette.js` |
 | What the worm says, mood labels, the "Book done!" banner | `js/config/text.js` |
 | The tutorial: what she says and points at | `TOUR` in `js/config/text.js` (how it works: `js/room/tour.js`) |
 | Toast / speech-bubble duration, celebration length + confetti, save key | `js/config/settings.js` |
 | The sky colours across the day (sunrise, sunset…) | `js/config/sky.js` |
-| What colour each new book gets | `BOOK_COLORS` in `js/config/palette.js` |
+| Which colour a book gets (palette, or its own) | `bookColor`, `pickBookColor` in `js/books.js` |
 | The chinchilla: her day (eat / drink / sleep / sofa), where she can walk and where she stands | `js/room/pet.js` |
 | The page-turning animation (how often, how fast) | `js/room/page-flip.js` |
 | Deadline pace maths (`effectiveDailyGoal`, `pagesBehindSchedule`, `catchUpPace`) | `js/books.js` |
@@ -95,7 +95,7 @@ The app itself: hand-drawn, and made to fit both a phone and a laptop.
 | Awning, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
 | The worm, her faces, her book, the blanket and hats | `js/room/draw-worm.js` |
 | The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |
-| Door, chest, palette, cloud, petal, the pin and the two papers on the pinboard | the pictures in `art/ui/`, placed by `room.html` and `css/room.css` (pin colours: `--dye`) |
+| Door, chest, palette, cloud, notepad, cog (made from their moon and book spine), petal, the pin and the two papers on the pinboard | the pictures in `art/ui/`, placed by `room.html` and `css/room.css` (pin colours: `--dye`) |
 | Books on the shelves | `art/layers/spine.webp` (dyed each book's colour) and `spine-bands.webp`, placed by `drawBookcase` in `js/room/draw-room.js` |
 | The worm's name and pronouns | `WORM_NAME` and `GENDERS` in `js/config/text.js`; chosen by clicking the worm (`openWormSheet` in `js/room/ui.js`), saved in `S.look.name` and `S.look.gender` |
 | Laptop: the gallery on the pinboard | `fitRoom` in `js/room/ui.js` decides when (class `both`); `paintGalleryPicture` in `js/room/scene.js`; the layout is in `css/room.css` |

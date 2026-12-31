@@ -40,7 +40,7 @@ function drawBookcase(id, c, books, minW, maxW) {
     if (x + w > right) { row++; x = left; }
     if (row >= rows.length) break;
     const h = high - 16 - wob * 12, y = c.y + rows[row] * k + high - h, col = lerpCol(bookColor(book), '#ffffff', 0.18);
-    fitLayer(artLayer('spine', [[col, 'multiply']], 'spine-' + bookColorIdx(book)), x, y, w - 1, h); fitLayer(artLayer('spine-bands'), x, y, w - 1, h);
+    fitLayer(artLayer('spine', [[col, 'multiply']], 'spine-' + col), x, y, w - 1, h); fitLayer(artLayer('spine-bands'), x, y, w - 1, h);
     _shelfBooks[id].push({ book, area: [x / 10, y / 10, w / 10, h / 10] });
     x += w; shown++;
   }

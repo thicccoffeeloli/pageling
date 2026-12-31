@@ -48,7 +48,7 @@ function startTour() {
   $('tour-next').focus();
 }
 
-['help-button', 'worm-tour'].forEach(id => $(id).addEventListener('click', startTour));
+['help-button', 'worm-tour', 'settings-tour'].forEach(id => $(id).addEventListener('click', startTour));
 $('tour-skip').addEventListener('click', () => $('tour').close());
 $('tour-back').addEventListener('click', () => showTourStep(_tourStep - 1));
 $('tour-next').addEventListener('click', () => {

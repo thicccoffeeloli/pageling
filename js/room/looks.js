@@ -39,7 +39,7 @@ const ACCENTS = {
 };
 
 // (New names since the crayon look, so colours picked for the old pixel worm don't recolour the drawing.)
-const DEFAULT_LOOK = { room: 'cottage', worm: 'leaf', bowtie: 'red', frames: 'black', rug: 'plain', name: '', gender: 'she' };
+const DEFAULT_LOOK = { room: 'cottage', worm: 'leaf', bowtie: 'red', frames: 'black', rug: 'plain', books: 'storybook', name: '', gender: 'she' };
 const RUGS = { apples: 'Apples', plain: 'Plain' };
 function look() { return { ...DEFAULT_LOOK, ...(S.look || {}) }; }
 function theme() { return ROOM_THEMES[look().room] || ROOM_THEMES.cottage; }

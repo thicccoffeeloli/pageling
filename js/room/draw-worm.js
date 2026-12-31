@@ -92,12 +92,12 @@ function drawHeldBook(book, mood, t) {
     _g.fillStyle = '#fdf1e6'; _g.fill(toPath(leaf)); _g.strokeStyle = '#dcbfae'; _g.lineWidth = 7; _g.stroke(toPath(leaf));
   }
   put(cover);
-  if (mood === 'withering') put(sticker('dropped-title', [588, 1480, 146, 146], () => writeTitle(book.title, 592, 1484, 138, 138), book.title));
+  if (mood === 'withering') put(sticker('dropped-title', [588, 1480, 146, 146], () => writeTitle(book.title, 592, 1484, 138, 138, inkOn(bookColor(book))), book.title + bookColor(book)));
   _g.restore();
 }
 // A title on several lines, as big as fits the box. A word that's too long even when small is broken with a hyphen.
-function writeTitle(title, x, y, w, h) {
-  _g.textAlign = 'center'; _g.textBaseline = 'middle'; _g.fillStyle = '#fffaf0';
+function writeTitle(title, x, y, w, h, ink) {
+  _g.textAlign = 'center'; _g.textBaseline = 'middle'; _g.fillStyle = ink;
   for (let size = 45; size >= 18; size -= 3) {
     _g.font = `${size}px ${HAND_FONT}`;
     const wide = s => _g.measureText(s).width, lines = [];

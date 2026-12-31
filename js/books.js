@@ -1,34 +1,34 @@
 /* ══════════════════════════════════════════════
    BOOKS — add / edit / finish / remove, leisure quota, deadline pace
-   Depends on: state, toast, ui (render), quota (todayPagesForBook), reading (feedIfQuotaMet),
+   Depends on: state, config/palette, room/looks (look), toast, ui (render), quota (todayPagesForBook), reading (feedIfQuotaMet),
                room/celebration (startCelebration), room/page-flip (queuePageFlips) — these are only
                called at runtime, after every script has loaded (same pattern as startCelebration
                already was — quota.js in turn calls effectiveDailyGoal() from THIS file), so which of
                the two loads first doesn't matter.
 ══════════════════════════════════════════════ */
 
+// The colours of the palette chosen in the Paint sheet.
+function bookPalette() { return (BOOK_PALETTES[look().books] || BOOK_PALETTES.storybook).colors; }
+
 // A new book gets the first colour no unfinished book is using (saved on the book).
 function pickBookColor() {
-  const used = new Set(S.books.filter(b => !b.done).map(b => b.colorIdx));
-  for (let i = 0; i < BOOK_COLORS.length; i++) if (!used.has(i)) return i;
-  return S.books.length % BOOK_COLORS.length;
+  const used = new Set(S.books.filter(b => !b.done && !b.color).map(b => b.colorIdx)), free = bookPalette().findIndex((_, i) => !used.has(i));
+  return free >= 0 ? free : S.books.length % bookPalette().length;
 }
 
-// The colour (index into BOOK_COLORS) of a book. Books saved before colours existed get a stable
-// colour derived from their id.
+// A book's place in the palette. Books saved before colours existed get a steady one from their id (out of the 6 there were then).
 function bookColorIdx(book) {
-  const i = book.colorIdx !== undefined ? book.colorIdx : [...String(book.id)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-  return i % BOOK_COLORS.length;
+  return book.colorIdx !== undefined ? book.colorIdx % bookPalette().length : [...String(book.id)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 6;
 }
 
-// The colour of a book everywhere it's drawn (shelf spine, cover in her hands, list swatch).
-function bookColor(book) { return BOOK_COLORS[bookColorIdx(book)]; }
+// The colour of a book everywhere it's drawn (shelf spine, cover in her hands, list swatch): its own, or the palette's.
+function bookColor(book) { return book.color || bookPalette()[bookColorIdx(book)]; }
 
 // ── ADD / EDIT FORM ──────────────────────────────────────────────────────────
 // One form does both jobs. editingBookId is null when adding, or the id of the book being edited.
 let newBookType = 'leisure';
 let editingBookId = null;
-let newBookColor = 0;          // colour index chosen in the form
+let newBookColor = 0;          // the colour chosen in the form: a place in the palette, or a colour of its own ('#rrggbb')
 
 function selectType(t) {
   newBookType = t;
@@ -40,17 +40,26 @@ function selectType(t) {
 function renderColorPicker() {
   const el = document.getElementById('color-picker');
   el.innerHTML = '';
-  BOOK_COLORS.forEach((hex, i) => {
+  bookPalette().forEach((hex, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'color-swatch' + (i === newBookColor ? ' selected' : '');
     b.dataset.color = i;
-    b.title = 'Book colour';
+    b.setAttribute('aria-label', 'Colour ' + (i + 1));
+    b.setAttribute('aria-pressed', i === newBookColor);
     b.style.setProperty('--book-color', hex);
     el.appendChild(b);
   });
+  const own = typeof newBookColor === 'string';
+  document.getElementById('own-color').classList.toggle('selected', own);
+  document.getElementById('own-color').style.setProperty('--book-color', own ? newBookColor : '');
+  document.getElementById('own-color-input').value = own ? newBookColor : bookPalette()[newBookColor];     // where the colour chooser starts
 }
-function pickFormColor(i) { newBookColor = i; renderColorPicker(); }
+function pickFormColor(c) { newBookColor = c; renderColorPicker(); }
+function colorTheBook(book) {
+  if (typeof newBookColor === 'string') { book.color = newBookColor; return; }
+  book.colorIdx = newBookColor; delete book.color;
+}
 
 // Open the form: empty for a new book, or pre-filled with an existing book's details to edit it.
 function openBookForm(bookId = null) {
@@ -70,7 +79,7 @@ function openBookForm(bookId = null) {
   document.getElementById('read-row').classList.toggle('hidden', !!(book && book.done));
   document.getElementById('reopen-btn').classList.toggle('hidden', !(book && book.done));
   selectType(book && book.type ? book.type : 'leisure');
-  newBookColor = book ? bookColorIdx(book) : pickBookColor();
+  newBookColor = book ? book.color || bookColorIdx(book) : pickBookColor();
   renderColorPicker();
 
   const form = document.getElementById('add-book-form');
@@ -118,10 +127,11 @@ function saveBook() {
     book.totalPages = totalPages;
     book.pagesRead = book.done ? totalPages : pagesRead;
     book.type = newBookType;
-    book.colorIdx = newBookColor;
+    colorTheBook(book);
     S.logs.forEach(l => { if (l.bookId === book.id) l.bookTitle = title; });   // keep the reading log in step
   } else {
-    book = { id: uniqueId(), title, author, totalPages, pagesRead, type: newBookType, done: false, colorIdx: newBookColor };
+    book = { id: uniqueId(), title, author, totalPages, pagesRead, type: newBookType, done: false, colorIdx: pickBookColor() };
+    colorTheBook(book);
     S.books.push(book);
     S.activeBookId = book.id;
   }

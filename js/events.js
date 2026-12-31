@@ -25,6 +25,8 @@ $('color-picker').addEventListener('click', e => {
   const sw = e.target.closest('.color-swatch');
   if (sw) pickFormColor(Number(sw.dataset.color));
 });
+$('own-color-input').addEventListener('input', e => pickFormColor(e.target.value));
+$('own-color-input').addEventListener('click', e => pickFormColor(e.target.value));       // (so the first colour it shows counts too)
 $('type-leisure').addEventListener('click', () => selectType('leisure'));
 $('type-urgent').addEventListener('click', () => selectType('urgent'));
 $('leisure-quota').addEventListener('change', saveLeisureQuota);

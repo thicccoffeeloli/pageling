@@ -79,6 +79,8 @@ function colour(pts, col, opt = {}) {
 function line(pts, col, w = 9, closed = false) {
   _g.strokeStyle = col; _g.lineWidth = w; _g.stroke(toPath(pts, closed));
 }
+// Cream writing on a dark colour, brown on a light one.
+const inkOn = col => { const [r, g, b] = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); return r * 0.3 + g * 0.59 + b * 0.11 > 160 ? '#43301f' : '#fffaf0'; };
 const darker = col => lerpCol(col, '#3a1408', 0.52);
 // A coloured-in shape with an outline: what nearly everything is made of.
 function shape(pts, col, { ink = darker(col), w = 9, ...opt } = {}) {

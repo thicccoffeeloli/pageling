@@ -24,6 +24,7 @@ function cleanState(raw) {
     const out = { ...b, id: id(b.id), title: String(b.title || 'Untitled'), totalPages: Math.max(1, num(b.totalPages)), pagesRead: num(b.pagesRead), type: b.type === 'urgent' ? 'urgent' : 'leisure', done: !!b.done };
     ['deadline', 'startDate', 'finishedDate', 'heldSince'].forEach(k => { if (k in out) out[k] = date(out[k]); });
     ['colorIdx', 'dailyGoal', 'pagesBeforeFinish'].forEach(k => { if (k in out) out[k] = num(out[k]); });
+    if ('color' in out && !/^#[0-9a-f]{6}$/i.test(out.color)) delete out.color;
     return out;
   };
   s.books = s.books.filter(b => b && b.id).map(book);

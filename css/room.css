@@ -70,12 +70,14 @@ button { cursor: pointer; }
 .board-notes button { background: none; border: 0; padding: 9px 0 7px; font: 400 1rem/1.1 var(--hand); color: var(--ink); }
 .board-notes [data-sheet=rooms] { --dye: hue-rotate(165deg) saturate(2.2) brightness(1.5); } .board-notes [data-sheet=chest] { --dye: hue-rotate(-30deg); }
 .board-notes [data-sheet=paint] { --dye: hue-rotate(95deg) saturate(1.3); } .board-notes [data-sheet=sync] { --dye: hue-rotate(-115deg) saturate(1.2); }
-.board-notes [data-sheet=notes] { --dye: hue-rotate(130deg) saturate(1.6); }
+.board-notes [data-sheet=notes] { --dye: hue-rotate(130deg) saturate(1.6); } .board-notes [data-sheet=settings] { --dye: hue-rotate(40deg) saturate(.9); }
 /* the same paper, turned a different way on each note (the shadow still falls down and to the right) */
 .board-notes [data-sheet=chest]::after { transform: scale(-1, -1); filter: drop-shadow(-1px -3px 0 #0002); }
 .board-notes [data-sheet=paint]::after { transform: scale(-1, 1); filter: drop-shadow(-1px 3px 0 #0002); }
 .board-notes [data-sheet=sync]::after { transform: scale(1, -1); filter: drop-shadow(1px -3px 0 #0002); }
 .board-notes [data-sheet=notes]::after { transform: rotate(180deg) scale(-1, 1); filter: drop-shadow(1px -3px 0 #0002); }
+.board-notes [data-sheet=settings] span { font-size: .86em; }
+.board-notes [data-sheet=settings]::after { transform: rotate(180deg); filter: drop-shadow(-1px -3px 0 #0002); }
 .board-notes img { width: 50px; height: 50px; object-fit: contain; display: block; margin: 0 auto 4px; }
 @media (hover: hover) { .board-notes button:hover img { transform: translateY(-2px); } }
 
@@ -84,15 +86,16 @@ button { cursor: pointer; }
 .petal-badge { position: absolute; right: -11px; top: 11px; padding: 1px 6px; background: #ffe0ea; border: 2px solid var(--ink); border-radius: 10px; font: 700 .68rem/1.2 'DM Sans', sans-serif; white-space: nowrap; }
 
 /* very small phones: the notes go in a row under the card */
-@media (max-width: 370px) { .board { grid-template-columns: minmax(0, 1fr); } .board-notes { grid-template-columns: repeat(5, 1fr); gap: 6px; } }
+@media (max-width: 370px) { .board { grid-template-columns: minmax(0, 1fr); } .board-notes { grid-template-columns: repeat(3, 72px); justify-content: center; gap: 12px 18px; } }
 
 /* ── laptop: room on the left, pinboard on the right (fitRoom in room/ui.js decides when) ── */
 .wide .device { width: 100%; height: 100dvh; min-height: 0; flex-direction: row; align-items: center; }
 .wide #stage { width: var(--room-w); }
 .wide .board { height: 100%; overflow-y: auto; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; padding: 24px; }
 .wide .board > * { zoom: var(--board-zoom); width: 100%; max-width: 450px; }
-.wide .board-notes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
+.wide .board-notes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 24px; }
 .wide .feed-card h1 { line-height: 1.1; } .wide .feed-card { gap: 7px; padding-bottom: 11px; }
+.wide:not(.both) .board-notes button { font-size: .85rem; }
 .wide .board-notes img { width: min(62px, 82%); height: 54px; }
 
 /* ── bigger laptop windows: the gallery hangs on the pinboard, with the notes beside it and the card below ── */
@@ -127,6 +130,7 @@ button { cursor: pointer; }
 .arranging :is(.board-notes button, .card-shadow).held { cursor: grabbing; outline: 3px solid var(--amber); }
 .arranging .board-notes button.held { z-index: 3; }
 .cover-title.behind { visibility: hidden; }
+.cover-title.dark-ink { color: var(--ink); text-shadow: none; }
 
 /* ── controls ── */
 input, select { background: #fff; border: 2px solid var(--ink); border-radius: var(--round); padding: 7px 9px; min-width: 0; width: 100%; min-height: 40px; }
@@ -178,6 +182,12 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 .color-picker, .paint-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .color-swatch, .paint { width: 40px; height: 40px; border: 3px solid transparent; border-radius: 50%; }
 .color-swatch { background: var(--book-color); }
+.color-choices { flex: 1; display: grid; gap: 10px; } .color-row { flex-direction: column; align-items: stretch; } .color-row .row-label { flex: none; }
+#color-picker { display: grid; grid-template-columns: repeat(6, 38px); justify-content: space-between; gap: 10px 4px; } #color-picker .color-swatch { width: 38px; height: 38px; }
+.form-row .own-color { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; width: fit-content; cursor: pointer; }
+.own-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.own-color i { width: 38px; height: 38px; border-radius: 50%; background: var(--book-color, conic-gradient(#f55, #fb3, #6c6, #4bd, #86f, #f6b, #f55)); }
+.own-color.selected i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink); } .own-color:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 .color-swatch.selected, .paint[aria-pressed=true] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink); }
 
 .log-entry { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 2px solid var(--paper-2); font-size: .9rem; }
@@ -199,6 +209,9 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 .choice-grid { display: grid; gap: 8px; }
 .choice { display: flex; align-items: center; gap: 12px; padding: 8px; background: #fff; border: 2px solid var(--paper-2); border-radius: var(--round); font: 400 1.2rem/1 var(--hand); }
 .choice[aria-pressed=true] { border-color: var(--ink); background: var(--paper-2); }
+.book-choices { grid-template-columns: 1fr 1fr; } .book-choices .choice { flex-direction: column; align-items: stretch; gap: 7px; } .book-choices .swatches { align-items: flex-end; height: 34px; border-bottom: 4px solid var(--wood); }
+.book-choices .swatches i { flex: 1; width: auto; height: 27px; border-radius: 2px 2px 0 0; } .book-choices .swatches i:nth-child(3n) { height: 23px; } .book-choices .swatches i:nth-child(4n + 1) { height: 30px; }
+#sheet-settings .btn { margin-top: 8px; }
 .swatches { display: flex; } .swatches i { width: 18px; height: 32px; }
 .treasure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .treasure { border-radius: var(--round); background: var(--paper-2); padding: 10px; font-size: .85rem; color: var(--soft); } .treasure b { display: block; font: 400 1.2rem/1.3 var(--hand); }
