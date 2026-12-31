@@ -46,7 +46,7 @@ function renderBookSelect() {
   const prev = sel.value;
   sel.innerHTML = '';
   const active = S.books.filter(b => !b.done);
-  if (!active.length) { sel.innerHTML = '<option value="">Add a book first</option>'; return; }
+  if (!active.length) { sel.innerHTML = '<option value="">No books yet</option>'; return; }
   active.forEach(b => {
     const o = document.createElement('option');
     o.value = b.id; o.textContent = b.title; sel.appendChild(o);
