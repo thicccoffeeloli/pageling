@@ -66,7 +66,7 @@ function renderScene() {
   const t = Date.now() / 1000 % 1e5, party = isCelebrating(), asleep = !party && isHibernating(), mood = party ? 'happy' : S.mood;
   const active = S.books.find(b => b.id === S.activeBookId && !b.done);
   if (_here === 'gallery') { paintStandingDecor(); return; }
-  atFurniture('ledge', () => drawSheep(t)); atFurniture('gauge', () => drawNeedle(mood, t));
+  atFurniture('ledge', () => drawSheep()); atFurniture('gauge', () => drawNeedle(mood, t));
 
   updatePet();
   const petOnSofa = ['couch', 'hopUp', 'hopDown'].includes(_pet.mode);
@@ -87,6 +87,7 @@ function renderScene() {
     { feet: petOnSofa ? 180 + shiftOf('sofa')[1] + 0.05 : _pet.y, draw: () => drawPetNow(party, t) },
   ].map(o => ({ ...o, feet: o.feet + (o.id ? shiftOf(o.id)[1] : 0) })).concat(smallThings()).sort((a, b) => a.feet - b.feet)
     .forEach(o => { if (o.id) atFurniture(o.id, o.draw); else o.draw(); });
+  if (asleep) dimTheRoom();
   if (party) drawParty();
 }
 

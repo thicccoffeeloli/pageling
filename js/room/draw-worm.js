@@ -63,8 +63,14 @@ function drawHibernatingSign() {
     put(artLayer('worm-sleeping', skinDye())); put(artLayer('sleep-mouth')); put(artLayer('sleep-cap'));
     _g.restore();
     writeInside('Hibernating', 698, 1424, 296, 100, DARK);
+    fitLayer(artLayer('../ui/zzz'), 900, 1225, 120, 84);
   }, look().worm));
-  drawZs(902, 1330, 3.2, 84); drawZs(952, 1352, 4.1, 64); drawZs(690, 1350, 3.7, 58);        // lots of z's, floating up inside the note
+}
+// ...and the lights are low, with a warm glow round the note.
+function dimTheRoom() {
+  const [dx, dy] = shiftOf('sofa'), x = 810 + dx * 10, y = 1346 + dy * 10, light = _g.createRadialGradient(x, y, 0, x, y, 1750);
+  light.addColorStop(0, '#ffe9b8'); light.addColorStop(0.3, '#c9b6d8'); light.addColorStop(0.75, '#7d78b8');
+  _g.save(); _g.globalCompositeOperation = 'multiply'; _g.fillStyle = light; _g.fillRect(0, 0, 1800, 1980); _g.restore();
 }
 function drawWormWithered(t) {
   const skin = WORM_SKINS[look().worm] || WORM_SKINS.leaf;

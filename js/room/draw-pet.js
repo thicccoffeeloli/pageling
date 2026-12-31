@@ -39,7 +39,5 @@ function drawBottle() {
   put(artLayer('pet-bottle'));
 }
 
-function drawSheep(t) {                                          // asleep on her plank, tap her for hibernation
-  put(artLayer('sheep'), 5, 399 * (1 - (1 + Math.sin(t * 1.7) * 0.02)), { sy: 1 + Math.sin(t * 1.7) * 0.02 });
-  if (isHibernating()) drawZs(640, 312, 3, 46);
-}
+// A magic statue on the shelf: she never moves. Tap her for hibernation.
+function drawSheep() { put(artLayer('sheep')); }
