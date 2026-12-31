@@ -208,7 +208,7 @@ The app itself: hand-drawn, and made to fit both a phone and a laptop.
 | The layout the room copies | `art/originals/reference.png` (positions: `js/room/layout.js`) |
 | How crayon shapes look (outlines, scribbles, specks) | `js/room/crayon.js` |
 | Where everything stands to begin with | `js/room/layout.js` (the pet's spots: `js/room/pet-room.js`) |
-| Where the notes, feeding card and notepad can hang on the pinboard | `js/room/pins.js` |
+| Where the notes and feeding card can hang on the pinboard | `js/room/pins.js` |
 | Test mode (moods without touching the save; tap "Feeding card" 5 times) | `js/room/dev.js` |
 | What can be moved, and how far ("Move things") | `js/room/furniture.js` (cushions and plants are the "small things", which can go anywhere); the dragging is in `js/room/arrange.js` |
 | Awning, window, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
@@ -219,7 +219,7 @@ The app itself: hand-drawn, and made to fit both a phone and a laptop.
 | The worm's name and pronouns | `WORM_NAME` and `GENDERS` in `js/config/text.js`; chosen by clicking the worm (`openWormSheet` in `js/room/ui.js`), saved in `S.look.name` and `S.look.gender` |
 | Laptop: the gallery on the pinboard | `fitRoom` in `js/room/ui.js` decides when (class `both`); `paintGalleryPicture` in `js/room/scene.js`; the layout is in `css/room.css` |
 | Outside the window | `drawViewPicture` in `js/room/draw-room.js`: the hills in `art/view/`, or your own picture, picked in the Paint sheet and kept in the save (`S.look.view`), never in this public folder |
-| The notepad on the pinboard | `js/room/notepad.js` (saved in `S.notes`), `.notepad` in `css/room.css` |
+| The notepad on the pinboard | `js/room/notepad.js` (saved in `S.notes`), `#notepad-text` in `css/room.css`; its icon is our LOG drawing without the word |
 | Little pictures in the shop | `js/room/icons.js` |
 | Sync and backup sheet | `js/room/sync-ui.js` |
 | Which GitHub repository keeps the save | `js/sync/config.js` (steps: `SYNC-SETUP.md`) |

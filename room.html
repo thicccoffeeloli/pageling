@@ -67,13 +67,8 @@
       <button data-sheet="chest"><img src="art/ui/chest.webp" alt=""><span>On hold</span></button>
       <button data-sheet="paint"><img src="art/ui/palette.webp" alt=""><span>Paint</span></button>
       <button data-sheet="sync" id="sync-button"><img src="art/ui/cloud.webp" alt=""><span>Sync</span></button>
+      <button data-sheet="notes"><img src="art/ui/notepad.webp" alt=""><span>Notes</span></button>
     </nav>
-
-    <!-- NOTEPAD -->
-    <div class="notepad pinned"><section class="notepad-paper">
-      <h2><label for="notepad-text">Notepad</label></h2>
-      <textarea id="notepad-text" maxlength="10000" placeholder="Reminders, books to find, anything..."></textarea>
-    </section></div>
   </div>
 </main>
 
@@ -176,6 +171,10 @@
 <dialog class="sheet" id="sheet-chest"><h2>On hold</h2>
   <p class="sheet-note">Books you've put away for now. They keep your page, and don't count towards any goals.</p>
   <div class="book-list" id="chest-list"></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-notes"><h2><label for="notepad-text">Notepad</label></h2>
+  <textarea id="notepad-text" maxlength="10000" placeholder="Reminders, books to find, anything..."></textarea>
 </dialog>
 
 <dialog class="sheet" id="sheet-paint"><h2>Paint</h2>

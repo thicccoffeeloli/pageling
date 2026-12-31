@@ -1,12 +1,12 @@
 /* ══════════════════════════════════════════════
-   PINS — the four notes, the feeding card and the notepad can hang anywhere on the pinboard ("Move things", or the arrow keys).
+   PINS — the notes and the feeding card can hang anywhere on the pinboard ("Move things", or the arrow keys).
    Saved in S.look.pins, e.g. "phone:paint": [0.5, 1] = halfway across the board, right at the bottom. A phone and a
    laptop have differently shaped boards, so each shape remembers its own places. Not in there = its usual place.
    Depends on: room/ui ($, bothRooms), room/looks (look, setLook), room/arrange (arranging, rememberPlaces)
 ══════════════════════════════════════════════ */
 
-const BOARD = document.querySelector('.board'), CARD = document.querySelector('.card-shadow'), PAD = document.querySelector('.notepad');
-const PINS = { card: CARD, pad: PAD, ...Object.fromEntries([...document.querySelectorAll('.board-notes button')].map(b => [b.dataset.sheet, b])) };
+const BOARD = document.querySelector('.board'), CARD = document.querySelector('.card-shadow');
+const PINS = { card: CARD, ...Object.fromEntries([...document.querySelectorAll('.board-notes button')].map(b => [b.dataset.sheet, b])) };
 const PIN_EDGE = { top: 13, side: 6, bottom: 8 };                                  // how close to the frame (the pin sticks out at the top)
 let _pinDrag = null;
 const _pinAt = {};                                                                 // where each one hangs now: { x, y, w, h, tx, ty, zoom }
@@ -81,14 +81,12 @@ Object.entries(PINS).forEach(([id, el]) => {
     hangPin(id, _pinAt[id].x + step[0], _pinAt[id].y + step[1]); savePin(id);
   });
 });
-// The feeding card and notepad aren't buttons, so they only become something to focus and drag while moving things.
+// The feeding card isn't a button, so it only becomes something to focus and drag while moving things.
 function renderPins() {
   const on = arranging();
-  [[CARD, 'Move the feeding card'], [PAD, 'Move the notepad']].forEach(([el, label]) => {
-    el.querySelector('section').inert = on;
-    if (on) { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', label); }
-    else ['tabindex', 'role', 'aria-label'].forEach(a => el.removeAttribute(a));
-  });
+  CARD.querySelector('.feed-card').inert = on;
+  if (on) { CARD.tabIndex = 0; CARD.setAttribute('role', 'button'); CARD.setAttribute('aria-label', 'Move the feeding card'); }
+  else ['tabindex', 'role', 'aria-label'].forEach(a => CARD.removeAttribute(a));
   placePins();
 }
 if (window.ResizeObserver) { const watch = new ResizeObserver(() => placePins()); watch.observe(BOARD); watch.observe(CARD); }

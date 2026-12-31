@@ -1,10 +1,17 @@
 /* ══════════════════════════════════════════════
-   NOTEPAD — the paper on the pinboard for jotting things down. Saved with every letter, in S.notes, so it syncs like the rest.
+   NOTEPAD — for jotting things down; opens from the Notes note on the pinboard. Saved with every letter, in S.notes, so it syncs like the rest.
    Two devices wrote something at the same time: both are kept (mergeNotes in sync/merge.js).
    Depends on: state (S, save), room/ui ($, render)
 ══════════════════════════════════════════════ */
 
 $('notepad-text').addEventListener('input', e => { S.notes = e.target.value; save(); });
+
+// Ready to write straight away, after what's already there. (On a phone the keyboard waits for a tap.)
+$('board-notes').querySelector('[data-sheet=notes]').addEventListener('click', () => {
+  const pad = $('notepad-text');
+  if (matchMedia('(pointer: coarse)').matches) pad.blur();
+  else { pad.focus(); pad.setSelectionRange(pad.value.length, pad.value.length); }
+});
 
 function renderNotepad() {
   const pad = $('notepad-text');

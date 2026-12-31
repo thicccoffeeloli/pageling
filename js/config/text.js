@@ -47,6 +47,6 @@ const TOUR = [
   { at: ['log', 'stats', 'due'], title: 'Your reading', say: 'Your reading log, where you can fix mistakes. Your stats and badges. And your deadlines.' },
   { at: ['.board-notes [data-sheet=rooms]'], title: 'Petals', say: 'Every page past your daily goal earns a petal. Spend them here on paintings and other things for the gallery.' },
   { at: ['.board-notes [data-sheet=paint]'], title: 'Make it yours', say: 'Change the room, the rug and my colours, and move the furniture and these notes around.' },
-  { at: ['.notepad'], title: 'A notepad', say: 'Jot down anything here, like books to find or reminders.' },
+  { at: ['.board-notes [data-sheet=notes]'], title: 'A notepad', say: 'Jot down anything here, like books to find or reminders.' },
   { at: ['sofa'],     title: "That's everything!", say: () => 'Tap me to change my name. Tap the ? at the top to see this again.' + (sync.user ? '' : ' Your books are saved in this browser on this device, so always open me here.') },
 ];
