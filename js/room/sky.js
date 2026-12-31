@@ -1,6 +1,7 @@
 /* ══════════════════════════════════════════════
    SKY — everything outside the window: the sky, the sun, the moon with its real phase, the stars and the hills.
-   The sun and stars are three drawings each (art/layers/sun-1..3, stars-1..3), shown in turn. The moon is two: full and dark.
+   The sun and stars are three drawings each (art/layers/sun-1..3, stars-1..3), shown in turn. The moon is two: full and dark,
+   turned a little differently each time so it moves like the others.
    The sky's colours through the day are in config/sky.js.
    Depends on: config/sky, config/settings (MOON_HEMISPHERE), room/crayon, room/art-layers, room/looks, room/layout, room/draw-room (big, dyed)
 ══════════════════════════════════════════════ */
@@ -40,19 +41,23 @@ function moonPhaseName(phase) {
   return 'Waning crescent';
 }
 
+// How the two moon drawings are held for each frame. All three keep the pencil strokes slanting the same way.
+const MOON_FRAMES = [{}, { turn: Math.PI }, { turn: Math.PI / 2, sx: -1 }], MOON_TILT = [0, 0.09, -0.07];
+
 // The dark moon, with the lit part of the full moon on top.
 function drawMoon(x, y) {
   const phase = moonPhase(), lit = moonLit(phase), side = (phase < 0.5 ? 1 : -1) * (MOON_HEMISPHERE === 'south' ? -1 : 1), r = 60;
-  put(sticker('moon', [-75, -75, 150, 150], () => {
-    if (lit > 0.98) { put(artLayer('moon-full')); return; }
-    put(artLayer('moon-dark'));
+  const held = MOON_FRAMES[_skyFrame];
+  put(sticker('moon-' + _skyFrame, [-75, -75, 150, 150], () => {
+    if (lit > 0.98) { put(artLayer('moon-full'), 0, 0, held); return; }
+    put(artLayer('moon-dark'), 0, 0, held);
     if (lit < 0.02) return;
     const share = Math.max(0.18, Math.min(0.82, lit));                                         // even the thinnest crescent can be seen
     const at = (a, w) => [w * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)], turns = Array.from({ length: 25 }, (_, i) => i * 7.5 - 90);
     const shade = turns.map(a => at(a, -side * (share - 0.5) * 2 * r));                          // where the light stops
-    _g.save(); _g.clip(toPath([...turns.map(a => at(a, side * (r + 20))), [0, r + 20], ...shade.slice().reverse(), [0, -r - 20]])); put(artLayer('moon-full')); _g.restore();
+    _g.save(); _g.clip(toPath([...turns.map(a => at(a, side * (r + 20))), [0, r + 20], ...shade.slice().reverse(), [0, -r - 20]])); put(artLayer('moon-full'), 0, 0, held); _g.restore();
     _g.save(); _g.clip(toPath(oval(0, 0, r - 4, r - 4))); line(shade, '#4e4e74', 5); _g.restore();
-  }, phase.toFixed(3)), x, y);
+  }, phase.toFixed(3)), x, y, { turn: MOON_TILT[_skyFrame] });
 }
 
 /* ── THE VIEW ── */
@@ -89,7 +94,21 @@ function drawViewPicture(cx, cy, r, night, blue) {
 }
 
 /* ── THE WINDOW ── */
-const STAR_GROUPS = [[130, -105, 0.95], [-140, 84, 0.72], [130, 84, 0.72]];       // from the middle of the window: x, y, size
+// The six stars in the drawing, biggest first: x, y, width, height of each in stars-1..3.
+const STAR_CUTS = [[42, 41, 64, 63], [141, 74, 63, 60], [55, 144, 54, 49], [130, 3, 48, 44], [129, 148, 39, 36], [6, 102, 25, 28]];
+// Where they go, from the middle of the window: which star (0-5), x, y, size, turn.
+const STARS = [
+  [3, -118, -212, 0.9, 0], [1, -52, -222, 0.8, 0.3], [5, -160, -178, 1, 0], [4, -38, -158, 1, 0.5], [4, -35, -92, 0.85, -0.3], [5, -198, -118, 1, 0], [0, -204, -58, 0.75, 0.2], [4, -150, -28, 0.9, 0], [3, -84, -30, 0.85, 0.6], [5, -34, -40, 1, 0],
+  [0, 50, -212, 0.85, -0.2], [4, 104, -228, 1, 0], [2, 146, -190, 0.9, 0.3], [5, 92, -176, 1, 0], [3, 40, -146, 0.9, -0.4], [1, 118, -130, 0.95, 0], [4, 182, -138, 1, 0.4], [0, 58, -82, 0.9, 0.4], [5, 108, -76, 1, 0], [2, 160, -76, 0.95, 0], [3, 216, -84, 0.85, 0.3], [4, 42, -32, 0.9, 0], [1, 112, -30, 0.75, -0.3], [5, 160, -28, 1, 0], [0, 208, -30, 0.75, 0.1],
+  [3, -218, 38, 0.8, 0], [1, -160, 40, 0.75, 0.2], [5, -114, 34, 1, 0], [2, -68, 48, 0.8, 0], [4, -30, 36, 0.8, 0.4], [0, 48, 46, 0.75, 0], [5, 88, 32, 1, 0], [3, 122, 56, 0.85, 0.3], [4, 166, 34, 0.9, 0], [2, 210, 54, 0.85, -0.2], [5, 84, 76, 1, 0], [4, 168, 84, 0.8, 0.2],
+];
+function drawStars(x, y) {
+  STARS.forEach(([which, dx, dy, size, turn], i) => {
+    const s = artLayer('stars-' + ((_skyFrame + i) % SKY_FRAMES + 1)), [a, b, w, h] = STAR_CUTS[which], k = s.cv.width / 204;    // each one a step behind the last, so they don't all twinkle together
+    _g.save(); _g.translate(x + dx, y + dy); _g.rotate(turn); _g.scale(size, size);
+    _g.drawImage(s.cv, a * k, b * k, w * k, h * k, -w / 2, -h / 2, w, h); _g.restore();
+  });
+}
 function drawBigWindow(T) {
   const sky = getSky(skyHour()), { x: cx, y: cy, r } = big(RL.win), glass = oval(cx, cy, r + 6, r + 6), day = sky.sun === 'high';
   _g.save(); _g.clip(toPath(glass));
@@ -99,7 +118,7 @@ function drawBigWindow(T) {
     _g.fillStyle = grad; _g.fillRect(cx - r - 10, cy - r - 10, r * 2 + 20, r * 2 + 20);
     scribble(glass, day ? lerpCol(sky.skyB, '#c4ecff', 0.5) : sky.skyB, { angle: -0.4, gap: 20, strong: 0.55 });
   }, [sky.skyA, sky.skyB, sky.skyC, sky.stars].join()));
-  if (sky.stars) STAR_GROUPS.forEach(([x, y, size]) => put(artLayer('stars-' + (_skyFrame + 1)), cx + x, cy + y, { sx: size, sy: size }));
+  if (sky.stars) drawStars(cx, cy);
   if (sky.moon) drawMoon(cx - 110, cy - 105);
   if (sky.sun) put(artLayer('sun-' + (_skyFrame + 1)), cx - 105, day ? cy - 110 : cy + 28, { sx: 1.2, sy: 1.2 });
   const [red, , blue] = sky.skyB.match(/\w\w/g).map(v => parseInt(v, 16)), isBlue = !!sky.sun && blue - red > 90;      // a properly blue sky, not sunrise or sunset
