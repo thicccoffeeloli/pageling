@@ -56,7 +56,7 @@ $('tour-next').addEventListener('click', () => {
   $('tour').close();
   if (!S.books.length) openBookForm();
 });
-$('tour').addEventListener('close', () => localStorage.setItem(TOUR_KEY, '1'));
+$('tour').addEventListener('close', () => { localStorage.setItem(TOUR_KEY, '1'); scrollTo(0, 0); });      // back up to the room (and the ?)
 addEventListener('resize', placeTour);
 addEventListener('load', () => {                             // someone new: nothing saved here, and not connected to an online save
   if (!localStorage.getItem(TOUR_KEY) && isEmptyState(S) && !sync.user && !document.querySelector('dialog[open]')) startTour();

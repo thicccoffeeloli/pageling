@@ -68,6 +68,12 @@
       <button data-sheet="paint"><img src="art/ui/palette.webp" alt=""><span>Paint</span></button>
       <button data-sheet="sync" id="sync-button"><img src="art/ui/cloud.webp" alt=""><span>Sync</span></button>
     </nav>
+
+    <!-- NOTEPAD -->
+    <div class="notepad pinned"><section class="notepad-paper">
+      <h2><label for="notepad-text">Notepad</label></h2>
+      <textarea id="notepad-text" maxlength="10000" placeholder="Reminders, books to find, anything..."></textarea>
+    </section></div>
   </div>
 </main>
 
@@ -177,7 +183,7 @@
   <button class="btn wide" id="arrange-start">Move things</button>
   <h3>Rug</h3><div class="type-toggle" id="rug-choices" data-look="rug"></div>
   <h3>Window view</h3>
-  <div class="form-actions"><button class="btn secondary" id="view-pick">Use a picture</button><button class="btn secondary" id="view-clear">Take it away</button></div>
+  <div class="form-actions"><button class="btn secondary" id="view-pick">Use a picture</button><button class="btn secondary" id="view-clear">Back to the hills</button></div>
   <input type="file" id="view-file" accept="image/*" class="hidden" aria-label="Picture for the window view">
   <h3 data-worm-name>Pageling</h3><div class="paint-row" data-look="worm"></div>
   <h3>Bow tie</h3><div class="paint-row" data-look="bowtie"></div>
@@ -271,6 +277,7 @@
 <script src="js/room/decor.js"></script>
 <script src="js/room/arrange.js"></script>
 <script src="js/room/pins.js"></script>
+<script src="js/room/notepad.js"></script>
 <script src="js/sync/config.js"></script>
 <script src="js/sync/merge.js"></script>
 <script src="js/sync/github.js"></script>

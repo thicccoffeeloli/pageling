@@ -21,6 +21,7 @@ function defaultState() {
     petalDays: {},   // petals earned per day (see petals.js)
     owned: {},       // what was bought with them, and for how much (see room/decor.js)
     activeBookId: null,
+    notes: '',               // the notepad on the pinboard
   };
 }
 

@@ -36,12 +36,13 @@ function cleanState(raw) {
   s.hibernateDays = s.hibernating && Array.isArray(s.hibernateDays) ? [...new Set(s.hibernateDays.filter(date))].sort() : [];
   s.petalDays = tidy(s.petalDays, /^\d{4}-\d\d-\d\d$/);
   s.owned = tidy(s.owned, /^\w+:\w+$/);
+  s.notes = typeof s.notes === 'string' ? s.notes.slice(0, 30000) : '';
   if (s.look && s.look.name && !(typeof s.look.name === 'string' && s.look.name.length <= 20)) s.look.name = '';
   if (s.look && s.look.view && !(typeof s.look.view === 'string' && s.look.view.length < 3e5 && /^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(s.look.view))) s.look.view = '';
   return s;
 }
 
-const isEmptyState = s => !s.books.length && !s.logs.length && !(s.chest || []).length;
+const isEmptyState = s => !s.books.length && !s.logs.length && !(s.chest || []).length && !s.notes;
 
 // One value: whoever changed it wins; if both did, this device wins. With no shared history, online wins.
 function mergeValue(hasBase, b, l, r) {
@@ -63,6 +64,15 @@ function mergeLook(b, l, r) {
   ['spots', 'hung', 'pins'].forEach(k => { if (l[k] || r[k]) out[k] = mergeFields(b && (b[k] || {}), l[k] || {}, r[k] || {}); });
   return out;
 }
+// The notepad: if both devices wrote something, keep the lines of both.
+function mergeNotes(b, l, r) {
+  if (l === r || b === r) return l;
+  if (b === l) return r;
+  const [B, L, R] = [b, l, r].map(t => new Set((t || '').split('\n')));
+  const kept = l.split('\n').filter(line => !line.trim() || R.has(line) || !B.has(line));      // minus what the other device crossed out
+  const added = r.split('\n').filter(line => line.trim() && !B.has(line) && !L.has(line));
+  return [...kept, ...added].join('\n').replace(/^\n+/, '');
+}
 // Lists of things with ids. Something removed on one device stays removed, unless the other device changed it.
 function mergeById(base, local, remote) {
   const map = list => new Map((list || []).map(x => [x.id, x])), B = map(base), L = map(local), R = map(remote), out = [];
@@ -83,7 +93,7 @@ function mergeStates(base, local, remote) {
   const out = {};
 
   // settings: hibernation, goal, colours...
-  const special = new Set([...FEEDING, 'books', 'chest', 'logs', 'look', 'petalDays', 'owned']);
+  const special = new Set([...FEEDING, 'books', 'chest', 'logs', 'look', 'petalDays', 'owned', 'notes']);
   new Set([...Object.keys(local), ...Object.keys(remote)]).forEach(k => {
     if (!special.has(k)) out[k] = mergeValue(!!base, base && base[k], local[k], remote[k]);
   });
@@ -95,6 +105,8 @@ function mergeStates(base, local, remote) {
 
   const lk = mergeLook(base && base.look, local.look, remote.look);
   if (lk) out.look = lk;
+
+  out.notes = mergeNotes(base ? base.notes || '' : null, local.notes || '', remote.notes || '');
 
   // petals: day by day (both changed the same day: the bigger one; today's is counted again afterwards). Bought on either = owned
   const b0 = base || {}, days = mergeFields(b0.petalDays || {}, local.petalDays || {}, remote.petalDays || {});

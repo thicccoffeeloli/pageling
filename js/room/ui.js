@@ -302,7 +302,7 @@ function fitRoom() {
   page.classList.toggle('both', both);
   page.style.setProperty('--room-w', width + 'px');
   // the card and notes grow with the board, so it doesn't look empty
-  page.style.setProperty('--board-zoom', both ? Math.max(1, Math.min(1.7, (W - width) / 540, H / 600)).toFixed(2) : wide ? Math.max(1, Math.min(1.8, (W - width) / 500, H / 440)).toFixed(2) : 1);
+  page.style.setProperty('--board-zoom', both ? Math.max(1, Math.min(1.7, (W - width) / 540, H / 600)).toFixed(2) : wide ? Math.max(1, Math.min(1.8, (W - width) / 500, H / 600)).toFixed(2) : 1);
   const changed = _wasBoth !== null && both !== _wasBoth;                          // (when the page opens, render() does the rest)
   _wasBoth = both;
   if (changed) goTo(both ? 'living' : _here);
