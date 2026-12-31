@@ -84,7 +84,7 @@ function openBookForm(bookId = null) {
 
   const form = document.getElementById('add-book-form');
   form.classList.add('open');
-  document.getElementById('add-book-btn').textContent = '✕ Cancel';
+  document.getElementById('add-book-btn').textContent = 'Cancel';
   form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -180,7 +180,7 @@ function reopenBook() {
   }
   save(); render();
   openBookForm(book.id);      // stay in the form so you can set how far you actually got
-  toast(`"${book.title}" is back on the reading shelf — set how far you got`);
+  toast(`"${book.title}" is back on the reading shelf. Set how far you got`);
 }
 
 function finishBook(bookId) {
@@ -261,7 +261,7 @@ function toggleHibernate() {
   S.hibernateDays = S.hibernating ? [today()] : [];
   if (rested) { S.mood = 'happy'; if (S.feedUndo) S.feedUndo.mood = 'happy'; }
   save(); render();
-  toast(`${wormName()} is ${S.hibernating ? 'hibernating 💤 — safe travels!' : rested ? 'back from a real break, rested and happy 💚' : 'awake again 📖'}`);
+  toast(`${wormName()} is ${S.hibernating ? 'hibernating 💤 Safe travels!' : rested ? 'back from a real break, rested and happy 💚' : 'awake again 🐥'}`);
 }
 function saveLeisureQuota() {
   const v = parseInt(document.getElementById('leisure-quota').value);
@@ -352,7 +352,7 @@ function paceWarning(book) {
   const needed = neededDailyPace(book);
   if (needed > (book.dailyGoal || 0)) {
     const due = daysLeft === 0 ? 'today' : daysLeft === 1 ? 'in 1 day' : `in ${daysLeft} days`;
-    return `⚠ ${book.dailyGoal || 0} pp/day won't make it — bumped to ${needed} pp/day (due ${due})`;
+    return `⚠ ${book.dailyGoal || 0} pp/day won't make it, so it's bumped to ${needed} pp/day (due ${due})`;
   }
   return null;
 }

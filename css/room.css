@@ -4,9 +4,9 @@
 :root {
   --ink: #5a3420;  --paper: #fffaec;  --paper-2: #f6e6c2;  --soft: #85593a;
   --amber: #ffc94a; --green: #3f7d32; --red: #c02a22;
-  --wood: #c98a50; --felt: #a9cdb0; --awning: #ee4f44;
+  --wood: #c98a50; --felt: #a9cdb0;
   --hand: 'Our Hand', 'Patrick Hand', 'Comic Sans MS', sans-serif;
-  --round: 10px;      /* the same even corners everywhere: only the drawings may be wonky */
+  --round: 10px;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: #f3d3a4; }
@@ -47,7 +47,8 @@ button { cursor: pointer; }
 .card-shadow.pinned::before { left: 45%; }
 /* papers: drawings whose corners keep their shape while the middle stretches to fit */
 .feed-card, .board-notes button { position: relative; isolation: isolate; }
-.feed-card::after, .board-notes button::after { content: ''; position: absolute; z-index: -1; inset: -3px; border: 0 solid #0000; border-image: url('../art/ui/note.webp') 70 fill / 18px stretch; filter: drop-shadow(1px 3px 0 #0002); }
+.feed-card::after, .board-notes button::after { content: ''; position: absolute; z-index: -1; inset: -3px; border: 0 solid #0000; filter: drop-shadow(1px 3px 0 #0002); }
+.board-notes button::after { inset: -4px -3px; background: var(--page-img) 0 0 / 100% 100%; transform: scaleY(-1); filter: drop-shadow(1px -3px 0 #0002); }      /* upside down: the folded corner goes at the top, away from the word */
 .feed-card::after { border-image: url('../art/ui/card.webp') 200 260 60 60 fill / 54px 70px 16px 16px stretch; }
 .feed-card { padding: 11px 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .feed-card h1, .sheet h2 { font: 400 1.6rem/1.3 var(--hand); }
@@ -71,13 +72,7 @@ button { cursor: pointer; }
 .board-notes [data-sheet=rooms] { --dye: hue-rotate(165deg) saturate(2.2) brightness(1.5); } .board-notes [data-sheet=chest] { --dye: hue-rotate(-30deg); }
 .board-notes [data-sheet=paint] { --dye: hue-rotate(95deg) saturate(1.3); } .board-notes [data-sheet=sync] { --dye: hue-rotate(-115deg) saturate(1.2); }
 .board-notes [data-sheet=notes] { --dye: hue-rotate(130deg) saturate(1.6); } .board-notes [data-sheet=settings] { --dye: hue-rotate(40deg) saturate(.9); }
-/* the same paper, turned a different way on each note (the shadow still falls down and to the right) */
-.board-notes [data-sheet=chest]::after { transform: scale(-1, -1); filter: drop-shadow(-1px -3px 0 #0002); }
-.board-notes [data-sheet=paint]::after { transform: scale(-1, 1); filter: drop-shadow(-1px 3px 0 #0002); }
-.board-notes [data-sheet=sync]::after { transform: scale(1, -1); filter: drop-shadow(1px -3px 0 #0002); }
-.board-notes [data-sheet=notes]::after { transform: rotate(180deg) scale(-1, 1); filter: drop-shadow(1px -3px 0 #0002); }
 .board-notes [data-sheet=settings] span { font-size: .86em; }
-.board-notes [data-sheet=settings]::after { transform: rotate(180deg); filter: drop-shadow(-1px -3px 0 #0002); }
 .board-notes img { width: 50px; height: 50px; object-fit: contain; display: block; margin: 0 auto 4px; }
 @media (hover: hover) { .board-notes button:hover img { transform: translateY(-2px); } }
 
@@ -112,6 +107,7 @@ button { cursor: pointer; }
 .both .board-notes { grid-template-columns: repeat(3, minmax(0, 92px)); justify-content: center; gap: 24px 9px; margin: 0; grid-column: 2; }
 .both .card-shadow { grid-column: 1 / -1; }
 
+.worm-line:empty { display: none; }
 .worm-line { width: fit-content; max-width: 100%; margin-bottom: 14px; padding: 8px 14px; background: #fff; border: 2px solid var(--ink); border-radius: var(--round); }
 #sheet-worm .form-row + .form-row { margin-top: 12px; } #sheet-worm .form-row > :first-child { flex: 0 0 64px; } #gender-choices { flex: 1; } #gender-choices .type-btn { flex: 1; }
 
@@ -132,6 +128,27 @@ button { cursor: pointer; }
 .cover-title.behind { visibility: hidden; }
 .cover-title.dark-ink { color: var(--ink); text-shadow: none; }
 
+/* ── PAPER ── the drawn pages (art/ui/page-*.webp): one for each note on the board, and the same one when it opens.
+   --page-cut: how much of each edge (top, right, bottom, left) keeps its shape when the page stretches, with the folded corner / how big that is on screen. */
+.board-notes [data-sheet=rooms], #sheet-rooms, #sheet-finished { --page-img: url('../art/ui/page-tan.webp'); --page-cut: 30 30 80 56 fill / 15px 15px 46px 32px; }
+.board-notes [data-sheet=chest], #sheet-chest, #sheet-due { --page-img: url('../art/ui/page-cream.webp'); --page-cut: 26 38 46 26 fill / 15px 30px 36px 15px; }
+.board-notes [data-sheet=paint], #sheet-paint { --page-img: url('../art/ui/page-rose.webp'); --page-cut: 26 fill / 15px; }
+.board-notes [data-sheet=sync], #sheet-sync, #sheet-rest { --page-img: url('../art/ui/page-blue.webp'); --page-cut: 30 75 88 30 fill / 15px 40px 47px 15px; }
+.board-notes [data-sheet=notes], #sheet-notes { --page-img: url('../art/ui/page-yellow.webp'); --page-cut: 26 fill / 15px; }
+.board-notes [data-sheet=settings], #sheet-settings { --page-img: url('../art/ui/page-grey.webp'); --page-cut: 26 42 38 26 fill / 15px 32px 29px 15px; }
+#sheet-reading, #sheet-worm, .tour-note { --page-img: url('../art/ui/page-green.webp'); --page-cut: 26 fill / 15px; }
+#sheet-form, #sheet-mood { --page-img: url('../art/ui/page-ivory.webp'); --page-cut: 30 90 78 30 fill / 15px 48px 42px 15px; }
+#sheet-stats { --page-img: url('../art/ui/page-lilac.webp'); --page-cut: 30 30 80 56 fill / 15px 15px 46px 32px; }
+#sheet-log, #sheet-dev { --page-img: url('../art/ui/page-white.webp'); --page-cut: 26 fill / 15px; }
+
+/* ── little drawings in text and on buttons (js/icons.js) ── */
+.ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; background: center / contain no-repeat; }
+.ico-cross { background-image: url('../art/ui/cross.webp'); } .ico-tick { background-image: url('../art/ui/tick.webp'); } .ico-pencil { background-image: url('../art/ui/pencil.webp'); }
+.ico-zzz { background-image: url('../art/ui/zzz.webp'); } .ico-chick { background-image: url('../art/ui/chick.webp'); } .ico-star { background-image: url('../art/ui/star.webp'); }
+.ico-box { background-image: url('../art/ui/box.webp'); } .ico-left { background-image: url('../art/ui/left.webp'); } .ico-right { background-image: url('../art/ui/right.webp'); }
+.ico-zzz { width: 1.7em; } .ico-chick { width: 1.4em; height: 1.3em; } .ico-box { width: .85em; height: .85em; vertical-align: -.05em; margin: 0 .15em; }
+.btn .ico { font-size: 1.25rem; } .treasure.got .ico-star { background-image: url('../art/ui/star-gold.webp'); }
+
 /* ── controls ── */
 input, select { background: #fff; border: 2px solid var(--ink); border-radius: var(--round); padding: 7px 9px; min-width: 0; width: 100%; min-height: 40px; }
 .btn, .type-btn { border: 2px solid var(--ink); background: #fff; padding: 7px 12px; min-height: 40px; font-weight: 500; border-radius: var(--round); }
@@ -148,11 +165,11 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 .btn, .board-notes button { -webkit-text-stroke: .3px; }      /* thin handwriting, small letters */
 
 /* ── sheets ── */
-.sheet { margin: auto; width: min(460px, calc(100vw - 24px)); max-height: min(80dvh, 700px); overflow-y: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 16px; box-shadow: inset 0 6px 0 var(--awning); }
+.sheet { margin: auto; width: min(460px, calc(100vw - 24px)); max-height: min(80dvh, 700px); overflow-y: auto; overscroll-behavior: contain; background: none; color: var(--ink); border: solid #0000; border-width: 12px 0; border-image: var(--page-img) var(--page-cut); padding: 8px 20px 28px; }      /* (the border keeps a long list inside the pencil line) */
 .sheet::backdrop { background: #1d0f08a6; }
 .sheet h2 { margin: 6px 48px 12px 0; }
 .sheet h3 { font: 400 1.2rem/1.2 var(--hand); margin: 14px 0 10px; }
-.sheet-close { position: absolute; top: 14px; right: 12px; width: 40px; height: 40px; background: none; border: 0; font-size: 1.1rem; }
+.sheet-close { position: absolute; top: 4px; right: 14px; width: 40px; height: 40px; background: none; border: 0; font-size: 1.35rem; }
 .sheet-note { color: var(--soft); font-size: .9rem; margin-bottom: 10px; }
 .big-line { font-size: 1.15rem; font-weight: 700; }
 .plain-link { display: inline-block; margin-top: 14px; color: var(--soft); }
@@ -192,7 +209,7 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 
 .log-entry { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 2px solid var(--paper-2); font-size: .9rem; }
 .log-right { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.log-btn { width: 36px; height: 36px; background: #fff; border: 2px solid var(--ink); } .log-btn.danger { color: var(--red); }
+.log-btn { width: 36px; height: 36px; background: #fff; border: 2px solid var(--ink); } .log-btn .ico { font-size: 1.15rem; }
 .log-edit-input { width: 72px; }
 
 .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -252,7 +269,7 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 #sync-button:is([data-status=off], .visitor) span::before { display: none; }
 
 /* the ? on the awning opens the tutorial */
-.help-button { position: absolute; top: 1cqw; right: 1.5cqw; width: clamp(34px, 8cqw, 54px); aspect-ratio: 1; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; font: 400 clamp(1.35rem, 5.6cqw, 2.3rem)/1 var(--hand); -webkit-text-stroke: .5px; box-shadow: 1px 2px 0 #0003; }
+.help-button { position: absolute; top: 1cqw; right: 1.5cqw; width: clamp(34px, 8cqw, 54px); aspect-ratio: 1; display: grid; place-items: center; background: url('../art/ui/circle.webp') 0 0 / 100% 100%; border: 0; font: 400 clamp(1.35rem, 5.6cqw, 2.3rem)/1 var(--hand); -webkit-text-stroke: .5px; }
 .help-button::after { content: ''; position: absolute; inset: -5px; }      /* easier to tap */
 .arranging .help-button { display: none; }
 /* test mode (js/room/dev.js) */
@@ -266,7 +283,7 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 #tour { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; background: none; color: var(--ink); overflow: hidden; }
 #tour::backdrop { background: none; }
 .tour-ring { position: fixed; border: 3px solid var(--amber); border-radius: 14px; box-shadow: 0 0 0 200vmax #1d0f08a6; transition: left .25s, top .25s, width .25s, height .25s; }
-.tour-note { position: fixed; width: min(380px, calc(100vw - 24px)); display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px 12px; padding: 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; }
+.tour-note { position: fixed; width: min(380px, calc(100vw - 24px)); display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px 12px; padding: 18px; border: 0 solid #0000; border-image: var(--page-img) var(--page-cut); }
 .tour-note img { width: 56px; height: 56px; border-radius: var(--round); }
 .tour-note h2 { font: 400 1.5rem/1.2 var(--hand); margin-bottom: 5px; overflow-wrap: anywhere; }
 .tour-buttons { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
@@ -278,3 +295,18 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
   font: 400 1.3rem/var(--line) var(--hand); -webkit-text-stroke: .3px; background: repeating-linear-gradient(#0000 0 calc(var(--line) - 2px), #85593a40 calc(var(--line) - 2px) var(--line)) local content-box; }
 #notepad-text::placeholder { color: var(--soft); opacity: .8; }
 #notepad-text:focus-visible { outline: none; }
+
+/* ── CURVED BOXES ── every box with round corners has their drawn curved square as its outline (art/ui/frame-*.webp; -long is the same one
+   with longer sides). At the end of this file, so it goes on top of the plain borders above. Brown = things to press and chosen ones, tan = cards. */
+:root { --frame: url('../art/ui/frame-ink-long.webp') 24 / 11px stretch; --frame-small: url('../art/ui/frame-ink.webp') 24 / 10px stretch; --frame-tan: url('../art/ui/frame-tan-long.webp') 24 / 11px stretch; }
+.speech, .book-tip, .worm-line, input:not([type=color]), select, .btn, .dev-button, .arrange-note, #toast,
+.choice[aria-pressed=true], .book-item.active-book { border: 2px solid #0000; border-image: var(--frame); border-radius: 9px; background-clip: padding-box !important; }
+.log-btn, .petal-badge { border: 2px solid #0000; border-image: var(--frame-small); border-radius: 8px; background-clip: padding-box; }
+.petal-badge { border-image-width: 7px; }
+.book-item:not(.active-book), .deadline-item, .choice:not([aria-pressed=true]), .decor, .treasure, .stat-box { border: 2px solid #0000; border-image: var(--frame-tan); border-radius: 9px; background-clip: padding-box; }
+/* two or three buttons side by side share one box */
+.type-toggle { position: relative; width: fit-content; }
+.type-toggle::after { content: ''; position: absolute; inset: 0; border: 0 solid #0000; border-image: var(--frame); pointer-events: none; }
+.type-toggle .type-btn { border: solid #0000; border-width: 2px 0; padding: 6px 9px; background-clip: padding-box !important; } .type-toggle .type-btn + .type-btn { border-left: 2px solid var(--ink); }
+.type-toggle .type-btn:first-child { border-left-width: 2px; } .type-toggle .type-btn:last-child { border-right-width: 2px; }
+.type-toggle .type-btn:first-child { border-radius: 9px 0 0 9px; } .type-toggle .type-btn:last-child { border-radius: 0 9px 9px 0; }

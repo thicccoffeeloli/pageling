@@ -16,7 +16,7 @@ function render() {
   renderScene();
   document.getElementById('leisure-quota').value = S.leisureQuota;
   const hb = document.getElementById('hibernate-btn');
-  hb.textContent = S.hibernating ? '☀️ Wake up' : '💤 Hibernate';
+  hb.innerHTML = S.hibernating ? ICON.chick + ' Wake up' : ICON.zzz + ' Hibernate';
   hb.classList.toggle('secondary', !S.hibernating);
 }
 
@@ -34,7 +34,7 @@ function renderLogMode() {
 function renderMood() {
   const el = document.getElementById('mood-label');
   if (isHibernating()) {
-    el.textContent = 'hibernating 💤';          // S.mood is frozen, not reset: she wakes as hungry as she fell asleep
+    el.innerHTML = 'hibernating ' + ICON.zzz;          // S.mood is frozen, not reset: she wakes as hungry as she fell asleep
   } else {
     el.textContent = MOOD_LABELS[S.mood] || S.mood;
   }
@@ -46,7 +46,7 @@ function renderBookSelect() {
   const prev = sel.value;
   sel.innerHTML = '';
   const active = S.books.filter(b => !b.done);
-  if (!active.length) { sel.innerHTML = '<option value="">— add a book first —</option>'; return; }
+  if (!active.length) { sel.innerHTML = '<option value="">Add a book first</option>'; return; }
   active.forEach(b => {
     const o = document.createElement('option');
     o.value = b.id; o.textContent = b.title; sel.appendChild(o);
@@ -64,7 +64,7 @@ function renderBookLists() {
   const finished = S.books.filter(b =>  b.done);
 
   if (!reading.length)  readingEl.innerHTML  = '<div class="empty-shelf">No books yet</div>';
-  if (!finished.length) finishedEl.innerHTML = '<div class="empty-shelf">None yet — keep going!</div>';
+  if (!finished.length) finishedEl.innerHTML = '<div class="empty-shelf">None yet. Keep going!</div>';
 
   reading.forEach(book => {
     const pct = Math.min(100, Math.round((book.pagesRead||0)/book.totalPages*100));
@@ -88,9 +88,9 @@ function renderBookLists() {
       </div>
       <div class="book-actions">
         <span class="book-badge ${badge}">${badgeTxt}</span>
-        <button class="btn secondary btn-sm" data-action="edit" data-id="${book.id}" title="Edit this book">✎</button>
+        <button class="btn secondary btn-sm" data-action="edit" data-id="${book.id}" title="Edit this book" aria-label="Edit">${ICON.pencil}</button>
         <button class="btn secondary btn-sm" data-action="finish" data-id="${book.id}">Done!</button>
-        <button class="btn danger" data-action="remove" data-id="${book.id}">✕</button>
+        <button class="btn danger" data-action="remove" data-id="${book.id}" title="Remove this book" aria-label="Remove">${ICON.cross}</button>
       </div>`;
     div.querySelector('.progress-bar-fill').style.width = pct + '%';
     readingEl.appendChild(div);
@@ -107,9 +107,9 @@ function renderBookLists() {
         <div class="book-sub">${book.totalPages} pp · finished ${book.finishedDate||''}</div>
       </div>
       <div class="book-actions">
-        <span class="book-badge badge-done">✓ done</span>
-        <button class="btn secondary btn-sm" data-action="edit" data-id="${book.id}" title="Edit this book">✎</button>
-        <button class="btn danger" data-action="remove" data-id="${book.id}">✕</button>
+        <span class="book-badge badge-done">${ICON.tick} done</span>
+        <button class="btn secondary btn-sm" data-action="edit" data-id="${book.id}" title="Edit this book" aria-label="Edit">${ICON.pencil}</button>
+        <button class="btn danger" data-action="remove" data-id="${book.id}" title="Remove this book" aria-label="Remove">${ICON.cross}</button>
       </div>`;
     finishedEl.appendChild(div);
   });
@@ -122,13 +122,13 @@ function renderTally() {
     const done = todayPagesForBook(b.id);
     const goal = feedTargetToday(b);              // fixed for the whole day — see books.js
     const met = done >= goal;
-    rows.push(`<div class="tally-row${met?' met':''}"><span class="tally-label">${met?'✓':'·'} ${esc(b.title.slice(0,22))}</span><span class="tally-val">${done}/${goal} pp</span></div>`);
+    rows.push(`<div class="tally-row${met?' met':''}"><span class="tally-label">${met ? ICON.tick : ICON.box} ${esc(b.title.slice(0,22))}</span><span class="tally-val">${done}/${goal} pp</span></div>`);
   });
   const hasLeisure = S.books.some(b => !b.done && b.type==='leisure');
   if (hasLeisure && S.leisureQuota > 0) {
     const done = todayLeisurePages();
     const met = done >= S.leisureQuota;
-    rows.push(`<div class="tally-row${met?' met':''}"><span class="tally-label">${met?'✓':'·'} Leisure</span><span class="tally-val">${done}/${S.leisureQuota} pp</span></div>`);
+    rows.push(`<div class="tally-row${met?' met':''}"><span class="tally-label">${met ? ICON.tick : ICON.box} Leisure</span><span class="tally-val">${done}/${S.leisureQuota} pp</span></div>`);
   }
   el.innerHTML = rows.join('');
 }
@@ -149,12 +149,12 @@ function renderLogs() {
   el.innerHTML = recent.map(l => {
     const right = l.id === editingLogId
       ? `<span class="log-right"><input type="number" class="log-edit-input" id="log-edit-input" min="1" value="${l.pages}"> pp
-           <button class="log-btn" data-action="save-log" data-id="${l.id}" title="Save">✓</button>
-           <button class="log-btn" data-action="cancel-log" data-id="${l.id}" title="Cancel">↩</button></span>`
+           <button class="log-btn" data-action="save-log" data-id="${l.id}" title="Save" aria-label="Save">${ICON.tick}</button>
+           <button class="log-btn" data-action="cancel-log" data-id="${l.id}" title="Cancel" aria-label="Cancel">${ICON.cross}</button></span>`
       : `<span class="log-right">${l.pages} pp
-           <button class="log-btn" data-action="edit-log" data-id="${l.id}" title="Fix the page count">✎</button>
-           <button class="log-btn danger" data-action="delete-log" data-id="${l.id}" title="Delete this entry">✕</button></span>`;
-    return `<div class="log-entry"><span>${l.date} — ${esc(l.bookTitle)}</span>${right}</div>`;
+           <button class="log-btn" data-action="edit-log" data-id="${l.id}" title="Fix the page count" aria-label="Fix the page count">${ICON.pencil}</button>
+           <button class="log-btn danger" data-action="delete-log" data-id="${l.id}" title="Delete this entry" aria-label="Delete this entry">${ICON.cross}</button></span>`;
+    return `<div class="log-entry"><span>${l.date} · ${esc(l.bookTitle)}</span>${right}</div>`;
   }).join('');
   if (editingLogId) {
     const input = document.getElementById('log-edit-input');
@@ -178,13 +178,13 @@ function bookTipHtml(book, where) {
   const lastLog = [...S.logs].reverse().find(l => l.bookId === book.id);
   const pct = Math.min(100, Math.round((book.pagesRead || 0) / book.totalPages * 100));
   const kind = book.type === 'urgent' ? '⚡ Urgent' : 'Leisure';
-  const badge = where === 'done' ? '✓ Finished' : where === 'active' ? '📖 Reading now · ' + kind : kind;
+  const badge = where === 'done' ? ICON.tick + ' Finished' : where === 'active' ? '📖 Reading now · ' + kind : kind;
   const eff = book.type === 'urgent' ? effectiveDailyGoal(book) : 0;
   const goal = where !== 'done' && book.type === 'urgent' && book.dailyGoal
     ? `<div class="book-tip-goal">Goal: ${eff} pp/day${eff > book.dailyGoal ? ` (bumped from ${book.dailyGoal})` : ''}${book.deadline ? ' · due ' + book.deadline : ''}</div>` : '';
   return `<div class="book-tip-title">${esc(book.title)}</div>
     <div>${badge}</div><div>${book.pagesRead || 0} / ${book.totalPages} pp (${pct}%)</div>
     <div class="book-tip-bar"><div class="book-tip-fill" style="width:${pct}%"></div></div>
-    <div class="book-tip-last">Last read: ${lastLog ? lastLog.date : '—'}</div>
+    <div class="book-tip-last">Last read: ${lastLog ? lastLog.date : 'not yet'}</div>
     ${goal}`;
 }

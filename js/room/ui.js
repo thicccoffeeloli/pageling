@@ -10,7 +10,7 @@ function closeSheets() { document.querySelectorAll('dialog.sheet[open]').forEach
 
 document.querySelectorAll('dialog.sheet').forEach(d => {
   const x = document.createElement('button');
-  x.className = 'sheet-close'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
+  x.className = 'sheet-close'; x.innerHTML = ICON.cross; x.setAttribute('aria-label', 'Close');
   x.addEventListener('click', () => d.close());
   d.prepend(x);
   d.setAttribute('aria-label', d.querySelector('h2').textContent);
@@ -201,7 +201,7 @@ function renderChest() {
       <div class="book-meta"><div class="book-title">${esc(b.title)}</div><div class="book-sub">Page ${b.pagesRead || 0} of ${b.totalPages} · put away ${b.heldSince}</div></div>
       <div class="book-actions">
         <button class="btn" data-action="unshelve" data-id="${b.id}">Pick back up</button>
-        <button class="btn danger" data-action="remove-chest" data-id="${b.id}" aria-label="Remove">✕</button>
+        <button class="btn danger" data-action="remove-chest" data-id="${b.id}" aria-label="Remove">${ICON.cross}</button>
       </div></div>`).join('') || '<div class="empty-shelf">Nothing here yet. Use "Put away" on a book in your Reading shelf.</div>';
 }
 
@@ -272,9 +272,8 @@ function renderRoomPanels() {
   const st = computeStats(), got = TREASURES.map(t => t[2](st));
   $('treasure-count').textContent = `${got.filter(Boolean).length} of ${TREASURES.length}`;
   $('treasure-list').innerHTML = TREASURES.map(([name, how], i) =>
-    `<div class="treasure${got[i] ? ' got' : ''}"><b>${got[i] ? '★' : '☆'} ${name}</b><span>${how}</span></div>`).join('');
+    `<div class="treasure${got[i] ? ' got' : ''}"><b>${ICON.star} ${name}</b><span>${how}</span></div>`).join('');
   document.querySelector('meta[name=theme-color]').content = T.cap;
-  document.documentElement.style.setProperty('--awning', T.cap);
   document.documentElement.style.setProperty('--felt', T.felt);
   placePetSpots(); placeOverlays(); renderPins();
 }

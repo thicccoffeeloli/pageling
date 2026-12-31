@@ -39,6 +39,8 @@ function drawBottle() {
   put(artLayer('pet-bottle'));
 }
 
-function drawSheep(t) {                                          // asleep on her plank: tap her for hibernation
+function drawSheep(t) {                                          // asleep on her plank, with the chick: tap them for hibernation
   put(artLayer('sheep'), 5, 399 * (1 - (1 + Math.sin(t * 1.7) * 0.02)), { sy: 1 + Math.sin(t * 1.7) * 0.02 });
+  put(artLayer('../ui/chick'), 0, isHibernating() ? 0 : -Math.max(0, Math.sin(t * 5)) * 7 * (Math.sin(t * 0.7) > 0.8));     // a little hop now and then
+  if (isHibernating()) drawZs(640, 312, 3, 46);
 }

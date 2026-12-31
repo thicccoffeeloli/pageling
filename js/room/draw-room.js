@@ -52,8 +52,9 @@ function drawLedge() { const { x, y, w } = big(RL.ledge); fitLayer(artLayer('pla
 function drawDueCalendar() {
   const { x, y, w } = big(RL.due), book = nearestUrgentBook(), left = book ? daysUntilDeadline(book) : null;
   put(artLayer('due'));
-  const col = left === null ? '#b08c78' : left <= 1 ? '#c81e2c' : left <= 3 ? '#d8741a' : '#3f8a3a';
-  write(left === null ? '– –' : left < 0 ? '!' : String(Math.min(99, left)), x + w / 2, y + 218, 200, col);
+  if (left === null) return;                                    // nothing due: a blank page
+  const col = left <= 1 ? '#c81e2c' : left <= 3 ? '#d8741a' : '#3f8a3a';
+  write(left < 0 ? '!' : String(Math.min(99, left)), x + w / 2, y + 218, 200, col);
 }
 // Burning = fed today. Faded = today's goal is still waiting.
 function drawFlame() {

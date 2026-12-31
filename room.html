@@ -23,7 +23,7 @@
     <div class="handles" id="handles"></div>
     <button class="help-button living-only" id="help-button" title="Show me around" aria-label="Show me around">?</button>
     <button class="dev-button living-only hidden" id="dev-button" data-sheet="dev" aria-label="Test things">🔧</button>
-    <div class="gallery-buttons"><button class="btn" data-go="living">‹ Living room</button><button class="btn secondary" id="gallery-move">Move things</button></div>
+    <div class="gallery-buttons"><button class="btn" data-go="living"><i class="ico ico-left"></i> Living room</button><button class="btn secondary" id="gallery-move">Move things</button></div>
   </div>
 
   <!-- THE FELT PINBOARD -->
@@ -128,9 +128,9 @@
 
 <dialog class="sheet" id="sheet-due"><h2>Deadlines</h2>
   <div class="cal-nav">
-    <button class="btn secondary" id="cal-prev" aria-label="Previous month">‹</button>
+    <button class="btn secondary" id="cal-prev" aria-label="Previous month"><i class="ico ico-left"></i></button>
     <span id="cal-month-label"></span>
-    <button class="btn secondary" id="cal-next" aria-label="Next month">›</button>
+    <button class="btn secondary" id="cal-next" aria-label="Next month"><i class="ico ico-right"></i></button>
   </div>
   <div class="cal-grid cal-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
   <div class="cal-grid" id="cal-grid"></div>
@@ -249,6 +249,7 @@
 <script src="js/state.js"></script>
 <script src="js/mood.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/toast.js"></script>
 <script src="js/books.js"></script>
 <script src="js/quota.js"></script>

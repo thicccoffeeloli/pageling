@@ -57,7 +57,7 @@ function drawWorm(mood, t, { party }) {
 // Hibernating: she's away, and a sticky note is pinned to the back of the sofa, with her sleeping picture on it.
 function drawHibernatingSign() {
   put(sticker('hibernating', [640, 1160, 420, 420], () => {
-    fitLayer(artLayer('../ui/note', [['#ffe25e', 'multiply']]), 655, 1186, 390, 380);
+    fitLayer(artLayer('../ui/page-yellow'), 655, 1186, 390, 380);
     fitLayer(artLayer('../ui/pin'), 820, 1164, 60, 63);
     _g.save(); _g.translate(850, 1328); _g.scale(0.28, 0.28); _g.translate(-815, -1180);
     put(artLayer('worm-sleeping', skinDye())); put(artLayer('sleep-mouth')); put(artLayer('sleep-cap'));
@@ -127,7 +127,8 @@ function drawZs(x, y, speed, size) {
   for (let k = 0; k < 3; k++) {
     const ph = (Date.now() / 1000 / speed + k / 3) % 1;
     _g.globalAlpha = Math.min(1, (1 - ph) * 1.6, ph * 6);
-    write('z', x + ph * 60 + Math.sin(ph * 9) * 8, y - ph * 110, size * (0.6 + ph * 0.5), '#6a5a9a');
+    const w = size * (0.6 + ph * 0.5) * 0.7;
+    fitLayer(artLayer('../ui/z'), x + ph * 60 + Math.sin(ph * 9) * 8 - w / 2, y - ph * 110 - w / 2, w, w);
   }
   _g.globalAlpha = 1;
 }

@@ -95,7 +95,10 @@ The app itself: hand-drawn, and made to fit both a phone and a laptop.
 | Awning, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
 | The worm, her faces, her book, the blanket and hats | `js/room/draw-worm.js` |
 | The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |
-| Door, chest, palette, cloud, notepad, cog (made from their moon and book spine), petal, the pin and the two papers on the pinboard | the pictures in `art/ui/`, placed by `room.html` and `css/room.css` (pin colours: `--dye`) |
+| The pictures on the pinboard, the pin and the feeding card | `art/ui/`, placed by `room.html` and `css/room.css` (pin colours: `--dye`) |
+| Which paper each note and pop-up uses | `--page-img` under PAPER in `css/room.css`; the papers are `art/ui/page-*.webp` |
+| The outline of every curved box | CURVED BOXES at the end of `css/room.css`; the pictures are `art/ui/frame-*.webp` |
+| The cross, tick, pencil, zzz, chick and star | `js/icons.js`, size and picture under `.ico` in `css/room.css` |
 | Books on the shelves | `art/layers/spine.webp` (dyed each book's colour) and `spine-bands.webp`, placed by `drawBookcase` in `js/room/draw-room.js` |
 | The worm's name and pronouns | `WORM_NAME` and `GENDERS` in `js/config/text.js`; chosen by clicking the worm (`openWormSheet` in `js/room/ui.js`), saved in `S.look.name` and `S.look.gender` |
 | Laptop: the gallery on the pinboard | `fitRoom` in `js/room/ui.js` decides when (class `both`); `paintGalleryPicture` in `js/room/scene.js`; the layout is in `css/room.css` |
