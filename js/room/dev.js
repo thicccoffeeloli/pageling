@@ -73,7 +73,7 @@ $('dev-stop').addEventListener('click', stopTesting);
 function renderDev() {
   $('dev-button').classList.toggle('hidden', !_testing && !localStorage.getItem(DEV_KEY));
   $('dev-button').classList.toggle('testing', _testing);
-  $('dev-button').textContent = _testing ? '🔧 Testing: nothing is saved' : '🔧';
+  $('dev-button').innerHTML = ICON.cog + (_testing ? ' Testing: nothing is saved' : '');
   $('dev-stop').classList.toggle('hidden', !_testing);
 }
 let _devTaps = [];

@@ -145,6 +145,9 @@ button { cursor: pointer; }
 .ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; background: center / contain no-repeat; }
 .ico-cross { background-image: url('../art/ui/cross.webp'); } .ico-tick { background-image: url('../art/ui/tick.webp'); } .ico-pencil { background-image: url('../art/ui/pencil.webp'); }
 .ico-zzz { background-image: url('../art/ui/zzz.webp'); } .ico-chick { background-image: url('../art/ui/chick.webp'); } .ico-star { background-image: url('../art/ui/star.webp'); }
+.ico-book { background-image: url('../art/ui/book.webp'); } .ico-warn { background-image: url('../art/ui/warn.webp'); } .ico-cog { background-image: url('../art/ui/cog.webp'); }
+.ico-mood-happy { background-image: url('../art/ui/mood-happy.webp'); } .ico-mood-hungry { background-image: url('../art/ui/mood-hungry.webp'); } .ico-mood-starving { background-image: url('../art/ui/mood-starving.webp'); } .ico-mood-withering { background-image: url('../art/ui/mood-withering.webp'); }
+#mood-label .ico { font-size: 1.6rem; }
 .ico-box { background-image: url('../art/ui/box.webp'); } .ico-left { background-image: url('../art/ui/left.webp'); } .ico-right { background-image: url('../art/ui/right.webp'); }
 .ico-zzz { width: 1.7em; } .ico-chick { width: 1.4em; height: 1.3em; } .ico-box { width: .85em; height: .85em; vertical-align: -.05em; margin: 0 .15em; }
 .btn .ico { font-size: 1.25rem; } .treasure.got .ico-star { background-image: url('../art/ui/star-gold.webp'); }
@@ -310,3 +313,54 @@ input, select { background: #fff; border: 2px solid var(--ink); border-radius: v
 .type-toggle .type-btn { border: solid #0000; border-width: 2px 0; padding: 6px 9px; background-clip: padding-box !important; } .type-toggle .type-btn + .type-btn { border-left: 2px solid var(--ink); }
 .type-toggle .type-btn:first-child { border-left-width: 2px; } .type-toggle .type-btn:last-child { border-right-width: 2px; }
 .type-toggle .type-btn:first-child { border-radius: 9px 0 0 9px; } .type-toggle .type-btn:last-child { border-radius: 0 9px 9px 0; }
+
+/* ── DRAWN SHAPES ── their line, circle, arrows, dashes, books and wood in place of plain ones. Also last, for the same reason.
+   Lines that need a colour are a coloured box cut out with their line (--line-across and --line-down, in css/shapes.css). */
+:root { --shading: url('../art/ui/shading.webp') center / cover; --ring: url('../art/ui/ring.webp') center / 100% 100% no-repeat border-box; --dashes: url('../art/ui/dashes.webp') 8 / 8px; }
+/* the coloured bar beside a book */
+.book-swatch { width: 11px; min-height: 40px; -webkit-mask: var(--line-down) center / 100% 100% no-repeat; mask: var(--line-down) center / 100% 100% no-repeat; }
+/* how far you've read */
+.bar, .progress-bar-wrap, .book-tip-bar { height: 13px; border: 0; border-radius: 0; background: #d9bd8f; -webkit-mask: var(--line-across) left / 452px 100% repeat-x; mask: var(--line-across) left / 452px 100% repeat-x; }
+.progress-bar-wrap { height: 11px; }
+/* lines between things */
+.log-entry { border: 0; padding: 6px 0 10px; background: url('../art/ui/line-tan.webp') left bottom / 452px 7px repeat-x; }
+#notepad-text { background: url('../art/ui/rule.webp') 0 0 / auto var(--line) local content-box; }
+.type-toggle .type-btn { position: relative; } .type-toggle .type-btn + .type-btn { border-left: 0; }
+.type-toggle .type-btn + .type-btn::before { content: ''; position: absolute; z-index: 1; left: -4px; top: 0; bottom: 0; width: 8px; background: var(--ink); -webkit-mask: var(--line-down) center / 100% 100% no-repeat; mask: var(--line-down) center / 100% 100% no-repeat; }
+/* circles to choose a colour */
+.color-swatch, .paint, .own-color i { position: relative; border: 2px solid #0000; border-radius: 50%; }
+.color-swatch, .paint { background: var(--ring), var(--shading) padding-box, var(--book-color) padding-box; }
+.own-color i { background: var(--ring), var(--shading) padding-box, var(--book-color, conic-gradient(#f55, #fb3, #6c6, #4bd, #86f, #f6b, #f55)) padding-box; }
+.color-swatch.selected, .paint[aria-pressed=true], .own-color.selected i { box-shadow: none; }
+:is(.color-swatch.selected, .paint[aria-pressed=true], .own-color.selected i)::after { content: ''; position: absolute; inset: -8px; background: var(--ring); }
+#sync-button span::before { border: 1px solid #0000; width: 15px; height: 15px; background: var(--ring), var(--dot, #bbb) padding-box !important; }
+#sync-button:is([data-status=ok], [data-status=syncing]) { --dot: #6fcf5f; } #sync-button:is([data-status=offline], [data-status=signed-out]) { --dot: var(--amber); } #sync-button[data-status=error] { --dot: #e0453a; }
+/* themes: their book spines on their plank, and the same shape without the stripes for the rooms */
+.swatches i { background: url('../art/layers/spine.webp') center / 100% 100% no-repeat, var(--book-color); background-blend-mode: multiply; }
+.book-choices .swatches { position: relative; border: 0; height: 40px; padding: 0 3px 7px; }
+.book-choices .swatches i { border-radius: 0; background: url('../art/layers/spine-bands.webp') center / 100% 100% no-repeat, url('../art/layers/spine.webp') center / 100% 100% no-repeat, var(--book-color); background-blend-mode: normal, multiply, normal; }
+.book-choices .swatches::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: url('../art/layers/plank.webp') center / 100% 100% no-repeat; }
+/* arrows: choosing from a list, and the point of the speech bubble */
+select { -webkit-appearance: none; appearance: none; padding-right: 34px; text-overflow: ellipsis; background: #fff url('../art/ui/down.webp') right 9px center / 18px auto no-repeat; }
+.speech::after { bottom: -11px; width: 20px; height: 13px; margin-left: -10px; border: 0; transform: none; background: url('../art/ui/tail.webp') center / 100% 100% no-repeat; }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; } input[type=number]::-webkit-inner-spin-button { display: none; }
+input[type=date]::-webkit-calendar-picker-indicator { width: 22px; height: 22px; background: url('../art/layers/due.webp') center / contain no-repeat; cursor: pointer; }
+/* pencil shading on whatever is coloured in */
+.btn:not(.secondary, .danger), .type-btn.selected, .treasure, .choice[aria-pressed=true] { background-image: url('../art/ui/shading.webp'); background-size: cover; }
+.type-btn.selected { background-blend-mode: soft-light; }
+/* calendar: written straight on the page, today circled */
+.cal-day { background: none; border: 0; padding: 8px 0; } .cal-day.is-today { background: var(--ring); background-size: 38px 36px; font-weight: 700; }
+.cal-day:is(.has-deadline, .overdue) { background: var(--shading), var(--amber); border-radius: 9px; border: 0 solid #0000; border-image: var(--frame-small); }
+.cal-day.overdue { background: var(--shading), var(--red); background-blend-mode: soft-light, normal; }
+/* wooden frames, from the plank they drew */
+.board { outline: 0; box-shadow: inset 0 7px 9px -3px #0005; border-image: url('../art/ui/wood.webp') 44 / 12px 11px stretch; }
+.both .gallery-picture { box-shadow: 2px 8px 10px 8px #0004; }
+.gallery-picture::after { content: ''; position: absolute; inset: -12px; pointer-events: none; border: 0 solid #0000; border-image: url('../art/ui/wood.webp') 44 / 14px stretch; }
+/* moving things: dashes round what can be moved, yellow round what's being moved */
+.handle { border: 0 solid #0000; border-image: var(--dashes) round; outline: 0; } .handle.held { border-image: url('../art/ui/frame-amber-long.webp') 24 / 11px stretch; }
+.arranging :is(.board-notes button, .card-shadow) { outline: 0; border: 0 solid #0000; border-image: var(--dashes) / 7px round; }
+.arranging :is(.board-notes button, .card-shadow).held { outline: 0; border-image: url('../art/ui/frame-amber-long.webp') 24 / 11px / 7px stretch; }
+.tour-ring { border-color: #0000; border-image: url('../art/ui/frame-amber-long.webp') 24 / 13px stretch; }
+/* the bar for scrolling a long list */
+::-webkit-scrollbar { width: 14px; } ::-webkit-scrollbar-track { background: none; } ::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb { background: url('../art/ui/line-down.webp') center / 11px 100% no-repeat; }

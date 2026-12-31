@@ -36,7 +36,7 @@ function renderMood() {
   if (isHibernating()) {
     el.innerHTML = 'hibernating ' + ICON.zzz;          // S.mood is frozen, not reset: she wakes as hungry as she fell asleep
   } else {
-    el.textContent = MOOD_LABELS[S.mood] || S.mood;
+    el.innerHTML = (ICON['mood-' + S.mood] || '') + ' ' + (MOOD_LABELS[S.mood] || S.mood);
   }
   document.getElementById('streak-count').textContent = S.streak;
 }
@@ -70,7 +70,7 @@ function renderBookLists() {
     const pct = Math.min(100, Math.round((book.pagesRead||0)/book.totalPages*100));
     const isActive = S.activeBookId === book.id;
     const badge = book.type==='urgent' ? 'badge-urgent' : 'badge-leisure';
-    const badgeTxt = book.type==='urgent' ? '⚡ urgent' : 'leisure';
+    const badgeTxt = book.type==='urgent' ? 'urgent' : 'leisure';
     let sub = `${book.pagesRead||0} / ${book.totalPages} pp`;
     if (book.type==='urgent' && book.dailyGoal) {
       const eff = effectiveDailyGoal(book);
@@ -138,7 +138,7 @@ function renderPaceWarn() {
   const id = document.getElementById('log-book-select').value;
   const book = S.books.find(b => b.id === id);
   const w = book ? paceWarning(book) : null;
-  el.textContent = w || '';
+  el.innerHTML = drawIcons(esc(w || ''));
   el.classList.toggle('hidden', !w);
 }
 
@@ -177,8 +177,8 @@ function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').re
 function bookTipHtml(book, where) {
   const lastLog = [...S.logs].reverse().find(l => l.bookId === book.id);
   const pct = Math.min(100, Math.round((book.pagesRead || 0) / book.totalPages * 100));
-  const kind = book.type === 'urgent' ? '⚡ Urgent' : 'Leisure';
-  const badge = where === 'done' ? ICON.tick + ' Finished' : where === 'active' ? '📖 Reading now · ' + kind : kind;
+  const kind = book.type === 'urgent' ? 'Urgent' : 'Leisure';
+  const badge = where === 'done' ? ICON.tick + ' Finished' : where === 'active' ? ICON.book + ' Reading now · ' + kind : kind;
   const eff = book.type === 'urgent' ? effectiveDailyGoal(book) : 0;
   const goal = where !== 'done' && book.type === 'urgent' && book.dailyGoal
     ? `<div class="book-tip-goal">Goal: ${eff} pp/day${eff > book.dailyGoal ? ` (bumped from ${book.dailyGoal})` : ''}${book.deadline ? ' · due ' + book.deadline : ''}</div>` : '';

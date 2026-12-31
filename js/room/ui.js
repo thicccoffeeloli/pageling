@@ -259,15 +259,15 @@ function renderRoomPanels() {
   $('cover-title').classList.toggle('hidden', !held || isHibernating() || S.mood === 'withering');
 
   $('room-choices').innerHTML = Object.entries(ROOM_THEMES).map(([id, r]) =>
-    `<button class="choice" data-value="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="background:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
+    `<button class="choice" data-value="${id}" aria-pressed="${id === L.room}"><span class="swatches">${[r.cap, r.wall, r.curt, r.sofa, r.rug].map(c => `<i style="--book-color:${c}"></i>`).join('')}</span>${r.name}</button>`).join('');
   $('rug-choices').innerHTML = Object.entries(RUGS).map(([id, name]) => `<button class="type-btn${id === L.rug ? ' selected' : ''}" data-value="${id}" aria-pressed="${id === L.rug}">${name}</button>`).join('');
   $('book-choices').innerHTML = Object.entries(BOOK_PALETTES).map(([id, p]) =>
-    `<button class="choice" data-value="${id}" aria-pressed="${id === L.books}"><span class="swatches">${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</span>${p.name}</button>`).join('');
+    `<button class="choice" data-value="${id}" aria-pressed="${id === L.books}"><span class="swatches">${p.colors.map(c => `<i style="--book-color:${c}"></i>`).join('')}</span>${p.name}</button>`).join('');
   renderDecor(); renderWormName();
   document.querySelectorAll('.paint-row').forEach(row => {
     const key = row.dataset.look, set = key === 'worm' ? WORM_SKINS : ACCENTS;
     row.innerHTML = Object.entries(set).map(([id, c]) =>
-      `<button class="paint" data-value="${id}" aria-label="${id}" aria-pressed="${id === L[key]}" style="background:${c.body || c.light};border-color:${c.dark}"></button>`).join('');
+      `<button class="paint" data-value="${id}" aria-label="${id}" aria-pressed="${id === L[key]}" style="--book-color:${c.body || c.light}"></button>`).join('');
   });
   const st = computeStats(), got = TREASURES.map(t => t[2](st));
   $('treasure-count').textContent = `${got.filter(Boolean).length} of ${TREASURES.length}`;

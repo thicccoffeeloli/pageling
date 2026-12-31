@@ -261,7 +261,7 @@ function toggleHibernate() {
   S.hibernateDays = S.hibernating ? [today()] : [];
   if (rested) { S.mood = 'happy'; if (S.feedUndo) S.feedUndo.mood = 'happy'; }
   save(); render();
-  toast(`${wormName()} is ${S.hibernating ? 'hibernating 💤 Safe travels!' : rested ? 'back from a real break, rested and happy 💚' : 'awake again 🐥'}`);
+  toast(`${wormName()} is ${S.hibernating ? 'hibernating 💤 Safe travels!' : rested ? 'back from a real break, rested and happy' : 'awake again 🐥'}`);
 }
 function saveLeisureQuota() {
   const v = parseInt(document.getElementById('leisure-quota').value);

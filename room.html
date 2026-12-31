@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="art/icon-180.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shapes.css">
 <link rel="stylesheet" href="css/room.css">
 </head>
 <body>
@@ -22,7 +23,7 @@
     <p class="gallery-empty hidden" id="gallery-empty">Nothing here yet. Tap Rooms to buy your first painting with petals.</p>
     <div class="handles" id="handles"></div>
     <button class="help-button living-only" id="help-button" title="Show me around" aria-label="Show me around">?</button>
-    <button class="dev-button living-only hidden" id="dev-button" data-sheet="dev" aria-label="Test things">🔧</button>
+    <button class="dev-button living-only hidden" id="dev-button" data-sheet="dev" aria-label="Test things"><i class="ico ico-cog"></i></button>
     <div class="gallery-buttons"><button class="btn" data-go="living"><i class="ico ico-left"></i> Living room</button><button class="btn secondary" id="gallery-move">Move things</button></div>
   </div>
 
@@ -161,7 +162,7 @@
   <div class="choice-grid">
     <button class="choice" data-go="living">Living room</button>
     <button class="choice" data-go="gallery">Gallery</button>
-    <button class="choice" disabled>Bedroom <small>under construction 🚧</small></button>
+    <button class="choice" disabled>Bedroom <small>under construction</small></button>
   </div>
   <button class="btn wide both-only" id="rooms-move">Move things</button>
   <h3>Shop <span id="petal-count"></span></h3>

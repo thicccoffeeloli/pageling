@@ -106,7 +106,7 @@ function renderDeadlineList() {
     // Two independent signals: is the CURRENT goal realistic for the deadline (item 3), and how far
     // behind the ORIGINAL goal's day-by-day pace you've fallen since you started (item 2).
     const paceLine = bumped
-      ? `<div class="dl-warn">⚠ ${b.dailyGoal} pp/day won't make it. You need ${eff} pp/day</div>`
+      ? `<div class="dl-warn">${ICON.warn} ${b.dailyGoal} pp/day won't make it. You need ${eff} pp/day</div>`
       : `<div class="dl-ok">${ICON.tick} ${b.dailyGoal} pp/day is enough to make it</div>`;
     const behindLine = behind > 0
       ? `<div class="dl-warn">${behind} pp behind your original ${b.dailyGoal} pp/day pace. Read ${catchUpPace(b)} pp/day to catch up</div>`

@@ -97,8 +97,9 @@ The app itself: hand-drawn, and made to fit both a phone and a laptop.
 | The pet, the sheep, the bowl and bottle | `js/room/draw-pet.js` |
 | The pictures on the pinboard, the pin and the feeding card | `art/ui/`, placed by `room.html` and `css/room.css` (pin colours: `--dye`) |
 | Which paper each note and pop-up uses | `--page-img` under PAPER in `css/room.css`; the papers are `art/ui/page-*.webp` |
+| Lines, circles, arrows, wooden frames | DRAWN SHAPES at the end of `css/room.css`; pictures in `art/ui/`, the line stencil in `css/shapes.css` |
 | The outline of every curved box | CURVED BOXES at the end of `css/room.css`; the pictures are `art/ui/frame-*.webp` |
-| The cross, tick, pencil, zzz, chick and star | `js/icons.js`, size and picture under `.ico` in `css/room.css` |
+| The cross, tick, pencil, zzz, chick, star, book, warning and mood faces | `js/icons.js`, size and picture under `.ico` in `css/room.css` |
 | Books on the shelves | `art/layers/spine.webp` (dyed each book's colour) and `spine-bands.webp`, placed by `drawBookcase` in `js/room/draw-room.js` |
 | The worm's name and pronouns | `WORM_NAME` and `GENDERS` in `js/config/text.js`; chosen by clicking the worm (`openWormSheet` in `js/room/ui.js`), saved in `S.look.name` and `S.look.gender` |
 | Laptop: the gallery on the pinboard | `fitRoom` in `js/room/ui.js` decides when (class `both`); `paintGalleryPicture` in `js/room/scene.js`; the layout is in `css/room.css` |

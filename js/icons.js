@@ -4,6 +4,6 @@
    Depends on: (nothing)
 ══════════════════════════════════════════════ */
 
-const ICON = Object.fromEntries(['cross', 'tick', 'pencil', 'zzz', 'chick', 'star', 'box'].map(n => [n, `<i class="ico ico-${n}"></i>`]));
-const EMOJI_ICONS = { '✕': ICON.cross, '✓': ICON.tick, '✎': ICON.pencil, '💤': ICON.zzz, '🐥': ICON.chick };
-const drawIcons = html => html.replace(/✕|✓|✎|💤|🐥/gu, e => EMOJI_ICONS[e]);
+const ICON = Object.fromEntries(['cross', 'tick', 'pencil', 'zzz', 'chick', 'star', 'box', 'book', 'warn', 'cog', 'mood-happy', 'mood-hungry', 'mood-starving', 'mood-withering'].map(n => [n, `<i class="ico ico-${n}"></i>`]));
+const EMOJI_ICONS = { '✕': ICON.cross, '✓': ICON.tick, '✎': ICON.pencil, '💤': ICON.zzz, '🐥': ICON.chick, '📖': ICON.book, '📚': ICON.book, '⚠': ICON.warn };
+const drawIcons = html => html.replace(/✕|✓|✎|💤|🐥|📖|📚|⚠/gu, e => EMOJI_ICONS[e]);
