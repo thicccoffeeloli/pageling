@@ -5,17 +5,15 @@
 
 const STORAGE_KEY = 'pageling_v3';   // localStorage key. Change it to start with a fresh save.
 
-// Pixel scene: logical size in "art pixels", and how many screen pixels each one is drawn as.
-const PX = 4;          // scale factor
-const PW = window.SCENE_SIZE ? SCENE_SIZE.w : 170;   // logical width  (room.html sets its own, js/room/size.js)
-const PH = window.SCENE_SIZE ? SCENE_SIZE.h : 128;   // logical height
+// The room's size in "art pixels". The drawings are ten times that: 1800 x 1980.
+const PW = 180, PH = 198;
 
 const TOAST_MS  = 2600;   // how long the bottom pop-up stays
 const SPEECH_MS = 3200;   // how long the worm's speech bubble stays
 
-// The "finished a book" celebration (drawn inside the pixel scene)
+// The "finished a book" celebration
 const PARTY = {
-  ms: 8000,          // how long it lasts (click the scene to end it early)
+  ms: 8000,          // how long it lasts (click the worm to end it early)
   count: 60,         // confetti pieces
   colors: ['#f0a832', '#6fcf97', '#c0392b', '#f5edd8', '#4a7c59'],
 };

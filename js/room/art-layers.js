@@ -1,4 +1,9 @@
-/* Where each cut-out layer of the hand-drawn art sits on the 1800 x 1980 drawing: [x, y, width, height]. */
+/* ══════════════════════════════════════════════
+   ART LAYERS — the hand-drawn pictures in art/layers/: where each one sits, loading them, and recolouring them.
+   Depends on: room/crayon
+══════════════════════════════════════════════ */
+
+// Where each cut-out layer sits on the 1800 x 1980 drawing: [x, y, width, height].
 const ART_LAYERS = {
   "head": [637, 1044, 328, 324],
   "body": [693, 1336, 615, 347],
@@ -59,5 +64,43 @@ const ART_LAYERS = {
   "pet-sit": [-145, -213, 208, 215],
   "pet-asleep": [-98, -182, 196, 184],
   "../ui/note": [0, 0, 340, 340],
-  "../ui/pin": [0, 0, 58, 61]
+  "../ui/pin": [0, 0, 58, 61],
+  "sun-1": [-112, -112, 224, 224],
+  "sun-2": [-112, -112, 224, 224],
+  "sun-3": [-112, -112, 224, 224],
+  "moon-full": [-75, -75, 150, 150],
+  "moon-dark": [-75, -75, 150, 150],
+  "stars-1": [-102, -102, 204, 204],
+  "stars-2": [-102, -102, 204, 204],
+  "stars-3": [-102, -102, 204, 204]
 };
+
+// A picture that keeps trying if the connection drops, and repaints the room when it arrives.
+function loadPicture(src) {
+  const im = new Image();
+  let tries = 0;
+  im.onload = () => { im.ready = true; repaintEverything(); };
+  im.onerror = () => setTimeout(() => { im.src = `${src}?try=${tries}`; }, Math.min(20000, 300 * 2 ** ++tries));
+  im.src = src;
+  return im;
+}
+const _art = {}, _artStarted = Date.now();
+const artPicture = name => _art[name] = _art[name] || loadPicture(`art/layers/${name}.webp`);
+// Pictures only needed now and then wait until the room is up, so it opens sooner.
+const LATER = ['rug-apples', 'worm-withered', 'worm-sleeping', 'sleep-cap', 'sleep-mouth', 'face-hungry', 'face-starving', 'party-hat', 'cupcake', 'frame'];
+const _artFirst = Object.keys(ART_LAYERS).filter(name => !LATER.includes(name)).map(artPicture);
+// After 6 seconds the room opens with whatever is there. The rest appears as it comes in.
+const artReady = () => _artFirst.every(im => im.ready) || Date.now() - _artStarted > 6000;
+
+// A layer, recoloured. tints: [colour, blend mode, strength]. Only the drawn parts take the colour.
+function artLayer(name, tints = [], as = name) {
+  const [x, y, w, h] = ART_LAYERS[name], im = artPicture(name);
+  return sticker('art-' + as, [x, y, w, h], () => {
+    _g.imageSmoothingQuality = 'high';
+    if (!im.ready) return;                                   // not here yet: leave a gap, not a blank room
+    _g.drawImage(im, x, y, w, h);
+    if (!tints.length) return;
+    tints.forEach(([col, mode, alpha = 1]) => { _g.globalCompositeOperation = mode; _g.globalAlpha = alpha; _g.fillStyle = col; _g.fillRect(x, y, w, h); });
+    _g.globalAlpha = 1; _g.globalCompositeOperation = 'destination-in'; _g.drawImage(im, x, y, w, h); _g.globalCompositeOperation = 'source-over';
+  }, JSON.stringify(tints));
+}

@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════
    ROOM LAYOUT — where everything stands in the new room, in art pixels (the scene is 180 x 198).
-   Loaded between pet-things.js and pet.js, because the pet works out her spots from PET_THINGS.
+   (The chinchilla's own spots are in room/pet.js.)
 ══════════════════════════════════════════════ */
 
 const RL = {
@@ -16,7 +16,3 @@ const RL = {
   gauge:   { x: 22.4,  y: 140.2, r: 17.4 },              // where the mood needle turns
   mug:     { x: 21.5,  y: 156.4 },                       // middle of its bottom
 };
-
-Object.assign(PET_THINGS.bed,    { x: 158.5, y: 160 });
-Object.assign(PET_THINGS.bowl,   { x: 149, baseY: 187.4 });
-Object.assign(PET_THINGS.bottle, { x: 149, y: 163 });

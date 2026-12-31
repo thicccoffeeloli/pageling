@@ -1,11 +1,25 @@
 /* ══════════════════════════════════════════════
    CRAYON — draws shapes with straight, even outlines and crayon-like shading: scribbles and paper specks.
-   All positions are in drawing units (the room is 1800 x 1980, the same as art/template.png).
-   Depends on: pixel/engine (lerpCol)
+   All positions are in drawing units (the room is 1800 x 1980).
+   Depends on: (nothing)
 ══════════════════════════════════════════════ */
 
 const HAND_FONT = '"Our Hand", "Patrick Hand", "Comic Sans MS", sans-serif';
 let _g = null, _rand = Math.random;
+
+// The colour part of the way from a to b (both #rrggbb).
+function lerpCol(a, b, t) {
+  return '#' + [1, 3, 5].map(i => { const from = parseInt(a.slice(i, i + 2), 16), to = parseInt(b.slice(i, i + 2), 16); return Math.round(from + (to - from) * t).toString(16).padStart(2, '0'); }).join('');
+}
+
+// Forget every ready-made drawing and paint them all again: a picture arrived, or the phone threw them away.
+// (Done by room/scene.js at the next frame. It's here because pictures can arrive before that file has loaded.)
+let _repaintAll = false;
+function repaintEverything() { _repaintAll = true; }
+
+// A hidden canvas. Phones can throw away what's on these when they run short of graphics memory; then everything is painted again.
+function watchCanvas(cv) { ['contextlost', 'contextrestored'].forEach(e => cv.addEventListener(e, repaintEverything)); return cv; }
+function newCanvas(w, h) { const cv = watchCanvas(document.createElement('canvas')); cv.width = Math.ceil(w); cv.height = Math.ceil(h); return cv; }
 
 // Same seed = same scribbles, so a thing doesn't change its shading each time it's redrawn.
 function seed(n) { let a = n * 7919 + 13; _rand = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -39,8 +53,8 @@ function toPath(pts, closed = true) {
 let _specks = null;
 function specks() {
   if (_specks) return _specks;
-  const cv = document.createElement('canvas'), c = cv.getContext('2d'), keep = _rand;
-  cv.width = cv.height = 320; seed(5); c.fillStyle = '#fff';
+  const cv = newCanvas(320, 320), c = cv.getContext('2d'), keep = _rand;
+  seed(5); c.fillStyle = '#fff';
   for (let i = 0; i < 900; i++) { c.globalAlpha = 0.1 + _rand() * 0.35; c.beginPath(); c.ellipse(_rand() * 320, _rand() * 320, 0.8 + _rand() * 2.6, 0.6 + _rand() * 1.2, -0.7, 0, 7); c.fill(); }
   _rand = keep;
   return _specks = cv;
@@ -93,8 +107,7 @@ const _stickers = new Map();
 function sticker(name, [x, y, w, h], draw, key = '') {
   const id = key + '|' + _artScale, old = _stickers.get(name);
   if (old && old.id === id) return old;
-  const cv = document.createElement('canvas'), keep = _g;
-  cv.width = Math.ceil(w * _artScale); cv.height = Math.ceil(h * _artScale);
+  const cv = newCanvas(w * _artScale, h * _artScale), keep = _g;
   drawOn(cv.getContext('2d'), _artScale, -x, -y); seed(name.length * 31 + name.charCodeAt(0));
   draw();
   _g = keep;
@@ -107,3 +120,4 @@ function put(s, x = 0, y = 0, { turn = 0, sx = 1, sy = 1 } = {}) {
   _g.drawImage(s.cv, s.x, s.y, s.cv.width / _artScale, s.cv.height / _artScale);
   _g.restore();
 }
+function dropStickers() { _stickers.clear(); _specks = null; }

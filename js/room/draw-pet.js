@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════
    DRAW PET — the hand-drawn chinchilla, sheep, bowl and water bottle.
-   How she behaves is in pixel/pet.js. Depends on: room/crayon, pixel/pet, room/draw-worm (drawZs)
+   How she behaves is in room/pet.js. Depends on: room/crayon, room/art-layers, room/pet, room/draw-worm (drawZs)
 ══════════════════════════════════════════════ */
 
 // Two drawings (sitting, asleep), both with their feet at (0, 0). Walking is the sitting one waddling along

@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════
    RENDER UI — turns state S into DOM (panels, lists, stats) and redraws the scene
    Depends on: state, quota, stats, books (paceWarning, effectiveDailyGoal, feedTargetToday),
-               pixel/scene (renderScene)
+               room/scene (renderScene). room/ui.js adds the room's own parts
 ══════════════════════════════════════════════ */
 
 function render() {
@@ -9,7 +9,6 @@ function render() {
   renderBookSelect();
   renderBookLists();
   renderTally();
-  // renderDeadlines();   // Deadlines panel (js/calendar.js) is disabled for now — see README
   renderLogs();
   renderStats();
   renderLogMode();
@@ -21,8 +20,7 @@ function render() {
   hb.classList.toggle('secondary', !S.hibernating);
 }
 
-// The "Pages read" / "Up to page" toggle: which button looks selected, the input's label/placeholder,
-// and — in "Up to page" mode — a reminder of which page the selected book is currently at.
+// The "Pages read" / "Up to page" toggle: which button looks selected, and the input's label.
 function renderLogMode() {
   const isPage = S.logMode === 'page';
   document.getElementById('log-mode-delta').classList.toggle('selected', !isPage);
@@ -31,21 +29,14 @@ function renderLogMode() {
   const input = document.getElementById('log-pages');
   document.getElementById('log-pages-label').textContent = isPage ? 'Up to' : 'Pages';
   input.placeholder = isPage ? 'e.g. 245' : 'e.g. 15';
-
-  const hint = document.getElementById('log-hint');
-  const book = S.books.find(b => b.id === document.getElementById('log-book-select').value);
-  hint.textContent = (isPage && book) ? `You're on page ${book.pagesRead || 0} of ${book.totalPages}` : '';
-  hint.classList.toggle('hidden', !hint.textContent);
 }
 
 function renderMood() {
   const el = document.getElementById('mood-label');
   if (isHibernating()) {
     el.textContent = 'hibernating 💤';          // S.mood is frozen, not reset: she wakes as hungry as she fell asleep
-    el.className = 'status-mood mood-happy';
   } else {
     el.textContent = MOOD_LABELS[S.mood] || S.mood;
-    el.className = 'status-mood mood-' + S.mood;
   }
   document.getElementById('streak-count').textContent = S.streak;
 }
@@ -182,7 +173,7 @@ function renderStats() {
 
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-/* ── BOOK INFO ── shown when hovering over a book in the drawing (both pages). where: done | reading | active */
+/* ── BOOK INFO ── shown when hovering over a book in the drawing. where: done | reading | active */
 function bookTipHtml(book, where) {
   const lastLog = [...S.logs].reverse().find(l => l.bookId === book.id);
   const pct = Math.min(100, Math.round((book.pagesRead || 0) / book.totalPages * 100));

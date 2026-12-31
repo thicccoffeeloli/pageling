@@ -3,22 +3,14 @@
    Depends on: everything
 ══════════════════════════════════════════════ */
 
-let animFrame;
-function startFireAnim() {
-  const canvas = document.getElementById('scene');
-  function tick() {
-    renderScene();
-    if (_speechBubble) drawSpeechBubble(canvas);
-    animFrame = requestAnimationFrame(tick);
-  }
-  tick();
-}
+// (The next frame is asked for first, so one that goes wrong can't stop the ones after it.)
+function animate() { requestAnimationFrame(animate); renderScene(); }
 
 /* INIT */
 const _hungrier = checkHunger();
 if (noteHibernateVisit() || _hungrier) save();
 render();
-startFireAnim();
+animate();
 
 // She gets hungrier at midnight even if the app is left open, so re-check every minute
 // and whenever you come back to the window.

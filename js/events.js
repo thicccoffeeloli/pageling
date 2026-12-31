@@ -30,9 +30,6 @@ $('type-urgent').addEventListener('click', () => selectType('urgent'));
 $('leisure-quota').addEventListener('change', saveLeisureQuota);
 $('hibernate-btn').addEventListener('click', toggleHibernate);
 
-// Deadlines panel is disabled for now — its cal-prev/cal-next buttons don't exist, so no listeners here.
-// (js/calendar.js and its CSS are still in the project, just not loaded — see README.)
-
 // "Done!" / "✎" / "✕" buttons inside the book lists are created by ui.js with data-action + data-id,
 // so one listener per list handles them all (they get rebuilt on every render).
 const BOOK_ACTIONS = { finish: finishBook, remove: removeBook, edit: openBookForm };

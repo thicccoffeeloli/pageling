@@ -7,8 +7,6 @@
   --wood: #c98a50; --felt: #a9cdb0; --awning: #ee4f44;
   --hand: 'Our Hand', 'Patrick Hand', 'Comic Sans MS', sans-serif;
   --round: 10px;      /* the same even corners everywhere: only the drawings may be wonky */
-    /* names the shared drawing code may look up */
-  --parch: #f5edd8; --sage: #4a7c59; --forest: #1a2e1a;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: #f3d3a4; }
@@ -60,7 +58,6 @@ button { cursor: pointer; }
 .feed-entry { display: flex; gap: 8px; flex: 1 1 150px; }
 .feed-entry input { flex: 1; }
 .feed-details { font-size: .82rem; color: var(--soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.feed-details #log-hint { display: none; }              /* the progress line already says it */
 #book-progress { display: flex; align-items: center; gap: 8px; }
 .bar { flex: 1; height: 10px; border-radius: 6px; overflow: hidden; border: 2px solid var(--ink); background: var(--paper-2); }
 .bar i { display: block; height: 100%; background: var(--green); }

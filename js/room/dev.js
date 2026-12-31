@@ -26,7 +26,7 @@ function stopTesting() {
   stopCelebration(); closeSheets();
   if ($('add-book-form').classList.contains('open')) closeBookForm();
   editingLogId = null;
-  _testing = false;
+  _testing = false; _skyTest = {};
   S = { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };      // the real one never left
   _base = readBase();
   checkHunger(); save(); render(); renderDev();
@@ -47,9 +47,14 @@ function testPet(goal) {
   Object.assign(_pet, { hop: null, lift: 0, goal, x: at.x, y: at.y, tx: at.x, ty: at.y });
   petArrive();
 }
+// A normal evening for the moon, so she's always out.
+const MOONS = { 'New moon': 0, Crescent: 0.1, 'Half moon': 0.25, 'Nearly full': 0.4, 'Full moon': 0.5, 'Just past full': 0.6, 'Other half': 0.75, 'Last crescent': 0.9 };
+const testSky = (hour, phase) => () => { _skyTest = { hour, phase }; };
 const TESTS = {
   Mood: { Happy: () => testMood('happy'), Hungry: () => testMood('hungry'), Starving: () => testMood('starving'), Withering: () => testMood('withering'), Hibernating: () => { S.hibernating = true; } },
   Chinchilla: { Eat: () => testPet('food'), Drink: () => testPet('water'), Nap: () => testPet('bed'), Sofa: () => testPet('couch') },
+  Sky: { Sunrise: testSky(7), Day: testSky(12), Sunset: testSky(18.25), Dusk: testSky(19.5), Night: testSky(22), 'Real time': testSky() },
+  Moon: Object.fromEntries(Object.entries(MOONS).map(([name, phase]) => [name, testSky(22, phase)])),
   Other: { 'Book done party': () => startCelebration('Test book'), '+500 petals': () => { S.petalDays['2000-01-01'] = (S.petalDays['2000-01-01'] || 0) + 500; } },
 };
 $('dev-tests').innerHTML = Object.entries(TESTS).map(([group, all]) =>

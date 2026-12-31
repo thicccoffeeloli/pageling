@@ -24,9 +24,9 @@ function quotaMet() {
 
 // True when there's genuinely nothing she needs to read today: no urgent book with a daily goal, and
 // no leisure quota in effect (either it's 0, or there's no unfinished leisure book to apply it to). When
-// this is true she hibernates — asleep under a blanket, not getting hungry — instead of withering away
+// this is true she hibernates — asleep, not getting hungry — instead of withering away
 // for a "goal" that doesn't exist. See mood.js (checkHunger), ui.js (renderMood) and
-// pixel/worm.js (drawWormHibernating). She wakes the moment a daily goal applies again.
+// room/draw-worm.js (drawHibernatingSign). She wakes the moment a daily goal applies again.
 function isHibernating() {
   if (S.hibernating) return true;                // switched on by hand (the "Hibernate" button)
   const hasUrgentGoal  = S.books.some(b => !b.done && b.type === 'urgent' && (b.dailyGoal || 0) > 0);

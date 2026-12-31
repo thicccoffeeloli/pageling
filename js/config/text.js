@@ -18,9 +18,9 @@ const WORM_SPEECH = {
   withering: ["...I dropped my book...","So... hungry... for... pages...","Is anyone there...?","I can't go on like this 💀","Feed me... before it's too late..."],
 };
 
-// Banner shown in the pixel scene. The pixel font only has A-Z, 0-9 and  . ' ! ? , : - +
+// The banner when you finish a book.
 const PARTY_TEXT = {
-  headline: 'BOOK DONE!',
+  headline: 'Book done!',
 };
 
 // The worm's name and pronouns. You choose them by clicking the worm; they're saved in S.look (name, gender).

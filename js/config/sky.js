@@ -2,7 +2,7 @@
    SKY — the colours of the window across the day. Edit the table to restyle the sky.
    Each row is a moment in the day; between two rows the colours blend smoothly.
    Colours must be #rrggbb hex.  First row must be hour 0 and last row hour 24.
-   Depends on: pixel/engine (lerpCol) — only called at draw time
+   Depends on: room/crayon (lerpCol) — only called at draw time
 ══════════════════════════════════════════════ */
 
 const SKY_KEYS = [

@@ -2,7 +2,7 @@
    FURNITURE — what can be moved around the room, and how far it has been moved.
    Things are drawn where layout.js puts them, then shifted. The shifts are saved in S.look.spots (art pixels).
    The dragging itself is in room/arrange.js.
-   Depends on: room/layout, room/looks, pixel/pet (PET_SPOTS)
+   Depends on: room/layout, room/looks, room/pet (PET_SPOTS)
 ══════════════════════════════════════════════ */
 
 // area = the space it takes up: x, y, w, h. floor: stands on the floor. over = how far it may hang past the sides.

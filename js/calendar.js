@@ -10,6 +10,13 @@
                below this file doesn't matter.
 ══════════════════════════════════════════════ */
 
+// The urgent, unfinished, deadlined book due soonest (most overdue if more than one is overdue). null if there are none.
+function nearestUrgentBook() {
+  const candidates = S.books.filter(b => !b.done && b.type === 'urgent' && b.deadline);
+  if (!candidates.length) return null;
+  return candidates.reduce((soonest, b) => daysUntilDeadline(b) < daysUntilDeadline(soonest) ? b : soonest);
+}
+
 // The month currently shown in the grid (you can page through months with ‹ ›, independent of "today").
 // Starts on the month of the EARLIEST urgent deadline, so a deadline next month doesn't start hidden;
 // falls back to the current month when there are no urgent deadlines yet.

@@ -37,7 +37,7 @@ Object.entries(FURNITURE).sort((a, b) => grabOrder(b) - grabOrder(a)).forEach(([
   const drop = keep => () => {
     if (!from) return;
     const { at } = _drag, moved = from.moved;
-    from = null; _drag = null; h.classList.remove('held');
+    from = null; _drag = null; _stickers.forEach((_, name) => { if (name.startsWith('held-')) _stickers.delete(name); }); h.classList.remove('held');
     if (keep && moved) moveFurniture(id, at); else placeOverlays();
   };
   h.addEventListener('pointerup', drop(true));

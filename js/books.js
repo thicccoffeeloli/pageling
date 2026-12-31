@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════
    BOOKS — add / edit / finish / remove, leisure quota, deadline pace
    Depends on: state, toast, ui (render), quota (todayPagesForBook), reading (feedIfQuotaMet),
-               pixel/celebration (startCelebration), pixel/page-flip (queuePageFlips) — these are only
+               room/celebration (startCelebration), room/page-flip (queuePageFlips) — these are only
                called at runtime, after every script has loaded (same pattern as startCelebration
                already was — quota.js in turn calls effectiveDailyGoal() from THIS file), so which of
                the two loads first doesn't matter.

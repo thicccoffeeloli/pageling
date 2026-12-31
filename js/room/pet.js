@@ -2,19 +2,17 @@
    PET — the little chinchilla. She has a day of her own: wandering the floor, eating her greens,
    having a drink, sleeping in her bed, and hopping up onto the sofa to sit or nap.
    Every time you open the app she starts somewhere random (maybe fast asleep).
-   Her look = the old sofa plushie, now with feet, a tail, a shadow, and a sleeping pose.
-   Depends on: pixel/engine, config/palette, pixel/pet-things. Called from pixel/scene.js.
+   How she looks is in room/draw-pet.js. When her things are moved, room/furniture.js moves her spots along.
 ══════════════════════════════════════════════ */
 
-const PET_AREA = { minX: 24, maxX: 130, minY: 100, maxY: 124 };   // where she wanders (her FEET, art pixels)
-
-// Where she stands to do things. (Derived from where the bed / bowl / bottle are in pet-things.js.)
-const PET_SPOTS = {
-  food:    { x: PET_THINGS.bowl.x + 6,    y: PET_THINGS.bowl.baseY - 1 },   // behind the bowl, nibbling over the rim
-  water:   { x: PET_THINGS.bottle.x + 1,  y: PET_THINGS.bottle.y + 22 },    // beside the spout
-  bed:     { x: PET_THINGS.bed.x, y: PET_THINGS.bed.y + 2 },                         // nestled into the cushion
-  couchIn: { x: 94, y: 100 },                                               // on the floor in front of the sofa, where she jumps up
-  couch:   { x: 95, y: 78 },                                                // on the sofa, at the back of the seat (where the plushie used to sit)
+// In art pixels (the room is 180 x 198), for her FEET.
+const PET_AREA = { minX: 14, maxX: 166, minY: 184, maxY: 194 };          // where she wanders
+const PET_SPOTS = {                                                      // where she stands to do things
+  food:    { x: 155,   y: 186.4 },                                       // behind the bowl, nibbling over the rim
+  water:   { x: 151.5, y: 191, face: -1 },                               // the spout points right, so she drinks from the right, in front of her bowl
+  bed:     { x: 158.5, y: 162 },                                         // nestled into the cushion
+  couchIn: { x: 111,   y: 186 },                                         // on the floor in front of the sofa, where she jumps up
+  couch:   { x: 111,   y: 160 },                                         // on the sofa, at the back of the seat
 };
 
 let _pet = null;
@@ -132,80 +130,5 @@ function updatePet() {
     case 'hopUp': case 'hopDown':
       petHop(dt);
       break;
-  }
-}
-
-function drawPet(party) {
-  const s = _pet, now = Date.now();
-  const fx = Math.round(s.x), fy = Math.round(s.y);
-
-  // asleep (in her bed, or napping on the sofa)
-  if (s.mode === 'sleep' || (s.mode === 'couch' && s.nap === 'sleep')) { drawPetSleeping(fx, fy, now); return; }
-
-  const walking = s.mode === 'walk';
-  const hopHz = s.speed > 20 ? 20 : 12;                                // zooming = quicker hops
-  let bounce = 0, sink = 0;
-  if (party)                   bounce = Math.round(Math.abs(Math.sin(now / 1000 * 9)) * 3);
-  else if (walking)            bounce = Math.round(Math.abs(Math.sin(s.t * hopHz)) * 2);
-  else if (s.mode === 'drink') bounce = 1;                                              // up on tiptoe
-  else if (s.mode === 'eat')   sink = 2 + Math.floor(s.t * 3) % 2;                      // munching: dips towards the bowl
-
-  const bpX = fx - 5;
-  const bpY = fy - 13 - bounce - Math.round(s.lift) + sink;
-  const f = s.face;                                                    // -1 = facing left, 1 = right, 0 = facing us
-
-  rect(bpX, fy - 1, 10, 2, C.shadow);                                  // shadow stays on the ground when she hops
-
-  // tail, on the side she's facing away from
-  rect(f > 0 ? bpX - 3 : bpX + 10, bpY + 9, 3, 3, C.brown);
-  // feet (they shuffle while she walks)
-  const stepping = walking && Math.sin(s.t * hopHz) > 0;
-  rect(bpX + (stepping ? 2 : 1), bpY + 12, 3, 1, C.brown);
-  rect(bpX + (stepping ? 5 : 6), bpY + 12, 3, 1, C.brown);
-  // body + belly
-  rect(bpX, bpY+4, 10, 8, C.brown); rect(bpX+1, bpY+5, 8, 6, C.brownLt);
-  // head
-  rect(bpX+1, bpY, 8, 6, C.brown); rect(bpX+2, bpY+1, 6, 4, C.brownLt);
-  // ears
-  rect(bpX+1, bpY-2, 3, 3, C.brown); p(bpX+2, bpY-1, C.brownLt);
-  rect(bpX+6, bpY-2, 3, 3, C.brown); p(bpX+7, bpY-1, C.brownLt);
-  // face: tiny dot eyes + nose + smile, shifted a pixel the way she's facing; eyes close for a moment now and then
-  const eye = (now % 4200) < 130 ? C.brown : C.black;
-  p(bpX+3+f, bpY+2, eye); p(bpX+6+f, bpY+2, eye);
-  p(bpX+4+f, bpY+4, C.black); p(bpX+5+f, bpY+4, C.black);              // nose
-  p(bpX+4+f, bpY+5, C.black);                                          // smile
-  // little paws at the sides
-  rect(bpX-2, bpY+5, 3, 4, C.brown); rect(bpX+9, bpY+5, 3, 4, C.brown);
-}
-
-// Curled up asleep: a round fluffy ball with her head tucked in at the front, a tail bump behind,
-// closed eyes, a gentle breathing motion, and little z's drifting up. (fx, fy) = her feet, as when standing.
-function drawPetSleeping(fx, fy, now) {
-  const breathe = Math.floor(now / 900) % 2;                      // she puffs up a touch every ~0.9 s
-  const ry = 5 + breathe * 0.6;
-  const cy = Math.round(fy - 1 - ry);                             // body's centre; its bottom stays on the ground
-  const brownHi = lerpCol(C.brown, '#ffffff', 0.2);
-  const brownLo = lerpCol(C.brown, '#000000', 0.25);
-
-  rect(fx - 7, fy - 1, 14, 2, C.shadow);                          // shadow
-  fillEllipse(fx - 6, cy + 2, 2.5, 2, C.brown);                   // tail bump at the back
-  fillEllipse(fx, cy, 7, ry, C.brown);                            // the round body
-  fillEllipse(fx - 2, cy - 2, 3, 1.6, brownHi);                   // a highlight on top, so it looks puffy
-  rect(fx - 5, fy - 1, 10, 1, brownLo);                           // shaded underside
-
-  const hx = fx + 3, hy = cy + 2;                                 // head, tucked in at the front
-  rect(hx - 3, hy - 5, 2, 3, C.brown); p(hx - 3, hy - 4, C.brownLt);      // ears
-  rect(hx + 1, hy - 5, 2, 3, C.brown); p(hx + 2, hy - 4, C.brownLt);
-  fillEllipse(hx, hy, 4, 3.5, C.brown);
-  fillEllipse(hx, hy + 1, 3, 2.5, C.brownLt);                     // face
-  p(hx - 2, hy, '#4a2c10'); p(hx + 2, hy, '#4a2c10');             // closed eyes
-  p(hx, hy + 1, C.black);                                         // nose
-
-  // z z
-  for (let k = 0; k < 2; k++) {
-    const ph = ((now / 1000) / 2.2 + k * 0.5) % 1;
-    _buf.globalAlpha = 1 - ph;
-    ptext(hx + 2 + Math.round(ph * 5), hy - 9 - Math.round(ph * 7), 'z', '#dfe8ff');
-    _buf.globalAlpha = 1;
   }
 }

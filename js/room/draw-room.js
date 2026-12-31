@@ -1,12 +1,11 @@
 /* ══════════════════════════════════════════════
-   DRAW ROOM — the still parts of the room. Nearly all of it is the hand-drawn layers in
-   art/layers/; only the view, the books, the numbers and the party things are drawn by the app.
+   DRAW ROOM — the still parts of the room, except the window (room/sky.js). Nearly all of it is the hand-drawn
+   layers in art/layers/; only the books' places, the numbers and the shadows come from the app.
    Painted onto a hidden layer (room/scene.js) and only repainted when something changes.
-   Depends on: room/crayon, pixel/sky-window (sky colours), pixel/moon (phase), calendar-wall (nearestUrgentBook),
-               room/looks, room/layout, room/draw-worm (artLayer)
+   Depends on: room/crayon, room/art-layers, calendar (nearestUrgentBook), room/looks, room/layout, room/sky
 ══════════════════════════════════════════════ */
 
-const WOOD = '#c98a50', WOOD_L = '#e3b078', PAPER = '#fffaec', DARK = '#4a2a1a';
+const PAPER = '#fffaec', DARK = '#4a2a1a';
 // layout.js counts in tenths of a drawing unit
 const big = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * 10]));
 
@@ -48,71 +47,6 @@ function drawBookcase(id, c, books, minW, maxW) {
   if (books.length > shown) { const n = '+' + Math.min(99, books.length - shown); shape(oval(c.x + c.w - 52, c.y + c.h - 48, 38, 30), PAPER, { w: 6, ink: DARK }); write(n, c.x + c.w - 52, c.y + c.h - 46, 44, DARK); }
 }
 
-/* ── WINDOW + CURTAINS ── */
-function drawMoonDisc(x, y, r) {
-  const phase = moonPhase(), lit = moonLit(phase), side = (phase < 0.5 ? 1 : -1) * (MOON_HEMISPHERE === 'south' ? -1 : 1);
-  _g.fillStyle = 'rgba(255,248,210,0.16)'; _g.fill(toPath(oval(x, y, r, r)));
-  if (lit < 0.02) return;
-  // the lit half, plus or minus the bulge in the middle
-  const bulge = (lit - 0.5) * 2 * r, pts = [];
-  for (let a = -90; a <= 90; a += 15) pts.push([x + side * Math.cos(a * Math.PI / 180) * r, y + Math.sin(a * Math.PI / 180) * r]);
-  for (let a = 75; a >= -75; a -= 15) pts.push([x - side * Math.cos(a * Math.PI / 180) * bulge, y + Math.sin(a * Math.PI / 180) * r]);
-  colour(pts, '#fff2b8', { gap: 9 }); line(pts, '#d9bf72', 5, true);
-}
-// Outside the window: the hills in art/view/ (with their clouds only in a blue sky), or your own picture (Paint sheet), kept
-// in the save (S.look.view), so it's private and syncs. The bottom edge sits at the bottom of the window; see-through parts show the sky.
-const _hills = Object.fromEntries(['hills', 'hills-clouds'].map(name => { const im = new Image(); im.onload = () => { _roomVersion++; }; im.src = `art/view/${name}.webp`; return [name, im]; }));
-let _view = null;
-// Leaves only the land in a picture with a see-through sky: going up from the bottom, everything until the first cloud or gap.
-function wipeClouds() {
-  const cv = _g.canvas, W = cv.width, H = cv.height, all = _g.getImageData(0, 0, W, H), d = all.data;
-  if (!d.some((v, i) => i % 4 === 3 && i < W * H && v < 20)) return;             // no see-through sky: an ordinary photo, leave it whole
-  for (let x = 0; x < W; x++) {
-    let y = H - 1;
-    for (; y >= 0; y--) { const i = (y * W + x) * 4; if (y < H - 3 && (d[i + 3] < 200 || Math.min(d[i], d[i + 1], d[i + 2]) > 165)) break; }
-    for (; y >= 0; y--) d[(y * W + x) * 4 + 3] = 0;
-  }
-  _g.putImageData(all, 0, 0);
-}
-function viewPicture(blue) {
-  const src = look().view;
-  if (src && (!_view || _view.src !== src)) { _view = new Image(); _view.onload = _view.onerror = () => { _roomVersion++; }; _view.src = src; }
-  return src && !(_view.complete && !_view.naturalWidth) ? _view : _hills[blue ? 'hills-clouds' : 'hills'];
-}
-function drawViewPicture(cx, cy, r, night, blue) {
-  const im = viewPicture(blue);
-  if (!im.complete || !im.naturalWidth) return;                    // still loading: just sky for a moment
-  const w = r * 2 + 40, h = w * im.naturalHeight / im.naturalWidth;
-  put(sticker('view', [0, 0, w, h], () => {
-    _g.imageSmoothingQuality = 'high'; _g.drawImage(im, 0, 0, w, h);
-    if (im === _view && !blue) wipeClouds();                       // its clouds only belong in a blue sky
-    _g.globalCompositeOperation = 'source-atop'; _g.globalAlpha = night * 1.2; _g.fillStyle = '#1c2a5a'; _g.fillRect(0, 0, w, h);      // darker in the evening
-    _g.globalAlpha = 1; _g.globalCompositeOperation = 'source-over';
-  }, blue + '|' + night + im.src.length + im.src.slice(-40)), cx - w / 2, cy + r + 8 - h);
-}
-function drawBigWindow(T, sky) {
-  const { x: cx, y: cy, r } = big(RL.win), glass = oval(cx, cy, r + 6, r + 6);
-  _g.save(); _g.clip(toPath(glass));
-  const grad = _g.createLinearGradient(0, cy - r, 0, cy + r);
-  [[0, sky.skyA], [0.45, sky.skyB], [1, sky.skyC]].forEach(([at, c]) => grad.addColorStop(at, sky.sunBig ? lerpCol(c, '#c4ecff', 0.5) : lerpCol(c, '#6a7ad8', sky.showStars ? 0.28 : 0)));
-  _g.fillStyle = grad; _g.fillRect(cx - r - 10, cy - r - 10, r * 2 + 20, r * 2 + 20);
-  scribble(glass, sky.sunBig ? lerpCol(sky.skyB, '#c4ecff', 0.5) : sky.skyB, { angle: -0.4, gap: 20, strong: 0.55 });
-  if (sky.showSun) {
-    const sx = cx - 105, sy = sky.sunBig ? cy - 110 : cy + 40;
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; line([[sx + Math.cos(a) * 74, sy + Math.sin(a) * 74], [sx + Math.cos(a) * 102, sy + Math.sin(a) * 102]], '#f6b73c', 10); }
-    shape(oval(sx, sy, 58, 58), '#ffd84e', { ink: '#e09a28' });
-  }
-  if (sky.showMoon) drawMoonDisc(cx - 110, cy - 105, 58);
-  const [red, , blue] = sky.skyB.match(/\w\w/g).map(v => parseInt(v, 16)), isBlue = sky.showSun && blue - red > 90;      // a properly blue sky, not sunrise or sunset
-  const night = sky.showMoon ? 0.55 : sky.sunBig ? 0 : 0.25;
-  drawViewPicture(cx, cy, r, night, isBlue);
-  _g.restore();
-  put(artLayer('window-frame'));
-  put(artLayer('plank'), 0, 8);                                    // the sill
-  put(artLayer('curtains', dyed(T, T.curt, 0.6)));
-  put(artLayer('curtain-rod'));
-}
-
 /* ── THINGS ON THE WALL THAT ARE BUTTONS ── */
 function drawLedge() { const { x, y, w } = big(RL.ledge); fitLayer(artLayer('plank'), x, y, w, 56); }
 function drawDueCalendar() {
@@ -149,10 +83,10 @@ function drawSideTable() { shadow(214, 1808, 150, 14); put(artLayer('table')); }
 // The things that keep still, back to front. (Sofa, table and pet things are in scene.js: they can stand in front of each other.)
 function stillThings() {
   if (_here === 'gallery') return hangingDecor();
-  const T = theme(), now = new Date(), done = big(RL.done), reading = big(RL.reading);
+  const T = theme(), done = big(RL.done), reading = big(RL.reading);
   const inHand = isHibernating() ? null : S.books.find(b => b.id === S.activeBookId && !b.done);     // asleep: her book waits on the shelf
   return {
-    window: () => drawBigWindow(T, getSkyForHour(now.getHours() + now.getMinutes() / 60)),
+    window: () => drawBigWindow(T),
     done: () => { drawWord('word-finished', T, 0, 0); drawBookcase('done', done, S.books.filter(b => b.done), 36, 56); },
     reading: () => { drawWord('word-reading', T, 0, 0); drawBookcase('reading', reading, S.books.filter(b => !b.done && b !== inHand), 52, 84); },
     add: () => put(artLayer('add-book')),

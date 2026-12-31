@@ -121,7 +121,7 @@ $('stage').addEventListener('pointermove', e => {
 ['pointerleave', 'pointerdown'].forEach(n => $('stage').addEventListener(n, hideBookTip));
 
 function windowMessage() {
-  const h = new Date().getHours(), phase = moonPhase();
+  const h = skyHour(), phase = moonPhase();
   return h >= 6 && h < 19 ? 'A lovely day to read by the window' : `${moonPhaseName(phase)}, ${Math.round(moonLit(phase) * 100)}% lit`;
 }
 function streakMessage() {
@@ -130,9 +130,8 @@ function streakMessage() {
   return isHibernating() ? `${S.streak} day streak, safe while ${they} ${does('sleep')}` : `${S.streak} day streak. Feed ${them} today to keep it going`;
 }
 
-/* ── WHAT SHE SAYS ── (main.js expects _speechBubble + drawSpeechBubble; here the bubble is a page element) */
-let _speechBubble = null, _speechTimer;
-function drawSpeechBubble() {}
+/* ── WHAT SHE SAYS ── */
+let _speechTimer;
 function wormSpeech(mood) {
   const lines = WORM_SPEECH[mood] || WORM_SPEECH.happy;
   $('speech').textContent = lines[Math.floor(Math.random() * lines.length)];
@@ -315,7 +314,7 @@ addEventListener('resize', () => {                           // ignore height-on
 _fitWidth = innerWidth; fitRoom();
 
 // The signs in the room are written in the handwriting font, so repaint once it has loaded.
-if (document.fonts) Promise.allSettled(['Our Hand', 'Patrick Hand'].map(f => document.fonts.load(`60px "${f}"`))).then(() => { _stickers.clear(); _roomVersion++; fitCoverTitle(); });
+if (document.fonts) Promise.allSettled(['Our Hand', 'Patrick Hand'].map(f => document.fonts.load(`60px "${f}"`))).then(() => { repaintEverything(); fitCoverTitle(); });
 
 // Felt for the pinboard: lots of tiny fibres, see-through, so the colour comes from the room (--felt).
 (function () {
