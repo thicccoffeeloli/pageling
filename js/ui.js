@@ -33,7 +33,7 @@ function renderLogMode() {
 
 function renderMood() {
   const el = document.getElementById('mood-label');
-  if (isHibernating()) {
+  if (isHibernating() && !isNewHere()) {
     el.innerHTML = 'hibernating ' + ICON.zzz;          // S.mood is frozen, not reset: she wakes as hungry as she fell asleep
   } else {
     el.innerHTML = (ICON['mood-' + S.mood] || '') + ' ' + (MOOD_LABELS[S.mood] || S.mood);

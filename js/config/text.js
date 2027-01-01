@@ -37,7 +37,7 @@ const startCase = s => s.charAt(0).toUpperCase() + s.slice(1);
 // The tutorial (js/room/tour.js): what she points at, a heading, and what she says. {goal} = the daily leisure goal.
 // Things to point at: any button over the room by its id in HOTSPOTS (js/room/ui.js), or a '.css' / '#id' name.
 const TOUR = [
-  { at: ['sofa'],     title: () => `Hello, I'm ${wormName()}!`, say: () => (isHibernating() ? "I'm asleep until there's something to read. " : '') + "I'm a bookworm, and I eat the pages you read. Want a quick look around?" },
+  { at: ['sofa'],     title: () => `Hello, I'm ${wormName()}!`, say: "I'm a bookworm, and I eat the pages you read. Want a quick look around?" },
   { at: ['add'],      title: 'Add a book', say: "Tap the + to add what you're reading. Leisure is for fun. Urgent is for books with a deadline." },
   { at: ['.feed-card'], title: 'Feed me', say: "After you read, type how many pages and press Log. Or pick “Up to page” and type the page you're on." },
   { at: ['gauge'],    title: 'My mood', say: 'Read {goal} leisure pages a day and I stay happy. If you miss a day, I get hungrier. Tap here to change the goal. Urgent books have their own.' },
@@ -48,5 +48,5 @@ const TOUR = [
   { at: ['.board-notes [data-sheet=rooms]'], title: 'Petals', say: 'Every page past your daily goal earns a petal. Spend them here on paintings and other things for the gallery.' },
   { at: ['.board-notes [data-sheet=paint]'], title: 'Make it yours', say: 'Change the room, the rug, my colours and the books, and move the furniture and these notes around.' },
   { at: ['.board-notes [data-sheet=notes]'], title: 'A notepad', say: 'Jot down anything here, like books to find or reminders.' },
-  { at: ['sofa'],     title: "That's everything!", say: () => 'Tap me to change my name. Tap the ? at the top to see this again.' + (sync.user ? '' : ' Your books are saved in this browser on this device, so always open me here.') },
+  { at: ['sofa'],     title: "That's everything!", say: () => 'Tap me to change my name. Tap the ? at the top to see this again.' + (sync.user && !_testing ? '' : ' Your books are saved in this browser on this device, so always open me here.') },
 ];

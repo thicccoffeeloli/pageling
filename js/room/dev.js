@@ -47,10 +47,18 @@ function testPet(goal) {
   Object.assign(_pet, { hop: null, lift: 0, goal, x: at.x, y: at.y, tx: at.x, ty: at.y });
   petArrive();
 }
+// Everything as a new person finds it: an empty room, no name, and the tour.
+function testIntroduction() {
+  stopCelebration(); _skyTest = {};
+  S = defaultState();
+  checkHunger(); render();
+  startTour();
+}
 // A normal evening for the moon, so she's always out.
 const MOONS = { 'New moon': 0, Crescent: 0.1, 'Half moon': 0.25, 'Nearly full': 0.4, 'Full moon': 0.5, 'Just past full': 0.6, 'Other half': 0.75, 'Last crescent': 0.9 };
 const testSky = (hour, phase) => () => { _skyTest = { hour, phase }; };
 const TESTS = {
+  'New person': { 'See the introduction': testIntroduction },
   Mood: { Happy: () => testMood('happy'), Hungry: () => testMood('hungry'), Starving: () => testMood('starving'), Withering: () => testMood('withering'), Hibernating: () => { S.hibernating = true; } },
   Chinchilla: { Eat: () => testPet('food'), Drink: () => testPet('water'), Nap: () => testPet('bed'), Sofa: () => testPet('couch') },
   Sky: { Sunrise: testSky(7), Day: testSky(12), Sunset: testSky(18.25), Dusk: testSky(19.5), Night: testSky(22), 'Real time': testSky() },

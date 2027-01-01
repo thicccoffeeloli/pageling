@@ -126,6 +126,7 @@ function windowMessage() {
 }
 function streakMessage() {
   if (S.lastFedDate === today()) return `${S.streak} day streak. ${startCase(pronouns().theyre)} fed for today!`;
+  if (isNewHere()) return `${S.streak} day streak. Add a book to start one`;
   const { they, them, does } = pronouns();
   return isHibernating() ? `${S.streak} day streak, safe while ${they} ${does('sleep')}` : `${S.streak} day streak. Feed ${them} today to keep it going`;
 }
@@ -142,7 +143,7 @@ function wormSpeech(mood) {
 
 /* ── NAME AND GENDER ── click the worm */
 function openWormSheet() {
-  const asleep = isHibernating();
+  const asleep = looksAsleep();
   if (!asleep) wormSpeech(S.mood);
   $('worm-line').textContent = asleep ? 'Zzz... zzz...' : $('speech').textContent;
   $('worm-rest').classList.toggle('hidden', !asleep);
@@ -250,7 +251,8 @@ function renderRoomPanels() {
     ? `<span>Page ${active.pagesRead || 0} of ${active.totalPages}</span><span class="bar"><i style="width:${Math.min(100, (active.pagesRead || 0) / active.totalPages * 100)}%"></i></span>`
     : 'Tap the + by the Reading shelf to add a book.';
   const { they } = pronouns(), They = startCase(they), idle = isHibernating() && !S.hibernating;          // idle: asleep because there's nothing to read for
-  $('rest-line').textContent = idle ? `${wormName()} is hibernating because there's nothing to read for right now. ${They}'ll be back as soon as you add a book or set a daily goal.`
+  $('rest-line').textContent = isNewHere() ? `There's nothing to read for yet, so ${wormName()} won't get hungry. Add a book to begin.`
+    : idle ? `${wormName()} is hibernating because there's nothing to read for right now. ${They}'ll be back as soon as you add a book or set a daily goal.`
     : `Travelling or have a major event?\n${wormName()} can sleep until you're back.\nThis means ${they} won't get hungrier and you won't lose your streak.`;
   $('rest-how').textContent = `If you stay away for ${REAL_BREAK_DAYS}+ days, ${they}'ll wake up happy.\nOtherwise, ${they} will remain the same after a shorter nap.`;
   $('rest-more').classList.toggle('hidden', idle);

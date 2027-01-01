@@ -63,7 +63,7 @@ function renderScene() {
   const ctx = canvas.getContext('2d');
   paintStillParts(ctx, width);
 
-  const t = Date.now() / 1000 % 1e5, party = isCelebrating(), asleep = !party && isHibernating(), mood = party ? 'happy' : S.mood;
+  const t = Date.now() / 1000 % 1e5, party = isCelebrating(), asleep = !party && looksAsleep(), mood = party ? 'happy' : S.mood;
   const active = S.books.find(b => b.id === S.activeBookId && !b.done);
   if (_here === 'gallery') { paintStandingDecor(); return; }
   atFurniture('ledge', () => drawSheep()); atFurniture('gauge', () => drawNeedle(mood, t));

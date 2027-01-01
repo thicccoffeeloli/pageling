@@ -66,6 +66,7 @@ Each file's header comment lists what it depends on.
 - **Hunger:** `checkHunger()` (`js/mood.js`) counts each fully passed unfed day once, also at midnight while the app is open.
   Only a missed day ends a streak. Days asleep don't count, and her mood is frozen while she sleeps.
 - **Hibernating by itself:** with no urgent book with a daily goal and no leisure goal that applies, there's nothing to be hungry for, so she sleeps.
+  She still looks awake for someone new (no books yet) and during the tour: `isNewHere()` and `looksAsleep()` in `js/quota.js`.
 - **Urgent goals:** `effectiveDailyGoal()` (`js/books.js`) is the bigger of your daily goal and pages left ÷ days left, worked out live.
   Whether she's been fed uses `feedTargetToday()` instead, which stays the same all day, so it can't shrink while you read.
 - **The log is what counts:** raising "pages read" or pressing "Done!" adds the difference to the log. Lowering it doesn't.
@@ -92,7 +93,7 @@ The app itself: hand-drawn, and made to fit both a phone and a laptop.
 | How crayon shapes look (outlines, scribbles, specks) | `js/room/crayon.js` |
 | Where everything stands to begin with | `js/room/layout.js` (the chinchilla's spots: `js/room/pet.js`) |
 | Where the notes and feeding card can hang on the pinboard | `js/room/pins.js` |
-| Test mode (moods without touching the save; tap "Feeding card" 5 times) | `js/room/dev.js` |
+| Test mode (moods, or the introduction as a new person sees it, without touching the save; tap "Feeding card" 5 times) | `js/room/dev.js` |
 | What can be moved, and how far ("Move things") | `js/room/furniture.js` (cushions and plants are the "small things", which can go anywhere); the dragging is in `js/room/arrange.js` |
 | Awning, bookcases, wall items, sofa, rug | `js/room/draw-room.js` |
 | The worm, her faces, her book, the party hat and the sleeping cap | `js/room/draw-worm.js` |

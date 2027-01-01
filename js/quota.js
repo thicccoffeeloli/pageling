@@ -33,3 +33,7 @@ function isHibernating() {
   const hasLeisureGoal = S.leisureQuota > 0 && S.books.some(b => !b.done && b.type === 'leisure');
   return !hasUrgentGoal && !hasLeisureGoal;
 }
+// Someone new, before their first book: there's nothing to be hungry for, but she's up to say hello.
+function isNewHere() { return !S.hibernating && !S.books.length && !S.logs.length; }
+// Should the room show her asleep (the note, the low lights)? Not for someone new, and never while she gives the tour.
+function looksAsleep() { return isHibernating() && !isNewHere() && !document.getElementById('tour').open; }
